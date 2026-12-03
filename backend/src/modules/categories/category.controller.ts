@@ -34,7 +34,7 @@ const getCategoryById: GetByIdHandler<
   const { id } = req.params;
   const product = await categoryService.getById(
     Number(id),
-    req.query as GetByIdCategoryQuery,
+    req.validatedQuery as GetByIdCategoryQuery,
   );
   res.status(SUCCESS_STATUS_CODES.GET).json({
     data: product,
