@@ -15,8 +15,8 @@ The system is built with a modern PERN stack (PostgreSQL, Express, React, Node.j
 
 ## Tech Stack
 
-- **Backend:** Node.js, Express, TypeScript, Zod, Prisma.
-- **Frontend:** React, TypeScript.
+- **Backend:** Node.js, Express 5, TypeScript, Zod, Prisma 7.
+- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, React Query, i18next (en/es).
 - **Database:** PostgreSQL.
 - **Containerization:** Docker, Docker Compose.
 - **Package Manager:** npm or yarn.
@@ -42,6 +42,8 @@ Future modules will include:
 
 - Product CRUD.
 - Category CRUD.
+- Relations loaded on demand with `?populate=category`.
+- Navigation sidebar layout and i18n (English and Spanish).
 - Input validation with Zod.
 - Domain errors with consistent HTTP responses.
 - RESTful API endpoints.
@@ -96,36 +98,45 @@ The application will be available at:
 ```text
 pos-system/
   backend/
+    prisma/                  # schema and migrations
     src/
       modules/
-        catalog/
-          product/
-          category/
-      shared/
-        database/
-        config/
-        utils/
+        products/            # routes, controller, service, repository, schemas, types
+        categories/
+      lib/                   # domain errors, Prisma client and error mapping
+      middlewares/           # validation and error handling
+      utils/
+  frontend/
+    src/
+      modules/
+        catalog/             # products and categories features
+        cart/
+      shared/                # reusable components, hooks, contexts
   docker-compose.yml
   README.md
 ```
 
 ## API Endpoints (Current)
 
+All routes are mounted under `/api`.
+
 ### Products
 
-- `GET /products` — List all products.
-- `GET /products/:id` — Get a product by ID.
-- `POST /products` — Create a new product.
-- `PATCH /products/:id` — Update a product.
-- `DELETE /products/:id` — Delete a product.
+- `GET /api/products` — List all products.
+- `GET /api/products/:id` — Get a product by ID.
+- `POST /api/products` — Create a new product.
+- `PUT /api/products/:id` — Update a product.
+- `DELETE /api/products/:id` — Delete a product.
 
 ### Categories
 
-- `GET /categories` — List all categories.
-- `GET /categories/:id` — Get a category by ID.
-- `POST /categories` — Create a new category.
-- `PATCH /categories/:id` — Update a category.
-- `DELETE /categories/:id` — Delete a category.
+- `GET /api/categories` — List all categories.
+- `GET /api/categories/:id` — Get a category by ID.
+- `POST /api/categories` — Create a new category.
+- `PUT /api/categories/:id` — Update a category.
+- `DELETE /api/categories/:id` — Delete a category.
+
+Prices are stored and returned as integer cents. Relations are opt-in, for example `GET /api/products?populate=category`.
 
 ## Validation
 

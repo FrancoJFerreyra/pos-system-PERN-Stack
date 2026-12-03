@@ -1,0 +1,95 @@
+import { NavLink, Outlet } from "react-router";
+import { Button } from "@/shared/components/button/Button";
+import { useTranslation } from "react-i18next";
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  Tags,
+  LogOut,
+  Settings,
+} from "lucide-react";
+
+const MainLayout = () => {
+  const { t } = useTranslation("common");
+
+  return (
+    <div className="flex h-screen">
+      <aside className="w-64 bg-ui-navigation text-ui-navigation-foreground flex flex-col justify-between p-4">
+        <nav className="flex flex-col gap-2">
+          <NavLink to="/">
+            <Button
+              variant="navigation"
+              color="primary"
+              size="md"
+              fullWidth
+              className="justify-start"
+              startIcon={<LayoutDashboard className="size-5" />}
+            >
+              {t("nav.dashboard")}
+            </Button>
+          </NavLink>
+          <div className="flex flex-col gap-1">
+            <NavLink to="/cart">
+              <Button
+                variant="navigation"
+                color="primary"
+                size="md"
+                fullWidth
+                className="justify-start"
+                startIcon={<ShoppingCart className="size-5" />}
+              >
+                {t("nav.cart")}
+              </Button>
+            </NavLink>
+            <div className="flex flex-col gap-1">
+              <div className="text-sm px-3 py-2 flex items-center gap-2 w-full bg-ui-navigation-foreground/10 rounded-2xl">
+                <Settings className="size-4" />
+                {t("nav.settings")}
+              </div>
+              <NavLink to="/products">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Package className="size-4" />}
+                >
+                  {t("nav.products")}
+                </Button>
+              </NavLink>
+              <NavLink to="/categories">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Tags className="size-4" />}
+                >
+                  {t("nav.categories")}
+                </Button>
+              </NavLink>
+            </div>
+          </div>
+        </nav>
+        <Button
+          variant="navigation"
+          color="primary"
+          size="md"
+          fullWidth
+          className="justify-start"
+          startIcon={<LogOut className="size-5" />}
+        >
+          {t("nav.logout")}
+        </Button>
+      </aside>
+      <main className="flex-1 overflow-auto">
+        <Outlet />
+      </main>
+    </div>
+  );
+};
+
+export default MainLayout;

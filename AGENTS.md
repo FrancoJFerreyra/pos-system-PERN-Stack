@@ -13,15 +13,14 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 ## Commands (verified)
 
 - root: `yarn install` — installs the husky hooks (`.husky/pre-commit`).
-- backend: `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check, currently fails, see below).
+- backend: `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check; ignores the generated Prisma client via `knip.json`).
 - backend/prisma: `npx prisma generate` · `npx prisma migrate dev` (run from `backend/`; config is `backend/prisma7.config.ts`).
-- frontend: `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`, currently fails, see below).
+- frontend: `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`; passes, with a chunk-size warning).
 - docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (nginx :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
 - Pre-commit runs **prettier only** (`lint-staged`) in `backend/` and `frontend/`. Nothing lints or typechecks in the hook, so format your own files or the hook will rewrite them.
 
 ## Pre-existing failures — do not attribute these to your change
 
-- `backend` `yarn knip` exits 1: many unused exports inside the generated Prisma client (`src/generated/prisma/*`) plus a config hint.
 - No test runner exists in either app; `backend`'s `yarn test` is a stub that exits 1. There is nothing to run — never claim tests pass.
 
 ## Backend conventions
@@ -33,14 +32,14 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `module: NodeNext` → relative imports must keep the `.js` extension. `@/*` maps to `src/*` and is rewritten at build time by `tsc-alias`.
 - Prisma 7: the `datasource` block in `prisma/schema.prisma` has **no** `url` — it comes from `DATABASE_URL` via `prisma7.config.ts` (which dotenv-loads `backend/.env`). The client is generated to `backend/src/generated/prisma` (the `prisma-client` provider) and **is committed to git**: regenerate and commit it after any schema change, because the prod image copies the repo over the generated output and would otherwise ship a stale client.
 - Use the shared client from `src/lib/prisma.ts` (driver adapter `@prisma/adapter-pg`); never instantiate `PrismaClient` elsewhere.
-- The update verb is **PUT** (`router.put("/:id")`), although the README says PATCH. The code is the contract; the README is stale.
+- The update verb is **PUT** (`router.put("/:id")`). The code is the contract; keep the README in sync with it.
 - Status codes come from `src/utils/http.ts`: create → 200, update → 201, delete → 200.
 
 ## Frontend conventions
 
 - Feature folders: `src/modules/catalog/<feature>/{pages,components,hooks,types,schemas,utils}`; reusable UI in `src/shared/components`, each component keeping its styles in a sibling `*.variants.ts` built with `tailwind-variants`.
 - All server data goes through `src/shared/hooks/useResource.ts` (React Query v5 + axios). Expose one hook per resource following `.../hooks/useProducts.ts`. It calls `/api/${resource}`, expects/returns the `{ data }` envelope, and normalizes failures into `ApiError`.
-- Routing is centralised in `src/router.tsx`; register new pages there.
+- Routing is centralised in `src/router.tsx`; register new pages there as children of the `MainLayout` route (`src/shared/components/layout/MainLayout.tsx`, the sidebar shell). Add a sidebar entry there and a `nav.*` key in the `common` locales when a page needs navigation. Non-catalog features live beside `catalog/` (e.g. `src/modules/cart`).
 - i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common` and `products` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
 - Tailwind v4 is CSS-first: theme tokens are in `src/css/theme.css` (e.g. `bg-ui-primary`, `text-ui-primary-foreground`), `@apply` classes in `src/css/components.css`. There is no JS tailwind config.
 - Money: currency is EUR; the API and database store **integer cents**, while the product form works in decimal euros. `toCents(euros)` converts to cents (accepts a number or a decimal string) and `formatToCurrency(cents)` renders minor units via dinero.js.
@@ -54,9 +53,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Known rough edges (verified in code — don't copy the pattern)
 
-- The frontend category screens are stubs, and the router exposes category create/update at the root paths `/create` and `/update/:id`.
-- `src/middlewares/validate-query.ts` still contains a leftover `console.log(req.query, "QUEYYY")`.
-- The README drifts from the code (backend paths, PATCH vs PUT). Trust the code.
+- `CartPage` and the sidebar Logout button are placeholders: there is no cart logic or auth yet.
+- There are no automated tests, so regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)
 
