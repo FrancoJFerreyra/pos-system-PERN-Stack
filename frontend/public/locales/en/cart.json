@@ -1,7 +1,11 @@
 {
-  "page": { "title": "Cart" },
-  "products": { "add": "Add" },
-  "cart": { "title": "Current order", "empty": "No products added yet" },
+  "page": {
+    "title": "Cart"
+  },
+  "cart": {
+    "title": "Current order",
+    "empty": "No products added yet"
+  },
   "line": {
     "increase": "Increase quantity",
     "decrease": "Decrease quantity",
@@ -13,5 +17,7 @@
     "total": "Total",
     "confirm": "Confirm order"
   },
-  "toast": { "success": "Order created successfully" }
+  "toast": {
+    "success": "Order created successfully"
+  }
 }

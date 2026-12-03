@@ -1,6 +1,7 @@
 {
-  "page": { "title": "Carrito" },
-  "products": { "add": "Agregar" },
+  "page": {
+    "title": "Carrito"
+  },
   "cart": {
     "title": "Pedido actual",
     "empty": "Todavía no agregaste productos"
@@ -16,5 +17,7 @@
     "total": "Total",
     "confirm": "Confirmar pedido"
   },
-  "toast": { "success": "Pedido creado correctamente" }
+  "toast": {
+    "success": "Pedido creado correctamente"
+  }
 }
