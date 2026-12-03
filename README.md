@@ -54,7 +54,7 @@ Future modules will include:
 
 ### Prerequisites
 
-- Node.js 18+ (or latest LTS).
+- Node.js 22.12+ (required by Vitest; matches the Docker images).
 - npm or yarn.
 - Docker and Docker Compose.
 
