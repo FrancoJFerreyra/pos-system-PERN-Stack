@@ -1,0 +1,20 @@
+{
+  "page": { "title": "Carrito" },
+  "products": { "add": "Agregar" },
+  "cart": {
+    "title": "Pedido actual",
+    "empty": "Todavía no agregaste productos"
+  },
+  "line": {
+    "increase": "Aumentar cantidad",
+    "decrease": "Disminuir cantidad",
+    "remove": "Quitar producto"
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "tax": "Impuestos",
+    "total": "Total",
+    "confirm": "Confirmar pedido"
+  },
+  "toast": { "success": "Pedido creado correctamente" }
+}
