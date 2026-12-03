@@ -14,9 +14,9 @@ const CartSummary = ({ totals, disabled, onConfirm }: Props) => {
   const { t } = useTranslation("cart");
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 border-t border-dashed border-ui-surface-foreground/40 pt-4">
       <div className="flex justify-between">
-        <Text as="span" variant="muted">
+        <Text as="span" variant="body">
           {t("summary.subtotal")}
         </Text>
         <Text as="span" variant="body">
@@ -24,7 +24,7 @@ const CartSummary = ({ totals, disabled, onConfirm }: Props) => {
         </Text>
       </div>
       <div className="flex justify-between">
-        <Text as="span" variant="muted">
+        <Text as="span" variant="body">
           {t("summary.tax")}
         </Text>
         <Text as="span" variant="body">

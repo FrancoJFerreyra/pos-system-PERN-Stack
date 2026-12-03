@@ -43,26 +43,35 @@ const CartPage = () => {
     });
 
   return (
-    <Container className="gap-8">
+    <Container className="h-full min-h-0 gap-8">
       <PageTitle title={t("page.title")} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2 xl:grid-cols-3">
-          {products.map((product) => (
-            <li key={product.id}>
-              <CartProductTile product={product} onAdd={addItem} />
-            </li>
-          ))}
-        </ul>
-        <Card className="flex h-fit flex-col gap-6" color="contrast">
+      <div className="grid min-h-0 flex-1 grid-cols-12 gap-6">
+        <section className="col-span-8 min-h-0 overflow-y-auto">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {products.map((product) => (
+              <li key={product.id}>
+                <CartProductTile product={product} onAdd={addItem} />
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Card
+          className="col-span-4 flex min-h-0 flex-col gap-6"
+          color="contrast"
+        >
           <Text as="h2" variant="heading4">
             {t("cart.title")}
           </Text>
           {items.length === 0 ? (
-            <Text as="p" variant="muted">
+            <Text
+              as="p"
+              variant="heading5"
+              className="flex flex-1 items-center justify-center text-center"
+            >
               {t("cart.empty")}
             </Text>
           ) : (
-            <ul className="flex flex-col gap-4">
+            <ul className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
               {items.map((item) => (
                 <CartLine
                   key={item.product.id}
