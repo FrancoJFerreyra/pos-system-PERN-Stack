@@ -4,7 +4,9 @@
   "description": "",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
     "build": "tsc && tsc-alias",
     "dev": "tsx watch src/index.ts",
     "knip": "knip",
@@ -17,13 +19,17 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.4.0",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.4.1",
     "prettier": "3.9.6",
     "prisma": "7",
+    "supertest": "^7.3.2",
     "tsc-alias": "^1.9.2",
     "tsx": "^4.23.12",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7",
