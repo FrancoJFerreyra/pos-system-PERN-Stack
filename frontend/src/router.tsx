@@ -4,35 +4,46 @@ import ProductsPage from "./modules/catalog/products/pages/ProductsPage";
 import ProductItemPage from "./modules/catalog/products/pages/ProductItemPage";
 import CategoriesPage from "./modules/catalog/categories/pages/CategoriesPage";
 import CategoryItemPage from "./modules/catalog/categories/pages/CategoryItemPage";
+import MainLayout from "./shared/components/layout/MainLayout";
+import CartPage from "./modules/cart/pages/CartPage";
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: <Dashboard />,
-  },
-  {
-    path: "products",
-    element: <ProductsPage />,
-  },
-  {
-    path: "products/create",
-    element: <ProductItemPage />,
-  },
-  {
-    path: "products/update/:id",
-    element: <ProductItemPage />,
-  },
-  {
-    path: "categories",
-    element: <CategoriesPage />,
-  },
-  {
-    path: "categories/create",
-    element: <CategoryItemPage />,
-  },
-  {
-    path: "categories/update/:id",
-    element: <CategoryItemPage />,
+    element: <MainLayout />,
+    children: [
+      {
+        path: "/",
+        element: <Dashboard />,
+      },
+      {
+        path: "cart",
+        element: <CartPage />,
+      },
+      {
+        path: "products",
+        element: <ProductsPage />,
+      },
+      {
+        path: "products/create",
+        element: <ProductItemPage />,
+      },
+      {
+        path: "products/update/:id",
+        element: <ProductItemPage />,
+      },
+      {
+        path: "categories",
+        element: <CategoriesPage />,
+      },
+      {
+        path: "categories/create",
+        element: <CategoryItemPage />,
+      },
+      {
+        path: "categories/update/:id",
+        element: <CategoryItemPage />,
+      },
+    ],
   },
 ]);
 

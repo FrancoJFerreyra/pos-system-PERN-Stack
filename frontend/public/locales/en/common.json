@@ -3,5 +3,13 @@
     "button": {
       "back": "Back"
     }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "cart": "Cart",
+    "settings": "Settings",
+    "products": "Products",
+    "categories": "Categories",
+    "logout": "Logout"
   }
 }

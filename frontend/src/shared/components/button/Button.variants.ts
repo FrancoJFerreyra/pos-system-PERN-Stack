@@ -85,9 +85,11 @@ export const button = tv({
       ghost: ["bg-transparent", "transition-colors duration-300"],
       outlined: ["border-2", "bg-transparent"],
       navigation: [
-        "border-2 border-ui-navigation-border",
-        "bg-ui-navigation",
-        "active:bg-ui-navigation",
+        "border border-ui-navigation-border/50",
+        "bg-ui-navigation-foreground/10",
+        "text-ui-navigation-foreground",
+        "hover:bg-ui-navigation-foreground/20",
+        "active:bg-ui-navigation-foreground/30",
       ],
       icon: [
         "flex items-center justify-center",
