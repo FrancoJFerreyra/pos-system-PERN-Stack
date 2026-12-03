@@ -53,6 +53,10 @@ export const productRepository = {
     });
   },
 
+  async findByIds(ids: number[]) {
+    return prisma.product.findMany({ where: { id: { in: ids } } });
+  },
+
   async create(data: CreateProductData) {
     return prisma.product.create({ data });
   },

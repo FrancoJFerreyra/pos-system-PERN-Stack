@@ -20,6 +20,10 @@ export const productService = {
     return product;
   },
 
+  async getByIds(ids: number[]) {
+    return productRepository.findByIds(ids);
+  },
+
   async create(data: CreateProductData) {
     return productRepository.create(data);
   },
