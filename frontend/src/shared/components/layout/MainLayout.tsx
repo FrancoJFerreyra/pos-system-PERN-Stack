@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 import { Button } from "@/shared/components/button/Button";
 import { useTranslation } from "react-i18next";
+import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -12,6 +13,7 @@ import {
 
 const MainLayout = () => {
   const { t } = useTranslation("common");
+  const cartCount = useCartStore(selectItemCount);
 
   return (
     <div className="flex h-screen">
@@ -40,6 +42,11 @@ const MainLayout = () => {
                 startIcon={<ShoppingCart className="size-5" />}
               >
                 {t("nav.cart")}
+                {cartCount > 0 && (
+                  <span className="ml-auto rounded-full bg-ui-primary px-2 text-xs text-ui-primary-foreground">
+                    {cartCount}
+                  </span>
+                )}
               </Button>
             </NavLink>
             <div className="flex flex-col gap-1">
