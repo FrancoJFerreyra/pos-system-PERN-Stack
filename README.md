@@ -180,6 +180,20 @@ Example response (`404 Not Found`):
 - Prisma ORM manages schema definitions, migrations, and type-safe queries.
 - The database is fully containerized for reproducible local development.
 
+## Testing
+
+The backend uses [Vitest](https://vitest.dev) with two levels:
+
+- **Unit** (`*.test.ts`): services with a mocked repository, schemas and error mapping. No database needed.
+- **Integration** (`*.integration.test.ts`): the real Express app through [supertest](https://github.com/forwardemail/supertest) against a dedicated Postgres database. It is derived from `DATABASE_URL` by appending `-test` (override with `TEST_DATABASE_URL`), created and migrated automatically, and emptied before each test. Destructive helpers refuse to run on any database whose name does not end in `-test`.
+
+```bash
+cd backend
+yarn test              # everything
+yarn test:unit         # fast, no database
+yarn test:integration  # requires Postgres to be running
+```
+
 ## Development Guidelines
 
 - Each module should encapsulate its own domain logic.

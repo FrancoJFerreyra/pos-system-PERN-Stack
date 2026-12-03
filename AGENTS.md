@@ -4,7 +4,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Layout
 
-- `backend/` — Express 5 + TypeScript + Prisma 7 (Postgres). Entry: `src/index.ts`.
+- `backend/` — Express 5 + TypeScript + Prisma 7 (Postgres). Entry: `src/index.ts` (only starts the server; the Express app is built in `src/app.ts` so tests can import it).
 - `frontend/` — React 19 + Vite + TypeScript + Tailwind v4. Entry: `src/main.tsx`.
 - `docker-compose.yml` (+ `docker-compose.override.yml`, auto-applied) — postgres, backend, frontend.
 - Three separate yarn projects: root (husky only), `backend/`, `frontend/`. Install each one independently.
@@ -13,7 +13,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 ## Commands (verified)
 
 - root: `yarn install` — installs the husky hooks (`.husky/pre-commit`).
-- backend: `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check; ignores the generated Prisma client via `knip.json`).
+- backend: `yarn test` (Vitest: `test:unit` needs nothing, `test:integration` needs Postgres reachable via `DATABASE_URL`; it uses/creates database `<name>-test`) · `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check; ignores the generated Prisma client via `knip.json`).
 - backend/prisma: `npx prisma generate` · `npx prisma migrate dev` (run from `backend/`; config is `backend/prisma7.config.ts`).
 - frontend: `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`; passes, with a chunk-size warning).
 - docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (nginx :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
@@ -21,7 +21,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Pre-existing failures — do not attribute these to your change
 
-- No test runner exists in either app; `backend`'s `yarn test` is a stub that exits 1. There is nothing to run — never claim tests pass.
+- The frontend has no test runner. The backend has Vitest (unit + integration); never claim frontend tests pass.
 
 ## Backend conventions
 
@@ -54,7 +54,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 ## Known rough edges (verified in code — don't copy the pattern)
 
 - `CartPage` and the sidebar Logout button are placeholders: there is no cart logic or auth yet.
-- There are no automated tests, so regressions are only caught by lint, typecheck and manual runs.
+- The frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)
 
