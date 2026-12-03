@@ -136,6 +136,14 @@ All routes are mounted under `/api`.
 - `PUT /api/categories/:id` — Update a category.
 - `DELETE /api/categories/:id` — Delete a category.
 
+### Orders
+
+- `GET /api/orders` — List orders, newest first. Filter with `?status=PENDING|PAID|CANCELLED`.
+- `GET /api/orders/:id` — Get an order by ID.
+- `POST /api/orders` — Create an order from `{ "lines": [{ "productId", "quantity" }] }`.
+
+Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines` to include the order lines in list and detail responses.
+
 Prices are stored and returned as integer cents. Relations are opt-in, for example `GET /api/products?populate=category`.
 
 ## Validation
