@@ -14,6 +14,11 @@ const priceSchema = z.coerce.number().positive();
 const taxRateSchema = z.coerce.number().int().min(0).max(100);
 const categoryIdSchema = z.coerce.number().int().nullable().optional();
 const isActiveSchema = z.coerce.boolean().optional();
+// Query strings arrive as text and z.coerce.boolean() turns "false" into true.
+const isActiveQuerySchema = z
+  .enum(["true", "false"])
+  .transform((value) => value === "true")
+  .optional();
 
 export const createProductSchema = z.object({
   categoryId: categoryIdSchema,
@@ -38,7 +43,7 @@ export const updateProductSchema = z.object({
 export const getAllProductQuerySchema = z
   .object({
     categoryId: z.coerce.number().int().positive().optional(),
-    isActive: z.coerce.boolean().optional(),
+    isActive: isActiveQuerySchema,
     maxPrice: priceSchema.optional(),
     minPrice: priceSchema.optional(),
     name: z.string().optional(),
