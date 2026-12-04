@@ -104,6 +104,9 @@ pos-system/
       modules/
         products/            # routes, controller, service, repository, schemas, types
         categories/
+        orders/
+        cash-sessions/
+      common/                # shared HTTP and validation helpers
       lib/                   # domain errors, Prisma client and error mapping
       middlewares/           # validation and error handling
       utils/
@@ -112,6 +115,7 @@ pos-system/
       modules/
         catalog/             # products and categories features
         cart/
+        cash-register/
       shared/                # reusable components, hooks, contexts
   docker-compose.yml
   README.md
@@ -152,7 +156,7 @@ Each line stores a snapshot of the product name, SKU, price and tax rate, so lat
 
 The design decision is recorded in [ADR 0001](docs/adr/0001-single-open-cash-session.md).
 
-Prices are stored and returned as integer cents. Relations are opt-in, for example `GET /api/products?populate=category`.
+Prices are stored and returned as integer cents in 32-bit columns, so amounts (product price, opening float, order total) are capped at 2147483647; a line quantity is capped at 10000. Relations are opt-in, for example `GET /api/products?populate=category`.
 
 ## Validation
 
@@ -164,12 +168,12 @@ All API inputs are validated using **Zod** schemas to ensure type safety and dat
 
 The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all extending `DomainError`:
 
-| Error                       | HTTP | When                                         |
-| --------------------------- | ---- | -------------------------------------------- |
-| `ValidationError`           | 400  | Request body or query fails Zod validation   |
-| `ResourceNotFoundError`     | 404  | A product or category ID does not exist      |
-| `ForeignKeyConstraintError` | 400  | A product references a non-existent category |
-| `UniqueConstraintError`     | 409  | Duplicate SKU or category name               |
+| Error                       | HTTP | When                                                                            |
+| --------------------------- | ---- | ------------------------------------------------------------------------------- |
+| `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
+| `ResourceNotFoundError`     | 404  | A product or category ID does not exist                                         |
+| `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
+| `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
 
 Additional error types (e.g. connection failures, timeouts) are defined for future use.
 

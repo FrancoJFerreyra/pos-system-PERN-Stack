@@ -45,6 +45,19 @@ describe("/api/cash-sessions", () => {
       },
     );
 
+    it("accepts the largest storable float and rejects one cent more", async () => {
+      const tooLarge = await request(app)
+        .post("/api/cash-sessions")
+        .send({ openingFloat: 2147483648 });
+      const largest = await request(app)
+        .post("/api/cash-sessions")
+        .send({ openingFloat: 2147483647 });
+
+      expect(tooLarge.status).toBe(400);
+      expect(largest.status).toBe(200);
+      expect(await prisma.cashSession.count()).toBe(1);
+    });
+
     it("rejects a second open session with 409", async () => {
       await request(app).post("/api/cash-sessions").send({ openingFloat: 100 });
 

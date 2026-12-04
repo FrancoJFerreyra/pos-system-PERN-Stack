@@ -1,3 +1,4 @@
+import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { z } from "zod";
 
@@ -10,7 +11,7 @@ const populateQuerySchema = createPopulateQuerySchema(
 const nameSchema = z.string().trim().min(1).max(120);
 const skuSchema = z.string().trim().min(1).max(64);
 const descriptionSchema = z.string().trim().max(600);
-const priceSchema = z.coerce.number().positive();
+const priceSchema = z.coerce.number().positive().max(MAX_AMOUNT_IN_CENTS);
 const taxRateSchema = z.coerce.number().int().min(0).max(100);
 const categoryIdSchema = z.coerce.number().int().nullable().optional();
 const isActiveSchema = z.coerce.boolean().optional();
