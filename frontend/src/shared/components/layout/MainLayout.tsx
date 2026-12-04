@@ -9,6 +9,7 @@ import {
   Tags,
   LogOut,
   Settings,
+  Banknote,
 } from "lucide-react";
 
 const MainLayout = () => {
@@ -29,6 +30,18 @@ const MainLayout = () => {
               startIcon={<LayoutDashboard className="size-5" />}
             >
               {t("nav.dashboard")}
+            </Button>
+          </NavLink>
+          <NavLink to="/cash-register">
+            <Button
+              variant="navigation"
+              color="primary"
+              size="md"
+              fullWidth
+              className="justify-start"
+              startIcon={<Banknote className="size-5" />}
+            >
+              {t("nav.cashRegister")}
             </Button>
           </NavLink>
           <div className="flex flex-col gap-1">

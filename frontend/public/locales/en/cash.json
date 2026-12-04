@@ -1,0 +1,33 @@
+{
+  "page": {
+    "title": "Cash register"
+  },
+  "session": {
+    "open": "Register open",
+    "openedAt": "Opened at",
+    "openingFloat": "Opening float",
+    "loading": "Loading cash register…",
+    "loadError": "Could not load the cash register"
+  },
+  "form": {
+    "fields": {
+      "openingFloat": {
+        "label": "Opening float"
+      }
+    },
+    "button": {
+      "open": "Open register"
+    },
+    "errors": {
+      "openingFloat": {
+        "invalid": "Enter a valid amount",
+        "min": "The amount cannot be negative"
+      }
+    }
+  },
+  "toast": {
+    "opened": "Register opened",
+    "alreadyOpen": "The register is already open",
+    "error": "Could not open the register"
+  }
+}

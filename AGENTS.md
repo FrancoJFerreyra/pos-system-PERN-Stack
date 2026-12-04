@@ -25,7 +25,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Backend conventions
 
-- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/products`, `/api/categories`). Keep a module's data access inside its own repository; do not query another module's model directly.
+- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
 - Validation middleware mutates the request: `validateBody` puts the parsed result on `req.body.data` (controllers destructure `const { data } = req.body`), `validateQuery` stores it on `req.validatedQuery`. Never read raw `req.body` fields.
 - Relations are opt-in per resource via `?populate=category` (comma-separated). Allowed names are declared per module (`createPopulateQuerySchema`) and converted to a Prisma `include` by `buildIncludeQuery`.
 - Errors: throw `DomainError` subclasses from `src/lib/errors.ts`; Prisma codes are translated in `src/lib/prisma-errors.ts` (P2002→409, P2003→400, P2025→404); `src/middlewares/error-handler.ts` must remain the last middleware.
@@ -40,7 +40,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Feature folders: `src/modules/catalog/<feature>/{pages,components,hooks,types,schemas,utils}`; reusable UI in `src/shared/components`, each component keeping its styles in a sibling `*.variants.ts` built with `tailwind-variants`.
 - All server data goes through `src/shared/hooks/useResource.ts` (React Query v5 + axios). Expose one hook per resource following `.../hooks/useProducts.ts`. It calls `/api/${resource}`, expects/returns the `{ data }` envelope, and normalizes failures into `ApiError`.
 - Routing is centralised in `src/router.tsx`; register new pages there as children of the `MainLayout` route (`src/shared/components/layout/MainLayout.tsx`, the sidebar shell). Add a sidebar entry there and a `nav.*` key in the `common` locales when a page needs navigation. Non-catalog features live beside `catalog/` (e.g. `src/modules/cart`).
-- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common` and `products` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
+- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common`, `products`, `categories`, `cart` and `cash` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
 - Tailwind v4 is CSS-first: theme tokens are in `src/css/theme.css` (e.g. `bg-ui-primary`, `text-ui-primary-foreground`), `@apply` classes in `src/css/components.css`. There is no JS tailwind config.
 - Money: currency is EUR; the API and database store **integer cents**, while the product form works in decimal euros. `toCents(euros)` converts to cents (accepts a number or a decimal string) and `formatToCurrency(cents)` renders minor units via dinero.js.
 
@@ -51,9 +51,11 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `frontend/.env`: `VITE_API_URL=http://localhost:3000`, `VITE_PORT=5173` (also in the root `.env`, consumed by the compose override).
 - The API currently allows CORS `origin: "*"`.
 
+- Cash sessions: only one can be `OPEN`, enforced by a hand-written partial unique index in the migration (`docs/adr/0001-single-open-cash-session.md`); keep it when changing the `CashSession` model.
+
 ## Known rough edges (verified in code — don't copy the pattern)
 
-- `CartPage` and the sidebar Logout button are placeholders: there is no cart logic or auth yet.
+- The sidebar Logout button is a placeholder: there is no auth yet.
 - The frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)

@@ -58,6 +58,7 @@ export const ModelName = {
   Product: "Product",
   Order: "Order",
   OrderLine: "OrderLine",
+  CashSession: "CashSession",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -130,6 +131,17 @@ export const OrderLineScalarFieldEnum = {
 
 export type OrderLineScalarFieldEnum =
   (typeof OrderLineScalarFieldEnum)[keyof typeof OrderLineScalarFieldEnum];
+
+export const CashSessionScalarFieldEnum = {
+  id: "id",
+  status: "status",
+  openingFloat: "openingFloat",
+  openedAt: "openedAt",
+  closedAt: "closedAt",
+} as const;
+
+export type CashSessionScalarFieldEnum =
+  (typeof CashSessionScalarFieldEnum)[keyof typeof CashSessionScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

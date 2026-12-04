@@ -7,6 +7,7 @@
   "nav": {
     "dashboard": "Panel",
     "cart": "Carrito",
+    "cashRegister": "Caja",
     "settings": "Configuración",
     "products": "Productos",
     "categories": "Categorías",

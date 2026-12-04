@@ -28,11 +28,12 @@ The application follows a **modular monolith** architecture. Each module encapsu
 Current modules:
 
 - **Catalog:** Products and categories.
+- **Orders:** Order creation with server-side pricing and tax.
+- **Cash sessions:** Opening the cash register.
 - **Shared:** Configuration, database, utilities.
 
 Future modules will include:
 
-- Orders.
 - Inventory.
 - Payments.
 - Reporting.
@@ -103,6 +104,9 @@ pos-system/
       modules/
         products/            # routes, controller, service, repository, schemas, types
         categories/
+        orders/
+        cash-sessions/
+      common/                # shared HTTP and validation helpers
       lib/                   # domain errors, Prisma client and error mapping
       middlewares/           # validation and error handling
       utils/
@@ -111,6 +115,7 @@ pos-system/
       modules/
         catalog/             # products and categories features
         cart/
+        cash-register/
       shared/                # reusable components, hooks, contexts
   docker-compose.yml
   README.md
@@ -144,7 +149,14 @@ All routes are mounted under `/api`.
 
 Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines` to include the order lines in list and detail responses.
 
-Prices are stored and returned as integer cents. Relations are opt-in, for example `GET /api/products?populate=category`.
+### Cash sessions
+
+- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one.
+- `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
+
+The design decision is recorded in [ADR 0001](docs/adr/0001-single-open-cash-session.md).
+
+Prices are stored and returned as integer cents in 32-bit columns, so amounts (product price, opening float, order total) are capped at 2147483647; a line quantity is capped at 10000. Relations are opt-in, for example `GET /api/products?populate=category`.
 
 ## Validation
 
@@ -156,12 +168,12 @@ All API inputs are validated using **Zod** schemas to ensure type safety and dat
 
 The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all extending `DomainError`:
 
-| Error                       | HTTP | When                                         |
-| --------------------------- | ---- | -------------------------------------------- |
-| `ValidationError`           | 400  | Request body or query fails Zod validation   |
-| `ResourceNotFoundError`     | 404  | A product or category ID does not exist      |
-| `ForeignKeyConstraintError` | 400  | A product references a non-existent category |
-| `UniqueConstraintError`     | 409  | Duplicate SKU or category name               |
+| Error                       | HTTP | When                                                                            |
+| --------------------------- | ---- | ------------------------------------------------------------------------------- |
+| `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
+| `ResourceNotFoundError`     | 404  | A product or category ID does not exist                                         |
+| `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
+| `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
 
 Additional error types (e.g. connection failures, timeouts) are defined for future use.
 
@@ -212,7 +224,8 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Implement authentication and authorization.
-- Add orders and inventory modules.
+- Add payments and cash session reconciliation.
+- Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.
 - Implement observability (logging, metrics, tracing).

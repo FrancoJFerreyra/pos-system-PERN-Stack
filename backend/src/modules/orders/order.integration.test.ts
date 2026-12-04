@@ -64,6 +64,35 @@ describe("/api/orders", () => {
       expect(response.body.data.lines[0].unitPrice).toBe(250);
     });
 
+    it.each([
+      ["a quantity above the cap", 250, 10001],
+      ["a total above the storable range", 2000000000, 2],
+    ])(
+      "rejects %s with 400 and persists nothing",
+      async (_, price, quantity) => {
+        await prisma.product.update({
+          where: { id: coffeeId },
+          data: { price },
+        });
+
+        const response = await request(app)
+          .post("/api/orders")
+          .send({ lines: [{ productId: coffeeId, quantity }] });
+
+        expect(response.status).toBe(400);
+        expect(await prisma.order.count()).toBe(0);
+      },
+    );
+
+    it("accepts the largest quantity", async () => {
+      const response = await request(app)
+        .post("/api/orders")
+        .send({ lines: [{ productId: breadId, quantity: 10000 }] });
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.total).toBe(1000000);
+    });
+
     it("rejects an empty order with 400 and persists nothing", async () => {
       const response = await request(app)
         .post("/api/orders")

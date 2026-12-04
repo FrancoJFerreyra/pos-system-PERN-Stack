@@ -1,3 +1,4 @@
+import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
 import { productService } from "../products/product.service.js";
 import { calculateLinePricing, calculateOrderTotals } from "./order.pricing.js";
@@ -59,9 +60,12 @@ export const orderService = {
       },
     );
 
-    return orderRepository.create({
-      ...calculateOrderTotals(orderLines),
-      lines: orderLines,
-    });
+    const totals = calculateOrderTotals(orderLines);
+    // The total bounds every other amount, so checking it covers them all.
+    if (totals.total > MAX_AMOUNT_IN_CENTS) {
+      throw new ValidationError("The order total exceeds the maximum amount.");
+    }
+
+    return orderRepository.create({ ...totals, lines: orderLines });
   },
 };

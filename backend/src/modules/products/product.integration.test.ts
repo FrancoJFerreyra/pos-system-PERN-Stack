@@ -35,6 +35,15 @@ describe("/api/products", () => {
       expect(await prisma.product.count()).toBe(0);
     });
 
+    it("rejects a price above the storable range with 400", async () => {
+      const response = await request(app)
+        .post("/api/products")
+        .send({ name: "Gold", sku: "GLD-1", price: 2147483648, taxRate: 0 });
+
+      expect(response.status).toBe(400);
+      expect(await prisma.product.count()).toBe(0);
+    });
+
     it("rejects a duplicated sku with 409", async () => {
       await prisma.product.create({ data: { ...coffee } });
 

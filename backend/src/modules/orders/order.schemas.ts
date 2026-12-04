@@ -1,3 +1,4 @@
+import { MAX_LINE_QUANTITY } from "@/common/validations/limits.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { OrderStatus } from "@/generated/prisma/enums.js";
 import { z } from "zod";
@@ -8,7 +9,7 @@ const populateQuerySchema = createPopulateQuerySchema(ORDER_POPULATE_ENTITIES);
 
 const orderLineSchema = z.object({
   productId: z.coerce.number().int().positive(),
-  quantity: z.coerce.number().int().positive(),
+  quantity: z.coerce.number().int().positive().max(MAX_LINE_QUANTITY),
 });
 
 export const createOrderSchema = z.object({
