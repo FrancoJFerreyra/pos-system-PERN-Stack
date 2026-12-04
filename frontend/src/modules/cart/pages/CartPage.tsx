@@ -62,6 +62,11 @@ const CartPage = () => {
   });
   const { mutate: createOrder, isPending } = useCreate();
 
+  // A charge already sent cannot be called off, so the dialog stays until it ends.
+  const closeCheckout = () => {
+    if (!isPending) setIsCheckingOut(false);
+  };
+
   const totals = calculateCartTotals(items);
 
   const onConfirm = (payments: PaymentRequest[]) =>
@@ -126,12 +131,12 @@ const CartPage = () => {
       <Modal
         open={isCheckingOut}
         title={t("checkout.title")}
-        onClose={() => setIsCheckingOut(false)}
+        onClose={closeCheckout}
       >
         <CheckoutForm
           isPending={isPending}
           total={totals.total}
-          onCancel={() => setIsCheckingOut(false)}
+          onCancel={closeCheckout}
           onConfirm={onConfirm}
         />
       </Modal>

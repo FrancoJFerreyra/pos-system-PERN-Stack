@@ -73,7 +73,12 @@ const CheckoutForm = ({ isPending, total, onCancel, onConfirm }: Props) => {
         </div>
       )}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="outlined" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="outlined"
+          disabled={isPending}
+          onClick={onCancel}
+        >
           {t("checkout.cancel")}
         </Button>
         <Button type="submit" disabled={Boolean(split.error) || isPending}>
