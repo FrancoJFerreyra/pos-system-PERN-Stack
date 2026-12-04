@@ -1,9 +1,16 @@
 import { ApiRelationQuery } from "@/common/http/api-types.js";
-import { OrderStatus } from "@/generated/prisma/enums.js";
+import { OrderStatus, PaymentMethod } from "@/generated/prisma/enums.js";
 import { LinePricing, OrderTotals } from "./order.pricing.js";
+
+type PaymentData = {
+  method: PaymentMethod;
+  amount: number;
+  tendered?: number;
+};
 
 export type CreateOrderData = {
   lines: { productId: number; quantity: number }[];
+  payments: PaymentData[];
 };
 
 export type NewOrderLineData = LinePricing & {
@@ -17,6 +24,7 @@ export type NewOrderLineData = LinePricing & {
 
 export type NewOrderData = OrderTotals & {
   lines: NewOrderLineData[];
+  payments: (PaymentData & { cashSessionId: number })[];
 };
 
 export type GetAllOrderQuery = {

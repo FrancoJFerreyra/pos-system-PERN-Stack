@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/button/Button";
-import Text from "@/shared/components/text/Text";
-import { formatToCurrency } from "@/shared/utils/currency.utils";
 import type { CartTotals } from "../utils/cart-totals";
+import AmountRow from "./AmountRow";
 
 type Props = {
   totals: CartTotals;
@@ -15,30 +14,9 @@ const CartSummary = ({ totals, disabled, onConfirm }: Props) => {
 
   return (
     <div className="flex flex-col gap-2 border-t border-dashed border-ui-surface-foreground/40 pt-4">
-      <div className="flex justify-between">
-        <Text as="span" variant="body">
-          {t("summary.subtotal")}
-        </Text>
-        <Text as="span" variant="body">
-          {formatToCurrency(totals.subtotal)}
-        </Text>
-      </div>
-      <div className="flex justify-between">
-        <Text as="span" variant="body">
-          {t("summary.tax")}
-        </Text>
-        <Text as="span" variant="body">
-          {formatToCurrency(totals.taxTotal)}
-        </Text>
-      </div>
-      <div className="flex justify-between">
-        <Text as="span" variant="heading5">
-          {t("summary.total")}
-        </Text>
-        <Text as="span" variant="heading5">
-          {formatToCurrency(totals.total)}
-        </Text>
-      </div>
+      <AmountRow label={t("summary.subtotal")} amount={totals.subtotal} />
+      <AmountRow label={t("summary.tax")} amount={totals.taxTotal} />
+      <AmountRow label={t("summary.total")} amount={totals.total} emphasized />
       <Button fullWidth disabled={disabled} onClick={onConfirm}>
         {t("summary.confirm")}
       </Button>

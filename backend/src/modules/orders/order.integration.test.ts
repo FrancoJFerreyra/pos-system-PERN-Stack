@@ -7,30 +7,42 @@ import { resetDatabase } from "../../../tests/reset-database.js";
 const coffee = { name: "Coffee", sku: "COF-1", price: 250, taxRate: 21 };
 const bread = { name: "Bread", sku: "BRD-1", price: 100, taxRate: 0 };
 
+const card = (amount: number) => ({ method: "CARD", amount });
+const cash = (amount: number, tendered = amount) => ({
+  method: "CASH",
+  amount,
+  tendered,
+});
+
+const sell = (lines: object[], payments: object[]) =>
+  request(app).post("/api/orders").send({ lines, payments });
+
 describe("/api/orders", () => {
   let coffeeId: number;
   let breadId: number;
+  let sessionId: number;
 
   beforeEach(async () => {
     await resetDatabase();
     coffeeId = (await prisma.product.create({ data: coffee })).id;
     breadId = (await prisma.product.create({ data: bread })).id;
+    sessionId = (await prisma.cashSession.create({ data: { openingFloat: 0 } }))
+      .id;
   });
 
   describe("POST /", () => {
     it("creates an order with snapshot lines and tax added on top", async () => {
-      const response = await request(app)
-        .post("/api/orders")
-        .send({
-          lines: [
-            { productId: coffeeId, quantity: 2 },
-            { productId: breadId, quantity: 1 },
-          ],
-        });
+      const response = await sell(
+        [
+          { productId: coffeeId, quantity: 2 },
+          { productId: breadId, quantity: 1 },
+        ],
+        [card(705)],
+      );
 
       expect(response.status).toBe(200);
       expect(response.body.data).toMatchObject({
-        status: "PENDING",
+        status: "PAID",
         subtotal: 600,
         taxTotal: 105,
         total: 705,
@@ -49,9 +61,10 @@ describe("/api/orders", () => {
     });
 
     it("keeps the snapshot when the product price changes later", async () => {
-      const created = await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: coffeeId, quantity: 1 }] });
+      const created = await sell(
+        [{ productId: coffeeId, quantity: 1 }],
+        [card(303)],
+      );
       await prisma.product.update({
         where: { id: coffeeId },
         data: { price: 999 },
@@ -85,9 +98,10 @@ describe("/api/orders", () => {
     );
 
     it("accepts the largest quantity", async () => {
-      const response = await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: breadId, quantity: 10000 }] });
+      const response = await sell(
+        [{ productId: breadId, quantity: 10000 }],
+        [card(1000000)],
+      );
 
       expect(response.status).toBe(200);
       expect(response.body.data.total).toBe(1000000);
@@ -96,16 +110,17 @@ describe("/api/orders", () => {
     it("rejects an empty order with 400 and persists nothing", async () => {
       const response = await request(app)
         .post("/api/orders")
-        .send({ lines: [] });
+        .send({ lines: [], payments: [card(100)] });
 
       expect(response.status).toBe(400);
       expect(await prisma.order.count()).toBe(0);
     });
 
     it("rejects a non-existent product with 404 and persists nothing", async () => {
-      const response = await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: 9999, quantity: 1 }] });
+      const response = await sell(
+        [{ productId: 9999, quantity: 1 }],
+        [card(303)],
+      );
 
       expect(response.status).toBe(404);
       expect(await prisma.order.count()).toBe(0);
@@ -117,26 +132,104 @@ describe("/api/orders", () => {
         data: { isActive: false },
       });
 
-      const response = await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: coffeeId, quantity: 1 }] });
+      const response = await sell(
+        [{ productId: coffeeId, quantity: 1 }],
+        [card(303)],
+      );
 
       expect(response.status).toBe(400);
       expect(await prisma.order.count()).toBe(0);
     });
   });
 
+  describe("POST / payments", () => {
+    const oneCoffee = () => [{ productId: coffeeId, quantity: 1 }];
+    const expectNothingStored = async () => {
+      expect(await prisma.order.count()).toBe(0);
+      expect(await prisma.orderLine.count()).toBe(0);
+      expect(await prisma.payment.count()).toBe(0);
+    };
+
+    it("stores a mixed payment against the open cash session", async () => {
+      const response = await sell(oneCoffee(), [card(200), cash(103, 500)]);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.status).toBe("PAID");
+      expect(response.body.data.payments).toMatchObject([
+        { method: "CARD", amount: 200, tendered: null },
+        { method: "CASH", amount: 103, tendered: 500 },
+      ]);
+      expect(
+        await prisma.payment.count({ where: { cashSessionId: sessionId } }),
+      ).toBe(2);
+    });
+
+    it.each([
+      ["payments below the total", [card(302)]],
+      ["payments above the total", [card(200), cash(104)]],
+      ["no payments", []],
+      ["cash tendered below its amount", [cash(303, 302)]],
+      ["cash without a tendered amount", [{ method: "CASH", amount: 303 }]],
+      ["a tendered amount on a card", [{ ...card(303), tendered: 500 }]],
+      ["a zero amount", [card(303), cash(0)]],
+      ["an unknown method", [{ method: "IOU", amount: 303 }]],
+    ])("rejects %s with 400 and persists nothing", async (_, payments) => {
+      const response = await sell(oneCoffee(), payments);
+
+      expect(response.status).toBe(400);
+      await expectNothingStored();
+    });
+
+    it("rejects a sale without an open cash session with 409", async () => {
+      await prisma.cashSession.update({
+        where: { id: sessionId },
+        data: { status: "CLOSED" },
+      });
+
+      const response = await sell(oneCoffee(), [card(303)]);
+
+      expect(response.status).toBe(409);
+      await expectNothingStored();
+    });
+
+    it("waits for a session being closed and then rejects the sale", async () => {
+      let sale: Promise<{ status: number }> | undefined;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.cashSession.update({
+          where: { id: sessionId },
+          data: { status: "CLOSED" },
+        });
+        sale = sell(oneCoffee(), [card(303)]).then((response) => response);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+
+      expect((await sale)?.status).toBe(409);
+      await expectNothingStored();
+    });
+
+    it("includes payments only when populated", async () => {
+      const created = await sell(oneCoffee(), [card(303)]);
+      const url = `/api/orders/${created.body.data.id}`;
+
+      const plain = await request(app).get(url);
+      const populated = await request(app).get(`${url}?populate=payments`);
+
+      expect(plain.body.data.payments).toBeUndefined();
+      expect(populated.body.data.payments).toHaveLength(1);
+    });
+  });
+
   describe("GET /", () => {
     beforeEach(async () => {
-      await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: coffeeId, quantity: 1 }] });
-      const paid = await request(app)
-        .post("/api/orders")
-        .send({ lines: [{ productId: breadId, quantity: 1 }] });
+      await sell([{ productId: coffeeId, quantity: 1 }], [card(303)]);
+      const pending = await sell(
+        [{ productId: breadId, quantity: 1 }],
+        [card(100)],
+      );
       await prisma.order.update({
-        where: { id: paid.body.data.id },
-        data: { status: "PAID" },
+        where: { id: pending.body.data.id },
+        data: { status: "PENDING" },
       });
     });
 

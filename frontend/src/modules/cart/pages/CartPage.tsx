@@ -1,45 +1,81 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "@/shared/components/card/Card";
+import Modal from "@/shared/components/dialog/Modal";
 import Container from "@/shared/components/container/Container";
 import PageTitle from "@/shared/components/page/PageTitle";
 import Text from "@/shared/components/text/Text";
+import {
+  OPEN_SESSION_QUERY,
+  useCashSessions,
+} from "@/modules/cash-register/hooks/useCashSessions";
 import { useProducts } from "@/modules/catalog/products/hooks/useProducts";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import CartLine from "../components/CartLine";
+import CashRegisterNotice from "../components/CashRegisterNotice";
+import CheckoutForm from "../components/CheckoutForm";
 import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
+import type { PaymentRequest } from "../types/order";
 import { calculateCartTotals } from "../utils/cart-totals";
 
 const CartPage = () => {
   const { t } = useTranslation("cart");
-  const { items, addItem, setQuantity, removeItem, clear } = useCartStore();
+  const { items, addItem, setQuantity, removeItem, syncProducts, clear } =
+    useCartStore();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const { useList } = useProducts({
+  const { useList, invalidateList: reloadProducts } = useProducts({
     scope: "active",
     params: { isActive: true },
   });
-  const { data: products = [] } = useList();
+  const { data: products } = useList();
+
+  // The cart outlives price changes, so it follows the latest product data.
+  useEffect(() => {
+    if (products) syncProducts(products);
+  }, [products, syncProducts]);
+
+  const { useList: useOpenSessions, invalidateList: reloadSession } =
+    useCashSessions(OPEN_SESSION_QUERY);
+  const openSessions = useOpenSessions();
+  const hasOpenSession = Boolean(openSessions.data?.length);
 
   const { useCreate } = useOrders({
     onCreateSuccess: () => {
+      setIsCheckingOut(false);
       clear();
       showSuccessToast(t("toast.success"));
     },
-    onError: (error: ApiError) => showErrorToast(error.message),
+    onError: (error: ApiError) => {
+      // Either the register was closed or prices moved: reload both.
+      if (error.httpStatus === 409) setIsCheckingOut(false);
+      reloadSession();
+      reloadProducts();
+      showErrorToast(
+        t(error.httpStatus === 409 ? "toast.registerClosed" : "toast.rejected"),
+      );
+    },
   });
   const { mutate: createOrder, isPending } = useCreate();
 
+  // A charge already sent cannot be called off, so the dialog stays until it ends.
+  const closeCheckout = () => {
+    if (!isPending) setIsCheckingOut(false);
+  };
+
   const totals = calculateCartTotals(items);
 
-  const onConfirm = () =>
+  const onConfirm = (payments: PaymentRequest[]) =>
     createOrder({
       lines: items.map(({ product, quantity }) => ({
         productId: product.id,
         quantity,
       })),
+      payments,
     });
 
   return (
@@ -48,7 +84,7 @@ const CartPage = () => {
       <div className="grid min-h-0 flex-1 grid-cols-12 gap-6">
         <section className="col-span-8 min-h-0 overflow-y-auto">
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {products.map((product) => (
+            {products?.map((product) => (
               <li key={product.id}>
                 <CartProductTile product={product} onAdd={addItem} />
               </li>
@@ -82,13 +118,28 @@ const CartPage = () => {
               ))}
             </ul>
           )}
+          {!openSessions.isPending && !hasOpenSession && (
+            <CashRegisterNotice loadFailed={openSessions.isError} />
+          )}
           <CartSummary
             totals={totals}
-            disabled={items.length === 0 || isPending}
-            onConfirm={onConfirm}
+            disabled={items.length === 0 || !hasOpenSession}
+            onConfirm={() => setIsCheckingOut(true)}
           />
         </Card>
       </div>
+      <Modal
+        open={isCheckingOut}
+        title={t("checkout.title")}
+        onClose={closeCheckout}
+      >
+        <CheckoutForm
+          isPending={isPending}
+          total={totals.total}
+          onCancel={closeCheckout}
+          onConfirm={onConfirm}
+        />
+      </Modal>
     </Container>
   );
 };

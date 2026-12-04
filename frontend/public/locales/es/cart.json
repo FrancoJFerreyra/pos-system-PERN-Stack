@@ -15,9 +15,29 @@
     "subtotal": "Subtotal",
     "tax": "Impuestos",
     "total": "Total",
-    "confirm": "Confirmar pedido"
+    "confirm": "Cobrar"
   },
   "toast": {
-    "success": "Pedido creado correctamente"
+    "success": "Venta registrada",
+    "registerClosed": "La caja está cerrada",
+    "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo"
+  },
+  "checkout": {
+    "title": "Cobro",
+    "card": "Tarjeta",
+    "cash": "En efectivo",
+    "tendered": "Entregado",
+    "change": "Cambio",
+    "cancel": "Cancelar",
+    "confirm": "Cobrar",
+    "errors": {
+      "cardTooHigh": "El importe con tarjeta supera el total",
+      "tenderedTooLow": "Lo entregado no cubre el importe en efectivo"
+    }
+  },
+  "register": {
+    "closed": "La caja está cerrada.",
+    "open": "Ábrela para cobrar",
+    "loadError": "No se pudo comprobar la caja"
   }
 }

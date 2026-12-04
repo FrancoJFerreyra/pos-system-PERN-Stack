@@ -15,9 +15,29 @@
     "subtotal": "Subtotal",
     "tax": "Tax",
     "total": "Total",
-    "confirm": "Confirm order"
+    "confirm": "Charge"
   },
   "toast": {
-    "success": "Order created successfully"
+    "success": "Sale registered",
+    "registerClosed": "The cash register is closed",
+    "rejected": "The sale was not registered. Review the amounts and try again"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "card": "Card",
+    "cash": "In cash",
+    "tendered": "Cash received",
+    "change": "Change",
+    "cancel": "Cancel",
+    "confirm": "Charge",
+    "errors": {
+      "cardTooHigh": "The card amount exceeds the total",
+      "tenderedTooLow": "The cash received does not cover the cash amount"
+    }
+  },
+  "register": {
+    "closed": "The cash register is closed.",
+    "open": "Open it to charge",
+    "loadError": "Could not check the cash register"
   }
 }

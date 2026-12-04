@@ -1,9 +1,13 @@
-import { MAX_LINE_QUANTITY } from "@/common/validations/limits.js";
+import {
+  MAX_AMOUNT_IN_CENTS,
+  MAX_LINE_QUANTITY,
+  MAX_PAYMENTS_PER_ORDER,
+} from "@/common/validations/limits.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { OrderStatus } from "@/generated/prisma/enums.js";
 import { z } from "zod";
 
-const ORDER_POPULATE_ENTITIES = ["lines"] as const;
+const ORDER_POPULATE_ENTITIES = ["lines", "payments"] as const;
 
 const populateQuerySchema = createPopulateQuerySchema(ORDER_POPULATE_ENTITIES);
 
@@ -12,7 +16,25 @@ const orderLineSchema = z.object({
   quantity: z.coerce.number().int().positive().max(MAX_LINE_QUANTITY),
 });
 
+const amountSchema = z.number().int().positive().max(MAX_AMOUNT_IN_CENTS);
+
+// Strict objects: a card is charged exactly, so it cannot carry `tendered`.
+const paymentSchema = z.discriminatedUnion("method", [
+  z.strictObject({ method: z.literal("CARD"), amount: amountSchema }),
+  z
+    .strictObject({
+      method: z.literal("CASH"),
+      amount: amountSchema,
+      tendered: amountSchema,
+    })
+    .refine((payment) => payment.tendered >= payment.amount, {
+      message: "tendered must cover the amount",
+      path: ["tendered"],
+    }),
+]);
+
 export const createOrderSchema = z.object({
+  payments: z.array(paymentSchema).min(1).max(MAX_PAYMENTS_PER_ORDER),
   lines: z
     .array(orderLineSchema)
     .min(1)

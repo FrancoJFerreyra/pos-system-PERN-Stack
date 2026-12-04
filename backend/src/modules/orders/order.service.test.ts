@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
+import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
 import { orderRepository } from "./order.repository.js";
 import { orderService } from "./order.service.js";
@@ -11,11 +12,19 @@ vi.mock("./order.repository.js", () => ({
     create: vi.fn(),
   },
 }));
+vi.mock("@/lib/prisma.js", () => ({
+  runInTransaction: (work: (tx: object) => unknown) => work(transaction),
+}));
+vi.mock("../cash-sessions/cash-session.service.js", () => ({
+  cashSessionService: { lockOpenSession: vi.fn() },
+}));
 vi.mock("../products/product.service.js", () => ({
   productService: { getByIds: vi.fn() },
 }));
 
+const transaction = vi.hoisted(() => ({}));
 const repository = vi.mocked(orderRepository);
+const sessions = vi.mocked(cashSessionService);
 const products = vi.mocked(productService);
 
 const coffee = {
@@ -30,6 +39,7 @@ const coffee = {
 describe("orderService", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    sessions.lockOpenSession.mockResolvedValue({ id: 7 });
   });
 
   describe("getById", () => {
@@ -46,26 +56,34 @@ describe("orderService", () => {
     it("snapshots product data and persists priced lines with totals", async () => {
       products.getByIds.mockResolvedValue([coffee] as never);
 
-      await orderService.create({ lines: [{ productId: 1, quantity: 2 }] });
+      await orderService.create({
+        lines: [{ productId: 1, quantity: 2 }],
+        payments: [{ method: "CARD", amount: 605 }],
+      });
 
       expect(products.getByIds).toHaveBeenCalledWith([1]);
-      expect(repository.create).toHaveBeenCalledWith({
-        subtotal: 500,
-        taxTotal: 105,
-        total: 605,
-        lines: [
-          {
-            productId: 1,
-            quantity: 2,
-            productName: "Coffee",
-            productSku: "COF-1",
-            unitPrice: 250,
-            taxRate: 21,
-            lineSubtotal: 500,
-            lineTax: 105,
-          },
-        ],
-      });
+      expect(sessions.lockOpenSession).toHaveBeenCalledWith(transaction);
+      expect(repository.create).toHaveBeenCalledWith(
+        {
+          payments: [{ method: "CARD", amount: 605, cashSessionId: 7 }],
+          subtotal: 500,
+          taxTotal: 105,
+          total: 605,
+          lines: [
+            {
+              productId: 1,
+              quantity: 2,
+              productName: "Coffee",
+              productSku: "COF-1",
+              unitPrice: 250,
+              taxRate: 21,
+              lineSubtotal: 500,
+              lineTax: 105,
+            },
+          ],
+        },
+        transaction,
+      );
     });
 
     it("treats a null taxRate as 0%", async () => {
@@ -73,18 +91,37 @@ describe("orderService", () => {
         { ...coffee, taxRate: null },
       ] as never);
 
-      await orderService.create({ lines: [{ productId: 1, quantity: 1 }] });
+      await orderService.create({
+        lines: [{ productId: 1, quantity: 1 }],
+        payments: [{ method: "CARD", amount: 250 }],
+      });
 
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ taxTotal: 0, total: 250 }),
+        transaction,
       );
+    });
+
+    it("throws ValidationError when payments do not add up", async () => {
+      products.getByIds.mockResolvedValue([coffee] as never);
+
+      await expect(
+        orderService.create({
+          lines: [{ productId: 1, quantity: 1 }],
+          payments: [{ method: "CARD", amount: 1 }],
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     it("throws ResourceNotFoundError when a product does not exist", async () => {
       products.getByIds.mockResolvedValue([]);
 
       await expect(
-        orderService.create({ lines: [{ productId: 1, quantity: 1 }] }),
+        orderService.create({
+          lines: [{ productId: 1, quantity: 1 }],
+          payments: [{ method: "CARD", amount: 303 }],
+        }),
       ).rejects.toBeInstanceOf(ResourceNotFoundError);
       expect(repository.create).not.toHaveBeenCalled();
     });
@@ -95,7 +132,10 @@ describe("orderService", () => {
       ] as never);
 
       await expect(
-        orderService.create({ lines: [{ productId: 1, quantity: 1 }] }),
+        orderService.create({
+          lines: [{ productId: 1, quantity: 1 }],
+          payments: [{ method: "CARD", amount: 303 }],
+        }),
       ).rejects.toBeInstanceOf(ValidationError);
       expect(repository.create).not.toHaveBeenCalled();
     });
