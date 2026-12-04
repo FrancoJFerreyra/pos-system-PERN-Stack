@@ -1,0 +1,23 @@
+{
+  "page": {
+    "title": "Cart"
+  },
+  "cart": {
+    "title": "Current order",
+    "empty": "No products added yet"
+  },
+  "line": {
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "remove": "Remove product"
+  },
+  "summary": {
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "confirm": "Confirm order"
+  },
+  "toast": {
+    "success": "Order created successfully"
+  }
+}
