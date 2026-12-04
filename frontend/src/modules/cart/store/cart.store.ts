@@ -8,6 +8,7 @@ type CartState = {
   addItem: (product: CartProduct) => void;
   setQuantity: (productId: number, quantity: number) => void;
   removeItem: (productId: number) => void;
+  syncProducts: (products: CartProduct[]) => void;
   clear: () => void;
 };
 
@@ -41,6 +42,13 @@ export const useCartStore = create<CartState>()(
       removeItem: (productId) =>
         set(({ items }) => ({
           items: items.filter((item) => item.product.id !== productId),
+        })),
+      syncProducts: (products) =>
+        set(({ items }) => ({
+          items: items.map((item) => {
+            const current = products.find(({ id }) => id === item.product.id);
+            return current ? { ...item, product: current } : item;
+          }),
         })),
       clear: () => set({ items: [] }),
     }),

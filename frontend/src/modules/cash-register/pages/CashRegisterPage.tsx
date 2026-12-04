@@ -7,17 +7,16 @@ import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import OpenCashSessionForm from "../components/OpenCashSessionForm";
 import OpenSessionDetails from "../components/OpenSessionDetails";
-import { useCashSessions } from "../hooks/useCashSessions";
+import { OPEN_SESSION_QUERY, useCashSessions } from "../hooks/useCashSessions";
 
 const CashRegisterPage = () => {
   const { t } = useTranslation("cash");
 
-  const openSessionQuery = { scope: "open", params: { status: "OPEN" } };
-  const { useList } = useCashSessions(openSessionQuery);
+  const { useList } = useCashSessions(OPEN_SESSION_QUERY);
 
   // Kept apart from the list so a failed load never reports a failed opening.
   const { useCreate, invalidateList } = useCashSessions({
-    ...openSessionQuery,
+    ...OPEN_SESSION_QUERY,
     onCreateSuccess: () => showSuccessToast(t("toast.opened")),
     onError: (error: ApiError) => {
       if (error.httpStatus === 409) {
