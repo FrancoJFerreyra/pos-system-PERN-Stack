@@ -228,6 +228,7 @@ export type CashSessionWhereInput = {
   openedAt?: Prisma.DateTimeFilter<"CashSession"> | Date | string;
   closedAt?:
     Prisma.DateTimeNullableFilter<"CashSession"> | Date | string | null;
+  payments?: Prisma.PaymentListRelationFilter;
 };
 
 export type CashSessionOrderByWithRelationInput = {
@@ -236,6 +237,7 @@ export type CashSessionOrderByWithRelationInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  payments?: Prisma.PaymentOrderByRelationAggregateInput;
 };
 
 export type CashSessionWhereUniqueInput = Prisma.AtLeast<
@@ -251,6 +253,7 @@ export type CashSessionWhereUniqueInput = Prisma.AtLeast<
     openedAt?: Prisma.DateTimeFilter<"CashSession"> | Date | string;
     closedAt?:
       Prisma.DateTimeNullableFilter<"CashSession"> | Date | string | null;
+    payments?: Prisma.PaymentListRelationFilter;
   },
   "id"
 >;
@@ -294,6 +297,7 @@ export type CashSessionCreateInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  payments?: Prisma.PaymentCreateNestedManyWithoutCashSessionInput;
 };
 
 export type CashSessionUncheckedCreateInput = {
@@ -302,6 +306,7 @@ export type CashSessionUncheckedCreateInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCashSessionInput;
 };
 
 export type CashSessionUpdateInput = {
@@ -312,6 +317,7 @@ export type CashSessionUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  payments?: Prisma.PaymentUpdateManyWithoutCashSessionNestedInput;
 };
 
 export type CashSessionUncheckedUpdateInput = {
@@ -323,6 +329,7 @@ export type CashSessionUncheckedUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCashSessionNestedInput;
 };
 
 export type CashSessionCreateManyInput = {
@@ -388,12 +395,145 @@ export type CashSessionSumOrderByAggregateInput = {
   openingFloat?: Prisma.SortOrder;
 };
 
+export type CashSessionScalarRelationFilter = {
+  is?: Prisma.CashSessionWhereInput;
+  isNot?: Prisma.CashSessionWhereInput;
+};
+
 export type EnumCashSessionStatusFieldUpdateOperationsInput = {
   set?: $Enums.CashSessionStatus;
 };
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null;
+};
+
+export type CashSessionCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<
+    Prisma.CashSessionCreateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedCreateWithoutPaymentsInput
+  >;
+  connectOrCreate?: Prisma.CashSessionCreateOrConnectWithoutPaymentsInput;
+  connect?: Prisma.CashSessionWhereUniqueInput;
+};
+
+export type CashSessionUpdateOneRequiredWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.CashSessionCreateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedCreateWithoutPaymentsInput
+  >;
+  connectOrCreate?: Prisma.CashSessionCreateOrConnectWithoutPaymentsInput;
+  upsert?: Prisma.CashSessionUpsertWithoutPaymentsInput;
+  connect?: Prisma.CashSessionWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.CashSessionUpdateToOneWithWhereWithoutPaymentsInput,
+      Prisma.CashSessionUpdateWithoutPaymentsInput
+    >,
+    Prisma.CashSessionUncheckedUpdateWithoutPaymentsInput
+  >;
+};
+
+export type CashSessionCreateWithoutPaymentsInput = {
+  status?: $Enums.CashSessionStatus;
+  openingFloat: number;
+  openedAt?: Date | string;
+  closedAt?: Date | string | null;
+};
+
+export type CashSessionUncheckedCreateWithoutPaymentsInput = {
+  id?: number;
+  status?: $Enums.CashSessionStatus;
+  openingFloat: number;
+  openedAt?: Date | string;
+  closedAt?: Date | string | null;
+};
+
+export type CashSessionCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.CashSessionWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.CashSessionCreateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedCreateWithoutPaymentsInput
+  >;
+};
+
+export type CashSessionUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<
+    Prisma.CashSessionUpdateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedUpdateWithoutPaymentsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.CashSessionCreateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedCreateWithoutPaymentsInput
+  >;
+  where?: Prisma.CashSessionWhereInput;
+};
+
+export type CashSessionUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.CashSessionWhereInput;
+  data: Prisma.XOR<
+    Prisma.CashSessionUpdateWithoutPaymentsInput,
+    Prisma.CashSessionUncheckedUpdateWithoutPaymentsInput
+  >;
+};
+
+export type CashSessionUpdateWithoutPaymentsInput = {
+  status?:
+    | Prisma.EnumCashSessionStatusFieldUpdateOperationsInput
+    | $Enums.CashSessionStatus;
+  openingFloat?: Prisma.IntFieldUpdateOperationsInput | number;
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  closedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+};
+
+export type CashSessionUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  status?:
+    | Prisma.EnumCashSessionStatusFieldUpdateOperationsInput
+    | $Enums.CashSessionStatus;
+  openingFloat?: Prisma.IntFieldUpdateOperationsInput | number;
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  closedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+};
+
+/**
+ * Count Type CashSessionCountOutputType
+ */
+
+export type CashSessionCountOutputType = {
+  payments: number;
+};
+
+export type CashSessionCountOutputTypeSelect<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  payments?: boolean | CashSessionCountOutputTypeCountPaymentsArgs;
+};
+
+/**
+ * CashSessionCountOutputType without action
+ */
+export type CashSessionCountOutputTypeDefaultArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the CashSessionCountOutputType
+   */
+  select?: Prisma.CashSessionCountOutputTypeSelect<ExtArgs> | null;
+};
+
+/**
+ * CashSessionCountOutputType without action
+ */
+export type CashSessionCountOutputTypeCountPaymentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.PaymentWhereInput;
 };
 
 export type CashSessionSelect<
@@ -406,6 +546,8 @@ export type CashSessionSelect<
     openingFloat?: boolean;
     openedAt?: boolean;
     closedAt?: boolean;
+    payments?: boolean | Prisma.CashSession$paymentsArgs<ExtArgs>;
+    _count?: boolean | Prisma.CashSessionCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["cashSession"]
 >;
@@ -453,13 +595,30 @@ export type CashSessionOmit<
   "id" | "status" | "openingFloat" | "openedAt" | "closedAt",
   ExtArgs["result"]["cashSession"]
 >;
+export type CashSessionInclude<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  payments?: boolean | Prisma.CashSession$paymentsArgs<ExtArgs>;
+  _count?: boolean | Prisma.CashSessionCountOutputTypeDefaultArgs<ExtArgs>;
+};
+export type CashSessionIncludeCreateManyAndReturn<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {};
+export type CashSessionIncludeUpdateManyAndReturn<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {};
 
 export type $CashSessionPayload<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
 > = {
   name: "CashSession";
-  objects: {};
+  objects: {
+    payments: Prisma.$PaymentPayload<ExtArgs>[];
+  };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
       id: number;
@@ -1020,6 +1179,17 @@ export interface Prisma__CashSessionClient<
   GlobalOmitOptions = {},
 > extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise";
+  payments<T extends Prisma.CashSession$paymentsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.CashSession$paymentsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$PaymentPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1080,6 +1250,10 @@ export type CashSessionFindUniqueArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * Filter, which CashSession to fetch.
    */
   where: Prisma.CashSessionWhereUniqueInput;
@@ -1101,6 +1275,10 @@ export type CashSessionFindUniqueOrThrowArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * Filter, which CashSession to fetch.
    */
   where: Prisma.CashSessionWhereUniqueInput;
@@ -1121,6 +1299,10 @@ export type CashSessionFindFirstArgs<
    * Omit specific fields from the CashSession
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
   /**
    * Filter, which CashSession to fetch.
    */
@@ -1176,6 +1358,10 @@ export type CashSessionFindFirstOrThrowArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * Filter, which CashSession to fetch.
    */
   where?: Prisma.CashSessionWhereInput;
@@ -1230,6 +1416,10 @@ export type CashSessionFindManyArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * Filter, which CashSessions to fetch.
    */
   where?: Prisma.CashSessionWhereInput;
@@ -1283,6 +1473,10 @@ export type CashSessionCreateArgs<
    * Omit specific fields from the CashSession
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
   /**
    * The data needed to create a CashSession.
    */
@@ -1343,6 +1537,10 @@ export type CashSessionUpdateArgs<
    * Omit specific fields from the CashSession
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
   /**
    * The data needed to update a CashSession.
    */
@@ -1428,6 +1626,10 @@ export type CashSessionUpsertArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * The filter to search for the CashSession to update in case it exists.
    */
   where: Prisma.CashSessionWhereUniqueInput;
@@ -1463,6 +1665,10 @@ export type CashSessionDeleteArgs<
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
+  /**
    * Filter which CashSession to delete.
    */
   where: Prisma.CashSessionWhereUniqueInput;
@@ -1486,6 +1692,35 @@ export type CashSessionDeleteManyArgs<
 };
 
 /**
+ * CashSession.payments
+ */
+export type CashSession$paymentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null;
+  where?: Prisma.PaymentWhereInput;
+  orderBy?:
+    | Prisma.PaymentOrderByWithRelationInput
+    | Prisma.PaymentOrderByWithRelationInput[];
+  cursor?: Prisma.PaymentWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[];
+};
+
+/**
  * CashSession without action
  */
 export type CashSessionDefaultArgs<
@@ -1500,4 +1735,8 @@ export type CashSessionDefaultArgs<
    * Omit specific fields from the CashSession
    */
   omit?: Prisma.CashSessionOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CashSessionInclude<ExtArgs> | null;
 };

@@ -249,6 +249,7 @@ export type OrderWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   lines?: Prisma.OrderLineListRelationFilter;
+  payments?: Prisma.PaymentListRelationFilter;
 };
 
 export type OrderOrderByWithRelationInput = {
@@ -260,6 +261,7 @@ export type OrderOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   lines?: Prisma.OrderLineOrderByRelationAggregateInput;
+  payments?: Prisma.PaymentOrderByRelationAggregateInput;
 };
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<
@@ -275,6 +277,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<
     createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
     lines?: Prisma.OrderLineListRelationFilter;
+    payments?: Prisma.PaymentListRelationFilter;
   },
   "id"
 >;
@@ -320,6 +323,7 @@ export type OrderCreateInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateInput = {
@@ -331,6 +335,7 @@ export type OrderUncheckedCreateInput = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUpdateInput = {
@@ -342,6 +347,7 @@ export type OrderUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateInput = {
@@ -354,6 +360,7 @@ export type OrderUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderCreateManyInput = {
@@ -466,6 +473,32 @@ export type OrderUpdateOneRequiredWithoutLinesNestedInput = {
   >;
 };
 
+export type OrderCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderCreateWithoutPaymentsInput,
+    Prisma.OrderUncheckedCreateWithoutPaymentsInput
+  >;
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPaymentsInput;
+  connect?: Prisma.OrderWhereUniqueInput;
+};
+
+export type OrderUpdateOneRequiredWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderCreateWithoutPaymentsInput,
+    Prisma.OrderUncheckedCreateWithoutPaymentsInput
+  >;
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPaymentsInput;
+  upsert?: Prisma.OrderUpsertWithoutPaymentsInput;
+  connect?: Prisma.OrderWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.OrderUpdateToOneWithWhereWithoutPaymentsInput,
+      Prisma.OrderUpdateWithoutPaymentsInput
+    >,
+    Prisma.OrderUncheckedUpdateWithoutPaymentsInput
+  >;
+};
+
 export type OrderCreateWithoutLinesInput = {
   status?: $Enums.OrderStatus;
   subtotal: number;
@@ -473,6 +506,7 @@ export type OrderCreateWithoutLinesInput = {
   total: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateWithoutLinesInput = {
@@ -483,6 +517,7 @@ export type OrderUncheckedCreateWithoutLinesInput = {
   total: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderCreateOrConnectWithoutLinesInput = {
@@ -521,6 +556,7 @@ export type OrderUpdateWithoutLinesInput = {
   total?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateWithoutLinesInput = {
@@ -532,6 +568,79 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
   total?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
+};
+
+export type OrderCreateWithoutPaymentsInput = {
+  status?: $Enums.OrderStatus;
+  subtotal: number;
+  taxTotal: number;
+  total: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
+};
+
+export type OrderUncheckedCreateWithoutPaymentsInput = {
+  id?: number;
+  status?: $Enums.OrderStatus;
+  subtotal: number;
+  taxTotal: number;
+  total: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
+};
+
+export type OrderCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.OrderWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.OrderCreateWithoutPaymentsInput,
+    Prisma.OrderUncheckedCreateWithoutPaymentsInput
+  >;
+};
+
+export type OrderUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<
+    Prisma.OrderUpdateWithoutPaymentsInput,
+    Prisma.OrderUncheckedUpdateWithoutPaymentsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.OrderCreateWithoutPaymentsInput,
+    Prisma.OrderUncheckedCreateWithoutPaymentsInput
+  >;
+  where?: Prisma.OrderWhereInput;
+};
+
+export type OrderUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.OrderWhereInput;
+  data: Prisma.XOR<
+    Prisma.OrderUpdateWithoutPaymentsInput,
+    Prisma.OrderUncheckedUpdateWithoutPaymentsInput
+  >;
+};
+
+export type OrderUpdateWithoutPaymentsInput = {
+  status?:
+    Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+  subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  total?: Prisma.IntFieldUpdateOperationsInput | number;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
+};
+
+export type OrderUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  status?:
+    Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+  subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  total?: Prisma.IntFieldUpdateOperationsInput | number;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 /**
@@ -540,6 +649,7 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
 
 export type OrderCountOutputType = {
   lines: number;
+  payments: number;
 };
 
 export type OrderCountOutputTypeSelect<
@@ -547,6 +657,7 @@ export type OrderCountOutputTypeSelect<
     runtime.Types.Extensions.DefaultArgs,
 > = {
   lines?: boolean | OrderCountOutputTypeCountLinesArgs;
+  payments?: boolean | OrderCountOutputTypeCountPaymentsArgs;
 };
 
 /**
@@ -572,6 +683,16 @@ export type OrderCountOutputTypeCountLinesArgs<
   where?: Prisma.OrderLineWhereInput;
 };
 
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeCountPaymentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.PaymentWhereInput;
+};
+
 export type OrderSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
@@ -585,6 +706,7 @@ export type OrderSelect<
     createdAt?: boolean;
     updatedAt?: boolean;
     lines?: boolean | Prisma.Order$linesArgs<ExtArgs>;
+    payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>;
     _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["order"]
@@ -650,6 +772,7 @@ export type OrderInclude<
     runtime.Types.Extensions.DefaultArgs,
 > = {
   lines?: boolean | Prisma.Order$linesArgs<ExtArgs>;
+  payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>;
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type OrderIncludeCreateManyAndReturn<
@@ -668,6 +791,7 @@ export type $OrderPayload<
   name: "Order";
   objects: {
     lines: Prisma.$OrderLinePayload<ExtArgs>[];
+    payments: Prisma.$PaymentPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1239,6 +1363,17 @@ export interface Prisma__OrderClient<
       >
     | Null
   >;
+  payments<T extends Prisma.Order$paymentsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Order$paymentsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$PaymentPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1755,6 +1890,35 @@ export type Order$linesArgs<
   skip?: number;
   distinct?:
     Prisma.OrderLineScalarFieldEnum | Prisma.OrderLineScalarFieldEnum[];
+};
+
+/**
+ * Order.payments
+ */
+export type Order$paymentsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null;
+  where?: Prisma.PaymentWhereInput;
+  orderBy?:
+    | Prisma.PaymentOrderByWithRelationInput
+    | Prisma.PaymentOrderByWithRelationInput[];
+  cursor?: Prisma.PaymentWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[];
 };
 
 /**

@@ -1,4 +1,5 @@
-import { UniqueConstraintError } from "@/lib/errors.js";
+import { Prisma } from "@/generated/prisma/client.js";
+import { ConflictError, UniqueConstraintError } from "@/lib/errors.js";
 import { cashSessionRepository } from "./cash-session.repository.js";
 import {
   GetAllCashSessionQuery,
@@ -8,6 +9,15 @@ import {
 export const cashSessionService = {
   async getAll(query: GetAllCashSessionQuery) {
     return cashSessionRepository.findMany(query);
+  },
+
+  /** Keeps the open session from being closed while `tx` is running. */
+  async lockOpenSession(tx: Prisma.TransactionClient) {
+    const session = await cashSessionRepository.lockOpen(tx);
+    if (!session) {
+      throw new ConflictError("There is no open cash session.");
+    }
+    return session;
   },
 
   /**

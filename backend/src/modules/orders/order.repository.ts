@@ -1,4 +1,5 @@
 import { buildIncludeQuery } from "@/common/http/api-queries.js";
+import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 import { OrderWhereInput } from "@/generated/prisma/models.js";
 import {
@@ -33,10 +34,19 @@ export const orderRepository = {
     return prisma.order.findUnique({ where: { id }, include });
   },
 
-  async create({ lines, ...totals }: NewOrderData) {
-    return prisma.order.create({
-      data: { ...totals, lines: { create: lines } },
-      include: { lines: true },
+  /** Orders are only stored once fully paid, so they are born `PAID`. */
+  async create(
+    { lines, payments, ...totals }: NewOrderData,
+    tx: Prisma.TransactionClient,
+  ) {
+    return tx.order.create({
+      data: {
+        ...totals,
+        status: "PAID",
+        lines: { create: lines },
+        payments: { create: payments },
+      },
+      include: { lines: true, payments: { orderBy: { id: "asc" } } },
     });
   },
 };

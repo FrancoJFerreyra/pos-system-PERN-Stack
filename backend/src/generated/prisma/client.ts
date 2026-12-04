@@ -72,3 +72,8 @@ export type OrderLine = Prisma.OrderLineModel;
  * migration, enforces it because the schema language cannot express it.
  */
 export type CashSession = Prisma.CashSessionModel;
+/**
+ * Model Payment
+ *
+ */
+export type Payment = Prisma.PaymentModel;

@@ -1,5 +1,7 @@
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
+import { runInTransaction } from "@/lib/prisma.js";
+import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
 import { calculateLinePricing, calculateOrderTotals } from "./order.pricing.js";
 import { orderRepository } from "./order.repository.js";
@@ -23,8 +25,11 @@ export const orderService = {
     return order;
   },
 
-  /** Prices each line from the current product data and stores it as a snapshot. */
-  async create({ lines }: CreateOrderData) {
+  /**
+   * Prices each line from the current product data, stores it as a snapshot and
+   * settles the order against the open cash session, all or nothing.
+   */
+  async create({ lines, payments }: CreateOrderData) {
     const products = await productService.getByIds(
       lines.map((line) => line.productId),
     );
@@ -66,6 +71,26 @@ export const orderService = {
       throw new ValidationError("The order total exceeds the maximum amount.");
     }
 
-    return orderRepository.create({ ...totals, lines: orderLines });
+    const paid = payments.reduce((sum, payment) => sum + payment.amount, 0);
+    if (paid !== totals.total) {
+      throw new ValidationError(
+        `Payments add up to ${paid} but the order total is ${totals.total}.`,
+      );
+    }
+
+    return runInTransaction(async (tx) => {
+      const session = await cashSessionService.lockOpenSession(tx);
+      return orderRepository.create(
+        {
+          ...totals,
+          lines: orderLines,
+          payments: payments.map((payment) => ({
+            ...payment,
+            cashSessionId: session.id,
+          })),
+        },
+        tx,
+      );
+    });
   },
 };

@@ -60,6 +60,16 @@ export class UniqueConstraintError extends DomainError {
 }
 
 /**
+ * Thrown when the current state of the system does not allow the operation.
+ * HTTP mapping: 409 Conflict
+ */
+export class ConflictError extends DomainError {
+  constructor(message: string) {
+    super(message, ERROR_STATUS_CODES.CONFLICT);
+  }
+}
+
+/**
  * Thrown when a foreign key constraint is violated.
  * HTTP mapping: 400 Bad Request or 409 Conflict
  */

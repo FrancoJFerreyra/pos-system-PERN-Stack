@@ -145,9 +145,11 @@ All routes are mounted under `/api`.
 
 - `GET /api/orders` — List orders, newest first. Filter with `?status=PENDING|PAID|CANCELLED`.
 - `GET /api/orders/:id` — Get an order by ID.
-- `POST /api/orders` — Create an order from `{ "lines": [{ "productId", "quantity" }] }`.
+- `POST /api/orders` — Register a paid sale from `{ "lines": [{ "productId", "quantity" }], "payments": [...] }`. A payment is `{ "method": "CARD", "amount" }` or `{ "method": "CASH", "amount", "tendered" }`, in cents.
 
-Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines` to include the order lines in list and detail responses.
+Orders are stored only once fully paid ([ADR 0002](docs/adr/0002-orders-are-created-paid.md)): payments must add up exactly to the total (otherwise 400) and a cash session must be open (otherwise 409). `PENDING` and `CANCELLED` are reserved for a future payment gateway.
+
+Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments` to include them in list and detail responses.
 
 ### Cash sessions
 
@@ -174,6 +176,7 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | `ResourceNotFoundError`     | 404  | A product or category ID does not exist                                         |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
+| `ConflictError`             | 409  | A sale without an open cash session                                             |
 
 Additional error types (e.g. connection failures, timeouts) are defined for future use.
 

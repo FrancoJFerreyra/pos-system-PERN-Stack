@@ -5,6 +5,7 @@ describe("createOrderSchema", () => {
   it("accepts lines and coerces numeric strings", () => {
     const result = createOrderSchema.parse({
       lines: [{ productId: "1", quantity: "2" }],
+      payments: [{ method: "CARD", amount: 100 }],
     });
 
     expect(result.lines).toEqual([{ productId: 1, quantity: 2 }]);
@@ -24,7 +25,11 @@ describe("createOrderSchema", () => {
       },
     ],
   ])("rejects %s", (_name, body) => {
-    expect(createOrderSchema.safeParse(body).success).toBe(false);
+    const payments = [{ method: "CARD", amount: 100 }];
+
+    expect(createOrderSchema.safeParse({ payments, ...body }).success).toBe(
+      false,
+    );
   });
 });
 

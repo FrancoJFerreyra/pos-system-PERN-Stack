@@ -58,7 +58,8 @@ model Order {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
-  lines OrderLine[]
+  lines    OrderLine[]
+  payments Payment[]
 
   @@map("orders")
 }
@@ -97,5 +98,30 @@ model CashSession {
   openedAt     DateTime          @default(now())
   closedAt     DateTime?
 
+  payments Payment[]
+
   @@map("cash_sessions")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+}
+
+model Payment {
+  id       Int           @id @default(autoincrement())
+  method   PaymentMethod
+  amount   Int
+  /// Cash handed over by the customer; the change is `tendered - amount`.
+  tendered Int?
+  createdAt DateTime     @default(now())
+
+  orderId       Int
+  order         Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  cashSessionId Int
+  cashSession   CashSession @relation(fields: [cashSessionId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([cashSessionId])
+  @@map("payments")
 }
