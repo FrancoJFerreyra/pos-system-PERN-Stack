@@ -6,6 +6,7 @@ import CategoriesPage from "./modules/catalog/categories/pages/CategoriesPage";
 import CategoryItemPage from "./modules/catalog/categories/pages/CategoryItemPage";
 import MainLayout from "./shared/components/layout/MainLayout";
 import CartPage from "./modules/cart/pages/CartPage";
+import CashRegisterPage from "./modules/cash-register/pages/CashRegisterPage";
 
 const router = createBrowserRouter([
   {
@@ -18,6 +19,10 @@ const router = createBrowserRouter([
       {
         path: "cart",
         element: <CartPage />,
+      },
+      {
+        path: "cash-register",
+        element: <CashRegisterPage />,
       },
       {
         path: "products",

@@ -1,0 +1,33 @@
+{
+  "page": {
+    "title": "Caja"
+  },
+  "session": {
+    "open": "Caja abierta",
+    "openedAt": "Abierta el",
+    "openingFloat": "Fondo inicial",
+    "loading": "Cargando caja…",
+    "loadError": "No se pudo cargar la caja"
+  },
+  "form": {
+    "fields": {
+      "openingFloat": {
+        "label": "Fondo inicial"
+      }
+    },
+    "button": {
+      "open": "Abrir caja"
+    },
+    "errors": {
+      "openingFloat": {
+        "invalid": "Ingresa un importe válido",
+        "min": "El importe no puede ser negativo"
+      }
+    }
+  },
+  "toast": {
+    "opened": "Caja abierta",
+    "alreadyOpen": "La caja ya está abierta",
+    "error": "No se pudo abrir la caja"
+  }
+}
