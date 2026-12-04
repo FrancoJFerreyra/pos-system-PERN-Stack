@@ -28,11 +28,12 @@ The application follows a **modular monolith** architecture. Each module encapsu
 Current modules:
 
 - **Catalog:** Products and categories.
+- **Orders:** Order creation with server-side pricing and tax.
+- **Cash sessions:** Opening the cash register.
 - **Shared:** Configuration, database, utilities.
 
 Future modules will include:
 
-- Orders.
 - Inventory.
 - Payments.
 - Reporting.
@@ -144,6 +145,13 @@ All routes are mounted under `/api`.
 
 Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines` to include the order lines in list and detail responses.
 
+### Cash sessions
+
+- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one.
+- `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
+
+The design decision is recorded in [ADR 0001](docs/adr/0001-single-open-cash-session.md).
+
 Prices are stored and returned as integer cents. Relations are opt-in, for example `GET /api/products?populate=category`.
 
 ## Validation
@@ -212,7 +220,8 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Implement authentication and authorization.
-- Add orders and inventory modules.
+- Add payments and cash session reconciliation.
+- Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.
 - Implement observability (logging, metrics, tracing).

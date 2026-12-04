@@ -82,3 +82,20 @@ model OrderLine {
   @@index([productId])
   @@map("order_lines")
 }
+
+enum CashSessionStatus {
+  OPEN
+  CLOSED
+}
+
+/// Only one row may be OPEN: a partial unique index, written by hand in the
+/// migration, enforces it because the schema language cannot express it.
+model CashSession {
+  id           Int               @id @default(autoincrement())
+  status       CashSessionStatus @default(OPEN)
+  openingFloat Int
+  openedAt     DateTime          @default(now())
+  closedAt     DateTime?
+
+  @@map("cash_sessions")
+}

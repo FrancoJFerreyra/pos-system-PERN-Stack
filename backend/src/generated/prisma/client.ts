@@ -66,3 +66,9 @@ export type Order = Prisma.OrderModel;
  *
  */
 export type OrderLine = Prisma.OrderLineModel;
+/**
+ * Model CashSession
+ * Only one row may be OPEN: a partial unique index, written by hand in the
+ * migration, enforces it because the schema language cannot express it.
+ */
+export type CashSession = Prisma.CashSessionModel;

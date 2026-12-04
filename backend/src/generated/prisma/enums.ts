@@ -15,3 +15,11 @@ export const OrderStatus = {
 } as const;
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+
+export const CashSessionStatus = {
+  OPEN: "OPEN",
+  CLOSED: "CLOSED",
+} as const;
+
+export type CashSessionStatus =
+  (typeof CashSessionStatus)[keyof typeof CashSessionStatus];

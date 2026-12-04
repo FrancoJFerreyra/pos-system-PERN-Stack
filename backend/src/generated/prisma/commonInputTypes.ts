@@ -208,6 +208,73 @@ export type EnumOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>;
 };
 
+export type EnumCashSessionStatusFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashSessionStatus
+    | Prisma.EnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>
+    | $Enums.CashSessionStatus;
+};
+
+export type DateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null;
+  in?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  notIn?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  not?:
+    Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null;
+};
+
+export type EnumCashSessionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashSessionStatus
+    | Prisma.EnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashSessionStatusWithAggregatesFilter<$PrismaModel>
+    | $Enums.CashSessionStatus;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>;
+};
+
+export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null;
+  in?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  notIn?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedDateTimeNullableWithAggregatesFilter<$PrismaModel>
+    | Date
+    | string
+    | null;
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
+  _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
+  _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
+};
+
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>;
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>;
@@ -415,4 +482,73 @@ export type NestedEnumOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>;
   _min?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>;
   _max?: Prisma.NestedEnumOrderStatusFilter<$PrismaModel>;
+};
+
+export type NestedEnumCashSessionStatusFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashSessionStatus
+    | Prisma.EnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>
+    | $Enums.CashSessionStatus;
+};
+
+export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null;
+  in?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  notIn?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  not?:
+    Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null;
+};
+
+export type NestedEnumCashSessionStatusWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.CashSessionStatus
+    | Prisma.EnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashSessionStatus[]
+    | Prisma.ListEnumCashSessionStatusFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashSessionStatusWithAggregatesFilter<$PrismaModel>
+    | $Enums.CashSessionStatus;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumCashSessionStatusFilter<$PrismaModel>;
+};
+
+export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null;
+  in?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  notIn?:
+    Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null;
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedDateTimeNullableWithAggregatesFilter<$PrismaModel>
+    | Date
+    | string
+    | null;
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>;
+  _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
+  _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>;
 };
