@@ -12,9 +12,12 @@ import { useCashSessions } from "../hooks/useCashSessions";
 const CashRegisterPage = () => {
   const { t } = useTranslation("cash");
 
-  const { useList, useCreate, invalidateList } = useCashSessions({
-    scope: "open",
-    params: { status: "OPEN" },
+  const openSessionQuery = { scope: "open", params: { status: "OPEN" } };
+  const { useList } = useCashSessions(openSessionQuery);
+
+  // Kept apart from the list so a failed load never reports a failed opening.
+  const { useCreate, invalidateList } = useCashSessions({
+    ...openSessionQuery,
     onCreateSuccess: () => showSuccessToast(t("toast.opened")),
     onError: (error: ApiError) => {
       if (error.httpStatus === 409) {

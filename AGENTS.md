@@ -51,6 +51,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `frontend/.env`: `VITE_API_URL=http://localhost:3000`, `VITE_PORT=5173` (also in the root `.env`, consumed by the compose override).
 - The API currently allows CORS `origin: "*"`.
 
+- Cash sessions: only one can be `OPEN`, enforced by a hand-written partial unique index in the migration (`docs/adr/0001-single-open-cash-session.md`); keep it when changing the `CashSession` model.
+
 ## Known rough edges (verified in code — don't copy the pattern)
 
 - The sidebar Logout button is a placeholder: there is no auth yet.
