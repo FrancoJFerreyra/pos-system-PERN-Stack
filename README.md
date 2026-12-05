@@ -85,6 +85,10 @@ Once the containers are running:
 
 While no active administrator exists, the backend creates one on startup from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters), and refuses to start without them. The development setup defaults to `admin` / `admin12345`; production has no defaults, so set the three variables before starting it. When running the backend on the host, add them to `backend/.env`.
 
+### Authentication Settings
+
+`JWT_SECRET` (at least 32 characters) signs access tokens and the backend refuses to start without it. The refresh cookie is `Secure` unless `COOKIE_SECURE=false`. Development has defaults for both; production needs its own secret.
+
 ### Database Migrations
 
 Run Prisma migrations inside the running backend container:
@@ -128,6 +132,12 @@ pos-system/
 ## API Endpoints (Current)
 
 All routes are mounted under `/api`.
+
+### Authentication
+
+- `POST /api/auth/login` — Log in with `{ "username", "password" }`. Answers `{ accessToken, user }` and sets the refresh token as an `httpOnly` cookie. Any failure is the same 401.
+
+The access token lasts 15 minutes and a session 8 hours. The other endpoints do not require it yet.
 
 ### Products
 
@@ -178,6 +188,7 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | Error                       | HTTP | When                                                                            |
 | --------------------------- | ---- | ------------------------------------------------------------------------------- |
 | `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
+| `UnauthorizedError`         | 401  | Login with wrong credentials or by a blocked user                               |
 | `ResourceNotFoundError`     | 404  | A product, category or cash session ID does not exist                           |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |

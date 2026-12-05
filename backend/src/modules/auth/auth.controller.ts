@@ -1,0 +1,15 @@
+import { PostHandler } from "@/common/http/route-handler-types.js";
+import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
+import { authService } from "./auth.service.js";
+import { LoginData } from "./auth.types.js";
+import { setRefreshCookie } from "./refresh-cookie.js";
+
+const login: PostHandler<LoginData> = async (req, res) => {
+  const { data } = req.body;
+  const { refreshToken, expiresAt, ...session } = await authService.login(data);
+
+  setRefreshCookie(res, refreshToken, expiresAt);
+  res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
+};
+
+export { login };

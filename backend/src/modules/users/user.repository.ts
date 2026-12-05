@@ -2,6 +2,11 @@ import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 
 export const userRepository = {
+  /** Soft deleted users are invisible; blocked ones are not. */
+  findByUsername(username: string) {
+    return prisma.user.findFirst({ where: { username, deletedAt: null } });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

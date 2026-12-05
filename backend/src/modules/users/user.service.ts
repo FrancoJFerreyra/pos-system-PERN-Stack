@@ -13,6 +13,10 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
+  findByUsername(username: string) {
+    return userRepository.findByUsername(username);
+  },
+
   /** Without an admin nobody could create users, so the app bootstraps one. */
   async ensureInitialAdmin(env: Record<string, string | undefined>) {
     if ((await userRepository.countActiveAdmins()) > 0) return;
