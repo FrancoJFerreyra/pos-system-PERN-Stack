@@ -1,7 +1,14 @@
 import { Prisma } from "@/generated/prisma/client.js";
-import { ConflictError, UniqueConstraintError } from "@/lib/errors.js";
+import {
+  ConflictError,
+  ResourceNotFoundError,
+  UniqueConstraintError,
+} from "@/lib/errors.js";
+import { runInTransaction } from "@/lib/prisma.js";
+import { paymentService } from "../orders/payment.service.js";
 import { cashSessionRepository } from "./cash-session.repository.js";
 import {
+  CloseCashSessionData,
   GetAllCashSessionQuery,
   OpenCashSessionData,
 } from "./cash-session.types.js";
@@ -32,5 +39,30 @@ export const cashSessionService = {
       throw new UniqueConstraintError("status", "OPEN");
     }
     return cashSessionRepository.create(data);
+  },
+
+  /**
+   * Reconciles the drawer. The lock comes first: it waits for the sales in
+   * progress, so the total read afterwards already includes them.
+   */
+  async close(id: number, { countedCash }: CloseCashSessionData) {
+    return runInTransaction(async (tx) => {
+      const session = await cashSessionRepository.lockById(tx, id);
+      if (!session) {
+        throw new ResourceNotFoundError("CashSession", { id });
+      }
+      if (session.status !== "OPEN") {
+        throw new ConflictError("The cash session is already closed.");
+      }
+
+      const cashSales = await paymentService.getCashTotal(id, tx);
+      const expectedCash = session.openingFloat + cashSales;
+
+      return cashSessionRepository.close(tx, id, {
+        countedCash,
+        expectedCash,
+        difference: countedCash - expectedCash,
+      });
+    });
   },
 };

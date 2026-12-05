@@ -97,6 +97,11 @@ model CashSession {
   openingFloat Int
   openedAt     DateTime          @default(now())
   closedAt     DateTime?
+  /// Closing figures, empty while open. The derived ones are BigInt because the
+  /// float plus a session's sales can outgrow a 32-bit column.
+  countedCash  Int?
+  expectedCash BigInt?
+  difference   BigInt?
 
   payments Payment[]
 

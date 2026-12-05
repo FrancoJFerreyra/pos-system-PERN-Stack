@@ -139,6 +139,9 @@ export const CashSessionScalarFieldEnum = {
   openingFloat: "openingFloat",
   openedAt: "openedAt",
   closedAt: "closedAt",
+  countedCash: "countedCash",
+  expectedCash: "expectedCash",
+  difference: "difference",
 } as const;
 
 export type CashSessionScalarFieldEnum =

@@ -30,11 +30,17 @@ export type AggregateCashSession = {
 export type CashSessionAvgAggregateOutputType = {
   id: number | null;
   openingFloat: number | null;
+  countedCash: number | null;
+  expectedCash: number | null;
+  difference: number | null;
 };
 
 export type CashSessionSumAggregateOutputType = {
   id: number | null;
   openingFloat: number | null;
+  countedCash: number | null;
+  expectedCash: bigint | null;
+  difference: bigint | null;
 };
 
 export type CashSessionMinAggregateOutputType = {
@@ -43,6 +49,9 @@ export type CashSessionMinAggregateOutputType = {
   openingFloat: number | null;
   openedAt: Date | null;
   closedAt: Date | null;
+  countedCash: number | null;
+  expectedCash: bigint | null;
+  difference: bigint | null;
 };
 
 export type CashSessionMaxAggregateOutputType = {
@@ -51,6 +60,9 @@ export type CashSessionMaxAggregateOutputType = {
   openingFloat: number | null;
   openedAt: Date | null;
   closedAt: Date | null;
+  countedCash: number | null;
+  expectedCash: bigint | null;
+  difference: bigint | null;
 };
 
 export type CashSessionCountAggregateOutputType = {
@@ -59,17 +71,26 @@ export type CashSessionCountAggregateOutputType = {
   openingFloat: number;
   openedAt: number;
   closedAt: number;
+  countedCash: number;
+  expectedCash: number;
+  difference: number;
   _all: number;
 };
 
 export type CashSessionAvgAggregateInputType = {
   id?: true;
   openingFloat?: true;
+  countedCash?: true;
+  expectedCash?: true;
+  difference?: true;
 };
 
 export type CashSessionSumAggregateInputType = {
   id?: true;
   openingFloat?: true;
+  countedCash?: true;
+  expectedCash?: true;
+  difference?: true;
 };
 
 export type CashSessionMinAggregateInputType = {
@@ -78,6 +99,9 @@ export type CashSessionMinAggregateInputType = {
   openingFloat?: true;
   openedAt?: true;
   closedAt?: true;
+  countedCash?: true;
+  expectedCash?: true;
+  difference?: true;
 };
 
 export type CashSessionMaxAggregateInputType = {
@@ -86,6 +110,9 @@ export type CashSessionMaxAggregateInputType = {
   openingFloat?: true;
   openedAt?: true;
   closedAt?: true;
+  countedCash?: true;
+  expectedCash?: true;
+  difference?: true;
 };
 
 export type CashSessionCountAggregateInputType = {
@@ -94,6 +121,9 @@ export type CashSessionCountAggregateInputType = {
   openingFloat?: true;
   openedAt?: true;
   closedAt?: true;
+  countedCash?: true;
+  expectedCash?: true;
+  difference?: true;
   _all?: true;
 };
 
@@ -196,6 +226,9 @@ export type CashSessionGroupByOutputType = {
   openingFloat: number;
   openedAt: Date;
   closedAt: Date | null;
+  countedCash: number | null;
+  expectedCash: bigint | null;
+  difference: bigint | null;
   _count: CashSessionCountAggregateOutputType | null;
   _avg: CashSessionAvgAggregateOutputType | null;
   _sum: CashSessionSumAggregateOutputType | null;
@@ -228,6 +261,11 @@ export type CashSessionWhereInput = {
   openedAt?: Prisma.DateTimeFilter<"CashSession"> | Date | string;
   closedAt?:
     Prisma.DateTimeNullableFilter<"CashSession"> | Date | string | null;
+  countedCash?: Prisma.IntNullableFilter<"CashSession"> | number | null;
+  expectedCash?:
+    Prisma.BigIntNullableFilter<"CashSession"> | bigint | number | null;
+  difference?:
+    Prisma.BigIntNullableFilter<"CashSession"> | bigint | number | null;
   payments?: Prisma.PaymentListRelationFilter;
 };
 
@@ -237,6 +275,9 @@ export type CashSessionOrderByWithRelationInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  countedCash?: Prisma.SortOrderInput | Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrderInput | Prisma.SortOrder;
+  difference?: Prisma.SortOrderInput | Prisma.SortOrder;
   payments?: Prisma.PaymentOrderByRelationAggregateInput;
 };
 
@@ -253,6 +294,11 @@ export type CashSessionWhereUniqueInput = Prisma.AtLeast<
     openedAt?: Prisma.DateTimeFilter<"CashSession"> | Date | string;
     closedAt?:
       Prisma.DateTimeNullableFilter<"CashSession"> | Date | string | null;
+    countedCash?: Prisma.IntNullableFilter<"CashSession"> | number | null;
+    expectedCash?:
+      Prisma.BigIntNullableFilter<"CashSession"> | bigint | number | null;
+    difference?:
+      Prisma.BigIntNullableFilter<"CashSession"> | bigint | number | null;
     payments?: Prisma.PaymentListRelationFilter;
   },
   "id"
@@ -264,6 +310,9 @@ export type CashSessionOrderByWithAggregationInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder;
+  countedCash?: Prisma.SortOrderInput | Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrderInput | Prisma.SortOrder;
+  difference?: Prisma.SortOrderInput | Prisma.SortOrder;
   _count?: Prisma.CashSessionCountOrderByAggregateInput;
   _avg?: Prisma.CashSessionAvgOrderByAggregateInput;
   _max?: Prisma.CashSessionMaxOrderByAggregateInput;
@@ -290,6 +339,18 @@ export type CashSessionScalarWhereWithAggregatesInput = {
     | Date
     | string
     | null;
+  countedCash?:
+    Prisma.IntNullableWithAggregatesFilter<"CashSession"> | number | null;
+  expectedCash?:
+    | Prisma.BigIntNullableWithAggregatesFilter<"CashSession">
+    | bigint
+    | number
+    | null;
+  difference?:
+    | Prisma.BigIntNullableWithAggregatesFilter<"CashSession">
+    | bigint
+    | number
+    | null;
 };
 
 export type CashSessionCreateInput = {
@@ -297,6 +358,9 @@ export type CashSessionCreateInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  countedCash?: number | null;
+  expectedCash?: bigint | number | null;
+  difference?: bigint | number | null;
   payments?: Prisma.PaymentCreateNestedManyWithoutCashSessionInput;
 };
 
@@ -306,6 +370,9 @@ export type CashSessionUncheckedCreateInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  countedCash?: number | null;
+  expectedCash?: bigint | number | null;
+  difference?: bigint | number | null;
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCashSessionInput;
 };
 
@@ -317,6 +384,11 @@ export type CashSessionUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
   payments?: Prisma.PaymentUpdateManyWithoutCashSessionNestedInput;
 };
 
@@ -329,6 +401,11 @@ export type CashSessionUncheckedUpdateInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCashSessionNestedInput;
 };
 
@@ -338,6 +415,9 @@ export type CashSessionCreateManyInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  countedCash?: number | null;
+  expectedCash?: bigint | number | null;
+  difference?: bigint | number | null;
 };
 
 export type CashSessionUpdateManyMutationInput = {
@@ -348,6 +428,11 @@ export type CashSessionUpdateManyMutationInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
 };
 
 export type CashSessionUncheckedUpdateManyInput = {
@@ -359,6 +444,11 @@ export type CashSessionUncheckedUpdateManyInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
 };
 
 export type CashSessionCountOrderByAggregateInput = {
@@ -367,11 +457,17 @@ export type CashSessionCountOrderByAggregateInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrder;
+  countedCash?: Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrder;
+  difference?: Prisma.SortOrder;
 };
 
 export type CashSessionAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   openingFloat?: Prisma.SortOrder;
+  countedCash?: Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrder;
+  difference?: Prisma.SortOrder;
 };
 
 export type CashSessionMaxOrderByAggregateInput = {
@@ -380,6 +476,9 @@ export type CashSessionMaxOrderByAggregateInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrder;
+  countedCash?: Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrder;
+  difference?: Prisma.SortOrder;
 };
 
 export type CashSessionMinOrderByAggregateInput = {
@@ -388,11 +487,17 @@ export type CashSessionMinOrderByAggregateInput = {
   openingFloat?: Prisma.SortOrder;
   openedAt?: Prisma.SortOrder;
   closedAt?: Prisma.SortOrder;
+  countedCash?: Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrder;
+  difference?: Prisma.SortOrder;
 };
 
 export type CashSessionSumOrderByAggregateInput = {
   id?: Prisma.SortOrder;
   openingFloat?: Prisma.SortOrder;
+  countedCash?: Prisma.SortOrder;
+  expectedCash?: Prisma.SortOrder;
+  difference?: Prisma.SortOrder;
 };
 
 export type CashSessionScalarRelationFilter = {
@@ -406,6 +511,14 @@ export type EnumCashSessionStatusFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null;
+};
+
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null;
+  increment?: bigint | number;
+  decrement?: bigint | number;
+  multiply?: bigint | number;
+  divide?: bigint | number;
 };
 
 export type CashSessionCreateNestedOneWithoutPaymentsInput = {
@@ -439,6 +552,9 @@ export type CashSessionCreateWithoutPaymentsInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  countedCash?: number | null;
+  expectedCash?: bigint | number | null;
+  difference?: bigint | number | null;
 };
 
 export type CashSessionUncheckedCreateWithoutPaymentsInput = {
@@ -447,6 +563,9 @@ export type CashSessionUncheckedCreateWithoutPaymentsInput = {
   openingFloat: number;
   openedAt?: Date | string;
   closedAt?: Date | string | null;
+  countedCash?: number | null;
+  expectedCash?: bigint | number | null;
+  difference?: bigint | number | null;
 };
 
 export type CashSessionCreateOrConnectWithoutPaymentsInput = {
@@ -485,6 +604,11 @@ export type CashSessionUpdateWithoutPaymentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
 };
 
 export type CashSessionUncheckedUpdateWithoutPaymentsInput = {
@@ -496,6 +620,11 @@ export type CashSessionUncheckedUpdateWithoutPaymentsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   closedAt?:
     Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  countedCash?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  expectedCash?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
+  difference?:
+    Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null;
 };
 
 /**
@@ -546,6 +675,9 @@ export type CashSessionSelect<
     openingFloat?: boolean;
     openedAt?: boolean;
     closedAt?: boolean;
+    countedCash?: boolean;
+    expectedCash?: boolean;
+    difference?: boolean;
     payments?: boolean | Prisma.CashSession$paymentsArgs<ExtArgs>;
     _count?: boolean | Prisma.CashSessionCountOutputTypeDefaultArgs<ExtArgs>;
   },
@@ -562,6 +694,9 @@ export type CashSessionSelectCreateManyAndReturn<
     openingFloat?: boolean;
     openedAt?: boolean;
     closedAt?: boolean;
+    countedCash?: boolean;
+    expectedCash?: boolean;
+    difference?: boolean;
   },
   ExtArgs["result"]["cashSession"]
 >;
@@ -576,6 +711,9 @@ export type CashSessionSelectUpdateManyAndReturn<
     openingFloat?: boolean;
     openedAt?: boolean;
     closedAt?: boolean;
+    countedCash?: boolean;
+    expectedCash?: boolean;
+    difference?: boolean;
   },
   ExtArgs["result"]["cashSession"]
 >;
@@ -586,13 +724,23 @@ export type CashSessionSelectScalar = {
   openingFloat?: boolean;
   openedAt?: boolean;
   closedAt?: boolean;
+  countedCash?: boolean;
+  expectedCash?: boolean;
+  difference?: boolean;
 };
 
 export type CashSessionOmit<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetOmit<
-  "id" | "status" | "openingFloat" | "openedAt" | "closedAt",
+  | "id"
+  | "status"
+  | "openingFloat"
+  | "openedAt"
+  | "closedAt"
+  | "countedCash"
+  | "expectedCash"
+  | "difference",
   ExtArgs["result"]["cashSession"]
 >;
 export type CashSessionInclude<
@@ -626,6 +774,13 @@ export type $CashSessionPayload<
       openingFloat: number;
       openedAt: Date;
       closedAt: Date | null;
+      /**
+       * Closing figures, empty while open. The derived ones are BigInt because the
+       * float plus a session's sales can outgrow a 32-bit column.
+       */
+      countedCash: number | null;
+      expectedCash: bigint | null;
+      difference: bigint | null;
     },
     ExtArgs["result"]["cashSession"]
   >;
@@ -1231,6 +1386,9 @@ export interface CashSessionFieldRefs {
   readonly openingFloat: Prisma.FieldRef<"CashSession", "Int">;
   readonly openedAt: Prisma.FieldRef<"CashSession", "DateTime">;
   readonly closedAt: Prisma.FieldRef<"CashSession", "DateTime">;
+  readonly countedCash: Prisma.FieldRef<"CashSession", "Int">;
+  readonly expectedCash: Prisma.FieldRef<"CashSession", "BigInt">;
+  readonly difference: Prisma.FieldRef<"CashSession", "BigInt">;
 }
 
 // Custom InputTypes
