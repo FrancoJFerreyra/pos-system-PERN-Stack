@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { UniqueConstraintError } from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
+import { mapPrismaError } from "@/lib/prisma-errors.js";
 import { userRepository } from "./user.repository.js";
 import { initialAdminSchema } from "./user.schemas.js";
 
@@ -20,13 +22,24 @@ export const userService = {
       throw new InvalidAdminConfigError(z.prettifyError(config.error));
     }
 
-    await userRepository.create({
+    const admin = {
       username: config.data.ADMIN_USERNAME,
       email: config.data.ADMIN_EMAIL,
       passwordHash: await hashPassword(config.data.ADMIN_PASSWORD),
       name: "System",
       lastname: "Administrator",
-      role: "ADMIN",
-    });
+      role: "ADMIN" as const,
+    };
+
+    try {
+      await userRepository.create(admin);
+    } catch (error) {
+      if (!(mapPrismaError(error) instanceof UniqueConstraintError)) {
+        throw error;
+      }
+      throw new InvalidAdminConfigError(
+        "ADMIN_USERNAME or ADMIN_EMAIL already belongs to another user.",
+      );
+    }
   },
 };

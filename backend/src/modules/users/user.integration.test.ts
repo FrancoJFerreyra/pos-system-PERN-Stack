@@ -56,6 +56,17 @@ describe("userService.ensureInitialAdmin", () => {
     },
   );
 
+  it("fails when the variables belong to an inactive user", async () => {
+    await userService.ensureInitialAdmin(env);
+    await prisma.user.updateMany({ data: { blocked: true } });
+
+    await expect(userService.ensureInitialAdmin(env)).rejects.toThrow(
+      InvalidAdminConfigError,
+    );
+
+    await expect(admins()).resolves.toHaveLength(1);
+  });
+
   it.each([
     {},
     { ...env, ADMIN_PASSWORD: "short" },
