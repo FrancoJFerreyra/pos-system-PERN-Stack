@@ -61,6 +61,7 @@ export const ModelName = {
   CashSession: "CashSession",
   Payment: "Payment",
   User: "User",
+  RefreshToken: "RefreshToken",
 } as const;
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
@@ -178,6 +179,19 @@ export const UserScalarFieldEnum = {
 
 export type UserScalarFieldEnum =
   (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum];
+
+export const RefreshTokenScalarFieldEnum = {
+  id: "id",
+  tokenHash: "tokenHash",
+  sessionId: "sessionId",
+  expiresAt: "expiresAt",
+  revokedAt: "revokedAt",
+  createdAt: "createdAt",
+  userId: "userId",
+} as const;
+
+export type RefreshTokenScalarFieldEnum =
+  (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum];
 
 export const SortOrder = {
   asc: "asc",

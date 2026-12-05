@@ -52,3 +52,9 @@ export type Payment = Prisma.PaymentModel;
  *
  */
 export type User = Prisma.UserModel;
+/**
+ * Model RefreshToken
+ * One row per issued refresh token. Rotating revokes the row and adds another
+ * with the same `sessionId`, so a whole login can be revoked at once.
+ */
+export type RefreshToken = Prisma.RefreshTokenModel;
