@@ -11,6 +11,10 @@ export const userRepository = {
     return prisma.user.findFirst({ where: { id, deletedAt: null } });
   },
 
+  findByCardRefHash(cardRefHash: string) {
+    return prisma.user.findFirst({ where: { cardRefHash, deletedAt: null } });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

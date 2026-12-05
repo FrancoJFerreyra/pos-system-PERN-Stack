@@ -70,6 +70,16 @@ export class UnauthorizedError extends DomainError {
 }
 
 /**
+ * Thrown when a caller has to slow down.
+ * HTTP mapping: 429 Too Many Requests
+ */
+export class TooManyRequestsError extends DomainError {
+  constructor(message: string) {
+    super(message, ERROR_STATUS_CODES.TOO_MANY_REQUESTS);
+  }
+}
+
+/**
  * Thrown when the current state of the system does not allow the operation.
  * HTTP mapping: 409 Conflict
  */

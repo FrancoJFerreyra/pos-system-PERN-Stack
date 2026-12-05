@@ -13,6 +13,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
       JWT_SECRET: ${JWT_SECRET:-development-only-secret-change-me-please}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CARD_REF_SECRET: ${CARD_REF_SECRET:-development-only-card-secret-change-me}
     command: sh -c "npx prisma generate && npx prisma migrate deploy && yarn dev"
 
   frontend:

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hashCardRef } from "@/lib/card-ref.js";
 import { UniqueConstraintError } from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
 import { mapPrismaError } from "@/lib/prisma-errors.js";
@@ -13,6 +14,10 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
+  findByCardRef(cardRef: string) {
+    return userRepository.findByCardRefHash(hashCardRef(cardRef));
+  },
+
   findById(id: number) {
     return userRepository.findById(id);
   },

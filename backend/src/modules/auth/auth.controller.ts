@@ -4,7 +4,7 @@ import {
 } from "@/common/http/route-handler-types.js";
 import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
 import { authService } from "./auth.service.js";
-import { LoginData } from "./auth.types.js";
+import { CardLoginData, LoginData } from "./auth.types.js";
 import {
   clearRefreshCookie,
   readRefreshCookie,
@@ -14,6 +14,15 @@ import {
 const login: PostHandler<LoginData> = async (req, res) => {
   const { data } = req.body;
   const { refreshToken, expiresAt, ...session } = await authService.login(data);
+
+  setRefreshCookie(res, refreshToken, expiresAt);
+  res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
+};
+
+const loginWithCard: PostHandler<CardLoginData> = async (req, res) => {
+  const { data } = req.body;
+  const { refreshToken, expiresAt, ...session } =
+    await authService.loginWithCard(data);
 
   setRefreshCookie(res, refreshToken, expiresAt);
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
@@ -39,4 +48,4 @@ const getMe: GetAllHandler = async (req, res) => {
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: req.auth!.user });
 };
 
-export { login, refresh, logout, getMe };
+export { login, loginWithCard, refresh, logout, getMe };

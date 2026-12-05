@@ -14,3 +14,11 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 /** Keeps a huge body from turning password hashing into a CPU sink. */
 export const MAX_PASSWORD_LENGTH = 128;
+
+/** Digits a keyboard-type reader sends for an employee card. */
+export const MIN_CARD_REF_DIGITS = 8;
+export const MAX_CARD_REF_DIGITS = 64;
+
+/** Failed logins allowed per address within the window. */
+export const MAX_FAILED_LOGINS = 10;
+export const FAILED_LOGIN_WINDOW_MS = 15 * 60 * 1000;

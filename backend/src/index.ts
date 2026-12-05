@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import { app } from "@/app.js";
-import { getJwtSecret } from "@/lib/auth-config.js";
+import { getCardRefSecret, getJwtSecret } from "@/lib/auth-config.js";
 import {
   InvalidAdminConfigError,
   userService,
@@ -10,6 +10,7 @@ dotenv.config();
 const port = process.env.PORT;
 // Fail now rather than on the first login.
 getJwtSecret();
+getCardRefSecret();
 
 try {
   await userService.ensureInitialAdmin(process.env);

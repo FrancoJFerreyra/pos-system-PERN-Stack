@@ -8,7 +8,7 @@ import { runInTransaction } from "@/lib/prisma.js";
 import { generateRefreshToken, hashRefreshToken } from "@/lib/refresh-token.js";
 import { userService } from "../users/user.service.js";
 import { authRepository } from "./auth.repository.js";
-import { LoginData } from "./auth.types.js";
+import { CardLoginData, LoginData } from "./auth.types.js";
 
 /** Checked when the user is unknown, so both failures take the same time. */
 const decoyHash = hashPassword(randomUUID());
@@ -21,6 +21,14 @@ const toPublicUser = ({ id, username, email, name, lastname, role }: User) => ({
   lastname,
   role,
 });
+
+const invalidCredentials = () => new UnauthorizedError("Invalid credentials.");
+
+const startSession = (user: User) =>
+  issueTokens(user, {
+    sessionId: randomUUID(),
+    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+  });
 
 const authenticationRequired = () =>
   new UnauthorizedError("Authentication required.");
@@ -60,6 +68,16 @@ async function endReusedSession(sessionId: string): Promise<never> {
 }
 
 export const authService = {
+  /** A card alone proves little, so it can never open an admin session. */
+  async loginWithCard({ cardRef }: CardLoginData) {
+    const user = await userService.findByCardRef(cardRef);
+    if (!user || user.blocked || user.role === "ADMIN") {
+      throw invalidCredentials();
+    }
+
+    return startSession(user);
+  },
+
   /** Any token of the session ends it; with none there is nothing to do. */
   async logout(refreshToken: string) {
     const token = await authRepository.findByHash(
@@ -112,12 +130,9 @@ export const authService = {
 
     // One message for every cause: it must not reveal which users exist.
     if (!user || !matches || user.blocked) {
-      throw new UnauthorizedError("Invalid credentials.");
+      throw invalidCredentials();
     }
 
-    return issueTokens(user, {
-      sessionId: randomUUID(),
-      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-    });
+    return startSession(user);
   },
 };
