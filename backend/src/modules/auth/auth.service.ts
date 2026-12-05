@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { User } from "@/generated/prisma/client.js";
+import { Prisma, User } from "@/generated/prisma/client.js";
 import { signAccessToken, verifyAccessToken } from "@/lib/access-token.js";
 import { SESSION_TTL_MS } from "@/lib/auth-config.js";
 import { UnauthorizedError } from "@/lib/errors.js";
 import { hashPassword, verifyPassword } from "@/lib/password.js";
+import { runInTransaction } from "@/lib/prisma.js";
 import { generateRefreshToken, hashRefreshToken } from "@/lib/refresh-token.js";
 import { userService } from "../users/user.service.js";
 import { authRepository } from "./auth.repository.js";
@@ -24,19 +25,25 @@ const toPublicUser = ({ id, username, email, name, lastname, role }: User) => ({
 const authenticationRequired = () =>
   new UnauthorizedError("Authentication required.");
 
-async function startSession(user: User) {
-  const sessionId = randomUUID();
-  const refreshToken = generateRefreshToken();
-  const createdAt = new Date();
-  const expiresAt = new Date(createdAt.getTime() + SESSION_TTL_MS);
+type Session = { sessionId: string; expiresAt: Date };
 
-  await authRepository.createRefreshToken({
-    tokenHash: hashRefreshToken(refreshToken),
-    sessionId,
-    createdAt,
-    expiresAt,
-    userId: user.id,
-  });
+/** Adds a refresh token to the session and signs an access token for it. */
+async function issueTokens(
+  user: User,
+  { sessionId, expiresAt }: Session,
+  tx?: Prisma.TransactionClient,
+) {
+  const refreshToken = generateRefreshToken();
+
+  await authRepository.createRefreshToken(
+    {
+      tokenHash: hashRefreshToken(refreshToken),
+      sessionId,
+      expiresAt,
+      userId: user.id,
+    },
+    tx,
+  );
 
   return {
     accessToken: await signAccessToken(user.id, sessionId),
@@ -46,7 +53,33 @@ async function startSession(user: User) {
   };
 }
 
+/** A used token coming back means two copies exist, and one may be stolen. */
+async function endReusedSession(sessionId: string): Promise<never> {
+  await authRepository.revokeSession(sessionId);
+  throw authenticationRequired();
+}
+
 export const authService = {
+  /** Trades a refresh token for a new pair. Each token works only once. */
+  async refresh(refreshToken: string) {
+    const token = await authRepository.findByHash(
+      hashRefreshToken(refreshToken),
+    );
+    if (!token) throw authenticationRequired();
+    if (token.revokedAt) return endReusedSession(token.sessionId);
+    if (token.expiresAt <= new Date()) throw authenticationRequired();
+
+    const user = await userService.findById(token.userId);
+    if (!user || user.blocked) throw authenticationRequired();
+
+    const tokens = await runInTransaction(async (tx) => {
+      if (!(await authRepository.claim(tx, token.id))) return null;
+      // The new token keeps the deadline: refreshing never extends a session.
+      return issueTokens(user, token, tx);
+    });
+    return tokens ?? endReusedSession(token.sessionId);
+  },
+
   /** Resolves an access token into who is calling, as the database sees it now. */
   async authenticate(accessToken: string) {
     const claims = await verifyAccessToken(accessToken);
@@ -74,6 +107,9 @@ export const authService = {
       throw new UnauthorizedError("Invalid credentials.");
     }
 
-    return startSession(user);
+    return issueTokens(user, {
+      sessionId: randomUUID(),
+      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+    });
   },
 };

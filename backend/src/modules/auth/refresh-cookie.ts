@@ -1,4 +1,4 @@
-import { Response } from "express";
+import { Request, Response } from "express";
 import { isCookieSecure } from "@/lib/auth-config.js";
 
 const REFRESH_COOKIE_NAME = "refresh_token";
@@ -11,4 +11,14 @@ export function setRefreshCookie(res: Response, token: string, expires: Date) {
     path: "/api/auth", // not attached to the rest of the API
     expires,
   });
+}
+
+/** Our token is base64url, so the raw cookie value needs no decoding. */
+export function readRefreshCookie(req: Pick<Request, "headers">) {
+  const prefix = `${REFRESH_COOKIE_NAME}=`;
+  const cookie = (req.headers.cookie ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix));
+  return cookie?.slice(prefix.length) ?? "";
 }
