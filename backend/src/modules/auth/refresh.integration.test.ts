@@ -2,7 +2,7 @@ import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "@/app.js";
 import { hashPassword } from "@/lib/password.js";
-import { prisma } from "@/lib/prisma.js";
+import { prisma, runInTransaction } from "@/lib/prisma.js";
 import { hashRefreshToken } from "@/lib/refresh-token.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import { authRepository } from "./auth.repository.js";
@@ -47,6 +47,9 @@ const rowOf = (cookie: string) =>
 
 const liveTokens = () =>
   prisma.refreshToken.count({ where: { revokedAt: null } });
+
+/** Long enough for a concurrent statement to reach the database. */
+const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
 
 describe("POST /api/auth/refresh", () => {
   beforeEach(resetDatabase);
@@ -137,6 +140,25 @@ describe("POST /api/auth/refresh", () => {
     await expect(liveTokens()).resolves.toBe(0);
   });
 
+  it("grants a token to a single claimer while the first is uncommitted", async () => {
+    const row = await rowOf(await login());
+    let second: Promise<boolean> = Promise.resolve(true);
+    let settled = false;
+
+    const first = await runInTransaction(async (tx) => {
+      const claimed = await authRepository.claim(tx, row.id);
+      second = runInTransaction((other) => authRepository.claim(other, row.id));
+      void second.finally(() => (settled = true));
+      await pause();
+      // The second claim is blocked on the row, not merely running later.
+      expect(settled).toBe(false);
+      return claimed;
+    });
+
+    expect(first).toBe(true);
+    await expect(second).resolves.toBe(false);
+  });
+
   it("revokes a token created by a rotation still in progress", async () => {
     const row = await rowOf(await login());
     let revocation: Promise<unknown> = Promise.resolve();
@@ -154,9 +176,13 @@ describe("POST /api/auth/refresh", () => {
           userId: row.userId,
         },
       });
-      revocation = authRepository.revokeSession(row.sessionId);
-      // Give the revocation time to start while this is still uncommitted.
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      let settled = false;
+      revocation = authRepository
+        .revokeSession(row.sessionId)
+        .finally(() => (settled = true));
+      await pause();
+      // It must be waiting for this rotation, or the test would prove nothing.
+      expect(settled).toBe(false);
     });
     await revocation;
 
