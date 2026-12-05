@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/button/Button";
 import type { CartTotals } from "../utils/cart-totals";
-import AmountRow from "./AmountRow";
+import AmountRow from "@/shared/components/amount/AmountRow";
 
 type Props = {
   totals: CartTotals;

@@ -52,6 +52,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - The API currently allows CORS `origin: "*"`.
 
 - Orders are created only when fully paid (`docs/adr/0002-orders-are-created-paid.md`); sales share-lock the open cash session inside the same transaction.
+- Closing a cash session locks its row `FOR UPDATE` before summing cash payments; expected cash is never exposed while it is open (`docs/adr/0003-blind-cash-count.md`).
 - Cash sessions: only one can be `OPEN`, enforced by a hand-written partial unique index in the migration (`docs/adr/0001-single-open-cash-session.md`); keep it when changing the `CashSession` model.
 
 ## Known rough edges (verified in code — don't copy the pattern)

@@ -13,21 +13,48 @@
     "fields": {
       "openingFloat": {
         "label": "Opening float"
+      },
+      "countedCash": {
+        "label": "Counted cash"
       }
     },
     "button": {
-      "open": "Open register"
+      "open": "Open register",
+      "close": "Close register"
     },
     "errors": {
       "openingFloat": {
         "invalid": "Enter a valid amount",
         "min": "The amount cannot be negative"
+      },
+      "countedCash": {
+        "invalid": "Enter a valid amount",
+        "min": "The amount cannot be negative",
+        "max": "The amount is too large"
       }
     }
   },
   "toast": {
     "opened": "Register opened",
     "alreadyOpen": "The register is already open",
-    "error": "Could not open the register"
+    "error": "Could not open the register",
+    "closed": "Register closed",
+    "alreadyClosed": "The register was already closed",
+    "closeError": "Could not close the register"
+  },
+  "confirm": {
+    "title": "Close the register?",
+    "warning": "This cannot be undone. Check the counted amount before confirming.",
+    "cancel": "Cancel",
+    "accept": "Confirm close"
+  },
+  "summary": {
+    "title": "Register closed",
+    "expected": "Expected cash",
+    "counted": "Counted cash",
+    "balanced": "Balanced",
+    "shortage": "Shortage",
+    "surplus": "Surplus",
+    "done": "Done"
   }
 }
