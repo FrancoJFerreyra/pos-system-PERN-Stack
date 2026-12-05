@@ -137,7 +137,9 @@ All routes are mounted under `/api`.
 
 - `POST /api/auth/login` — Log in with `{ "username", "password" }`. Answers `{ accessToken, user }` and sets the refresh token as an `httpOnly` cookie. Any failure is the same 401.
 
-The access token lasts 15 minutes and a session 8 hours. The other endpoints do not require it yet.
+- `GET /api/auth/me` — The current user. Requires `Authorization: Bearer <accessToken>`.
+
+The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. The endpoints below do not require authentication yet.
 
 ### Products
 
@@ -188,7 +190,7 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | Error                       | HTTP | When                                                                            |
 | --------------------------- | ---- | ------------------------------------------------------------------------------- |
 | `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
-| `UnauthorizedError`         | 401  | Login with wrong credentials or by a blocked user                               |
+| `UnauthorizedError`         | 401  | Wrong credentials, or a missing, expired or revoked session                     |
 | `ResourceNotFoundError`     | 404  | A product, category or cash session ID does not exist                           |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |

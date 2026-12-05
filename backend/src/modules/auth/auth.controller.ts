@@ -1,4 +1,7 @@
-import { PostHandler } from "@/common/http/route-handler-types.js";
+import {
+  GetAllHandler,
+  PostHandler,
+} from "@/common/http/route-handler-types.js";
 import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
 import { authService } from "./auth.service.js";
 import { LoginData } from "./auth.types.js";
@@ -12,4 +15,8 @@ const login: PostHandler<LoginData> = async (req, res) => {
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 
-export { login };
+const getMe: GetAllHandler = async (req, res) => {
+  res.status(SUCCESS_STATUS_CODES.GET).json({ data: req.auth!.user });
+};
+
+export { login, getMe };

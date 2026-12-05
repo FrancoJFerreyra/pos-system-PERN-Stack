@@ -7,6 +7,10 @@ export const userRepository = {
     return prisma.user.findFirst({ where: { username, deletedAt: null } });
   },
 
+  findById(id: number) {
+    return prisma.user.findFirst({ where: { id, deletedAt: null } });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

@@ -13,6 +13,10 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
+  findById(id: number) {
+    return userRepository.findById(id);
+  },
+
   findByUsername(username: string) {
     return userRepository.findByUsername(username);
   },

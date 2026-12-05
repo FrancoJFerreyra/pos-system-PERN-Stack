@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { User } from "@/generated/prisma/client.js";
-import { signAccessToken } from "@/lib/access-token.js";
+import { signAccessToken, verifyAccessToken } from "@/lib/access-token.js";
 import { SESSION_TTL_MS } from "@/lib/auth-config.js";
 import { UnauthorizedError } from "@/lib/errors.js";
 import { hashPassword, verifyPassword } from "@/lib/password.js";
@@ -20,6 +20,9 @@ const toPublicUser = ({ id, username, email, name, lastname, role }: User) => ({
   lastname,
   role,
 });
+
+const authenticationRequired = () =>
+  new UnauthorizedError("Authentication required.");
 
 async function startSession(user: User) {
   const sessionId = randomUUID();
@@ -44,6 +47,21 @@ async function startSession(user: User) {
 }
 
 export const authService = {
+  /** Resolves an access token into who is calling, as the database sees it now. */
+  async authenticate(accessToken: string) {
+    const claims = await verifyAccessToken(accessToken);
+    if (!claims) throw authenticationRequired();
+
+    const { userId, sessionId } = claims;
+    const [user, session] = await Promise.all([
+      userService.findById(userId),
+      authRepository.findLiveToken(sessionId, userId),
+    ]);
+    if (!user || user.blocked || !session) throw authenticationRequired();
+
+    return { user: toPublicUser(user), sessionId };
+  },
+
   async login({ username, password }: LoginData) {
     const user = await userService.findByUsername(username);
     const matches = await verifyPassword(

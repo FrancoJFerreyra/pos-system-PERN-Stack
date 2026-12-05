@@ -1,4 +1,4 @@
-import { SignJWT } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 import { ACCESS_TOKEN_TTL_SECONDS, getJwtSecret } from "./auth-config.js";
 
 /**
@@ -13,4 +13,17 @@ export function signAccessToken(userId: number, sessionId: string) {
     .setIssuedAt(issuedAt)
     .setExpirationTime(issuedAt + ACCESS_TOKEN_TTL_SECONDS)
     .sign(getJwtSecret());
+}
+
+/** Returns `null` for anything we did not sign or that has expired. */
+export async function verifyAccessToken(token: string) {
+  try {
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
+      algorithms: ["HS256"],
+      requiredClaims: ["sub", "sid", "exp"],
+    });
+    return { userId: Number(payload.sub), sessionId: String(payload.sid) };
+  } catch {
+    return null;
+  }
 }
