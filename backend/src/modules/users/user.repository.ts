@@ -15,6 +15,14 @@ export const userRepository = {
     return prisma.user.findFirst({ where: { cardRefHash, deletedAt: null } });
   },
 
+  updatePasswordHash(
+    tx: Prisma.TransactionClient,
+    id: number,
+    passwordHash: string,
+  ) {
+    return tx.user.update({ where: { id }, data: { passwordHash } });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

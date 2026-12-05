@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const usernameSchema = z.string().trim().toLowerCase().min(3).max(50);
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH)
   .max(MAX_PASSWORD_LENGTH);

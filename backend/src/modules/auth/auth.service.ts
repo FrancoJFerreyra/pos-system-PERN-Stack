@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { signAccessToken, verifyAccessToken } from "@/lib/access-token.js";
 import { SESSION_TTL_MS } from "@/lib/auth-config.js";
-import { UnauthorizedError } from "@/lib/errors.js";
+import { UnauthorizedError, ValidationError } from "@/lib/errors.js";
 import { hashPassword, verifyPassword } from "@/lib/password.js";
 import { runInTransaction } from "@/lib/prisma.js";
 import { generateRefreshToken, hashRefreshToken } from "@/lib/refresh-token.js";
 import { userService } from "../users/user.service.js";
 import { authRepository } from "./auth.repository.js";
-import { CardLoginData, LoginData } from "./auth.types.js";
+import { CardLoginData, ChangePasswordData, LoginData } from "./auth.types.js";
 
 /** Checked when the user is unknown, so both failures take the same time. */
 const decoyHash = hashPassword(randomUUID());
@@ -68,6 +68,26 @@ async function endReusedSession(sessionId: string): Promise<never> {
 }
 
 export const authService = {
+  /** Whoever else knew the old password loses their sessions with it. */
+  async changePassword(
+    { user, sessionId }: { user: { id: number }; sessionId: string },
+    { currentPassword, newPassword }: ChangePasswordData,
+  ) {
+    const stored = await userService.findById(user.id);
+    if (
+      !stored ||
+      !(await verifyPassword(currentPassword, stored.passwordHash))
+    ) {
+      // Not a 401: the session is valid, only the typed password is wrong.
+      throw new ValidationError("Current password is incorrect.");
+    }
+
+    await runInTransaction(async (tx) => {
+      await userService.setPassword(tx, user.id, newPassword);
+      await authRepository.revokeOtherSessions(tx, user.id, sessionId);
+    });
+  },
+
   /** A card alone proves little, so it can never open an admin session. */
   async loginWithCard({ cardRef }: CardLoginData) {
     const user = await userService.findByCardRef(cardRef);

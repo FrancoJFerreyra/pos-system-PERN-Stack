@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Prisma } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
 import { UniqueConstraintError } from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
@@ -14,6 +15,18 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
+  async setPassword(
+    tx: Prisma.TransactionClient,
+    id: number,
+    password: string,
+  ) {
+    await userRepository.updatePasswordHash(
+      tx,
+      id,
+      await hashPassword(password),
+    );
+  },
+
   findByCardRef(cardRef: string) {
     return userRepository.findByCardRefHash(hashCardRef(cardRef));
   },
