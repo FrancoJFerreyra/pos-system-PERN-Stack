@@ -138,6 +138,7 @@ All routes are mounted under `/api`.
 - `POST /api/auth/login` — Log in with `{ "username", "password" }`. Answers `{ accessToken, user }` and sets the refresh token as an `httpOnly` cookie. Any failure is the same 401.
 
 - `POST /api/auth/refresh` — Trade the refresh cookie for a new access token and a new cookie. Each refresh token works once; presenting a used one revokes the whole session. The 8-hour deadline is not extended.
+- `POST /api/auth/logout` — Revoke the session of the refresh cookie and clear it. Needs no access token and succeeds even with nothing to close.
 - `GET /api/auth/me` — The current user. Requires `Authorization: Bearer <accessToken>`.
 
 The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. The endpoints below do not require authentication yet.

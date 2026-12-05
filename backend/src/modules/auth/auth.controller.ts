@@ -5,7 +5,11 @@ import {
 import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
 import { authService } from "./auth.service.js";
 import { LoginData } from "./auth.types.js";
-import { readRefreshCookie, setRefreshCookie } from "./refresh-cookie.js";
+import {
+  clearRefreshCookie,
+  readRefreshCookie,
+  setRefreshCookie,
+} from "./refresh-cookie.js";
 
 const login: PostHandler<LoginData> = async (req, res) => {
   const { data } = req.body;
@@ -24,8 +28,15 @@ const refresh: PostHandler = async (req, res) => {
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 
+const logout: PostHandler = async (req, res) => {
+  await authService.logout(readRefreshCookie(req));
+
+  clearRefreshCookie(res);
+  res.status(SUCCESS_STATUS_CODES.DELETE).json({ data: null });
+};
+
 const getMe: GetAllHandler = async (req, res) => {
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: req.auth!.user });
 };
 
-export { login, refresh, getMe };
+export { login, refresh, logout, getMe };

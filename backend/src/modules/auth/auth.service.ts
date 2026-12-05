@@ -60,6 +60,14 @@ async function endReusedSession(sessionId: string): Promise<never> {
 }
 
 export const authService = {
+  /** Any token of the session ends it; with none there is nothing to do. */
+  async logout(refreshToken: string) {
+    const token = await authRepository.findByHash(
+      hashRefreshToken(refreshToken),
+    );
+    if (token) await authRepository.revokeSession(token.sessionId);
+  },
+
   /** Trades a refresh token for a new pair. Each token works only once. */
   async refresh(refreshToken: string) {
     const token = await authRepository.findByHash(
