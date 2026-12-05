@@ -174,7 +174,7 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | Error                       | HTTP | When                                                                            |
 | --------------------------- | ---- | ------------------------------------------------------------------------------- |
 | `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
-| `ResourceNotFoundError`     | 404  | A product or category ID does not exist                                         |
+| `ResourceNotFoundError`     | 404  | A product, category or cash session ID does not exist                           |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
 | `ConflictError`             | 409  | A sale without an open cash session, or closing a session already closed        |

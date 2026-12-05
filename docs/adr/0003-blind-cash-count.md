@@ -22,6 +22,10 @@ instead of counting.
 
 ## Consequences
 
+- Sales that start while a close is waiting can still take the shared lock ahead
+  of it. With nonstop concurrent sales the close can exceed the transaction
+  timeout and fail; nothing is changed and it can be retried. A single register
+  does not produce that load.
 - A typing mistake is recorded as a difference. The UI asks to confirm the
   typed amount to reduce that risk.
 - The order list still lets someone add up sales by hand. Hiding it needs
