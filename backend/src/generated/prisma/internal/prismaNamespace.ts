@@ -1020,6 +1020,9 @@ export const CashSessionScalarFieldEnum = {
   openingFloat: "openingFloat",
   openedAt: "openedAt",
   closedAt: "closedAt",
+  countedCash: "countedCash",
+  expectedCash: "expectedCash",
+  difference: "difference",
 } as const;
 
 export type CashSessionScalarFieldEnum =
@@ -1146,6 +1149,22 @@ export type EnumCashSessionStatusFieldRefInput<$PrismaModel> =
  */
 export type ListEnumCashSessionStatusFieldRefInput<$PrismaModel> =
   FieldRefInputType<$PrismaModel, "CashSessionStatus[]">;
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "BigInt"
+>;
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "BigInt[]"
+>;
 
 /**
  * Reference to a field of type 'PaymentMethod'

@@ -29,7 +29,7 @@ Current modules:
 
 - **Catalog:** Products and categories.
 - **Orders:** Order creation with server-side pricing and tax.
-- **Cash sessions:** Opening the cash register.
+- **Cash sessions:** Opening the cash register and closing it with a blind drawer count.
 - **Shared:** Configuration, database, utilities.
 
 Future modules will include:
@@ -155,8 +155,9 @@ Each line stores a snapshot of the product name, SKU, price and tax rate, so lat
 
 - `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one.
 - `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
+- `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. The response adds `expectedCash` (opening float plus cash payments) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
 
-The design decision is recorded in [ADR 0001](docs/adr/0001-single-open-cash-session.md).
+Closing is final and any difference is recorded. The count is blind: the expected cash is only revealed once the session is closed. See [ADR 0001](docs/adr/0001-single-open-cash-session.md) and [ADR 0003](docs/adr/0003-blind-cash-count.md).
 
 Prices are stored and returned as integer cents in 32-bit columns, so amounts (product price, opening float, order total) are capped at 2147483647; a line quantity is capped at 10000. Relations are opt-in, for example `GET /api/products?populate=category`.
 
@@ -173,10 +174,10 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | Error                       | HTTP | When                                                                            |
 | --------------------------- | ---- | ------------------------------------------------------------------------------- |
 | `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
-| `ResourceNotFoundError`     | 404  | A product or category ID does not exist                                         |
+| `ResourceNotFoundError`     | 404  | A product, category or cash session ID does not exist                           |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
-| `ConflictError`             | 409  | A sale without an open cash session                                             |
+| `ConflictError`             | 409  | A sale without an open cash session, or closing a session already closed        |
 
 Additional error types (e.g. connection failures, timeouts) are defined for future use.
 
@@ -227,7 +228,7 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Implement authentication and authorization.
-- Add payments and cash session reconciliation.
+- Add a cash session history, manual cash movements and refunds.
 - Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.

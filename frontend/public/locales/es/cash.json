@@ -13,21 +13,48 @@
     "fields": {
       "openingFloat": {
         "label": "Fondo inicial"
+      },
+      "countedCash": {
+        "label": "Efectivo contado"
       }
     },
     "button": {
-      "open": "Abrir caja"
+      "open": "Abrir caja",
+      "close": "Cerrar caja"
     },
     "errors": {
       "openingFloat": {
         "invalid": "Ingresa un importe válido",
         "min": "El importe no puede ser negativo"
+      },
+      "countedCash": {
+        "invalid": "Ingresa un importe válido",
+        "min": "El importe no puede ser negativo",
+        "max": "El importe es demasiado grande"
       }
     }
   },
   "toast": {
     "opened": "Caja abierta",
     "alreadyOpen": "La caja ya está abierta",
-    "error": "No se pudo abrir la caja"
+    "error": "No se pudo abrir la caja",
+    "closed": "Caja cerrada",
+    "alreadyClosed": "La caja ya estaba cerrada",
+    "closeError": "No se pudo cerrar la caja"
+  },
+  "confirm": {
+    "title": "¿Cerrar la caja?",
+    "warning": "Esta acción no se puede deshacer. Revisa el importe contado antes de confirmar.",
+    "cancel": "Cancelar",
+    "accept": "Confirmar cierre"
+  },
+  "summary": {
+    "title": "Caja cerrada",
+    "expected": "Efectivo esperado",
+    "counted": "Efectivo contado",
+    "balanced": "Caja cuadrada",
+    "shortage": "Faltante",
+    "surplus": "Sobrante",
+    "done": "Listo"
   }
 }

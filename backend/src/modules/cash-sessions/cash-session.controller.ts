@@ -2,9 +2,12 @@ import {
   GetAllHandler,
   PostHandler,
 } from "@/common/http/route-handler-types.js";
+import { ValidationError } from "@/lib/errors.js";
 import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
+import { cashSessionIdSchema } from "./cash-session.schemas.js";
 import { cashSessionService } from "./cash-session.service.js";
 import {
+  CloseCashSessionData,
   GetAllCashSessionQuery,
   OpenCashSessionData,
 } from "./cash-session.types.js";
@@ -25,4 +28,17 @@ const openCashSession: PostHandler<OpenCashSessionData> = async (req, res) => {
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 
-export { getAllCashSessions, openCashSession };
+const closeCashSession: PostHandler<CloseCashSessionData> = async (
+  req,
+  res,
+) => {
+  const id = cashSessionIdSchema.safeParse((req.params as { id: string }).id);
+  if (!id.success) {
+    throw new ValidationError("Invalid cash session id.");
+  }
+  const { data } = req.body;
+  const session = await cashSessionService.close(id.data, data);
+  res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
+};
+
+export { getAllCashSessions, openCashSession, closeCashSession };

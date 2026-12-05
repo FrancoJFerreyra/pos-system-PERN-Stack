@@ -6,7 +6,7 @@ import Text from "@/shared/components/text/Text";
 import { toCents } from "@/shared/utils/currency.utils";
 import type { PaymentRequest } from "../types/order";
 import { splitPayment } from "../utils/payment";
-import AmountRow from "./AmountRow";
+import AmountRow from "@/shared/components/amount/AmountRow";
 
 type FormValues = {
   card: number | "";

@@ -1,10 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { UniqueConstraintError } from "@/lib/errors.js";
+import {
+  ConflictError,
+  ResourceNotFoundError,
+  UniqueConstraintError,
+} from "@/lib/errors.js";
+import { paymentService } from "../orders/payment.service.js";
 import { cashSessionRepository } from "./cash-session.repository.js";
 import { cashSessionService } from "./cash-session.service.js";
 
 vi.mock("./cash-session.repository.js", () => ({
-  cashSessionRepository: { findMany: vi.fn(), create: vi.fn() },
+  cashSessionRepository: {
+    findMany: vi.fn(),
+    create: vi.fn(),
+    lockById: vi.fn(),
+    close: vi.fn(),
+  },
+}));
+vi.mock("../orders/payment.service.js", () => ({
+  paymentService: { getCashTotal: vi.fn() },
+}));
+vi.mock("@/lib/prisma.js", () => ({
+  runInTransaction: (work: (tx: object) => unknown) => work({}),
 }));
 
 const repository = vi.mocked(cashSessionRepository);
@@ -31,6 +47,47 @@ describe("cashSessionService", () => {
         cashSessionService.open({ openingFloat: 500 }),
       ).rejects.toBeInstanceOf(UniqueConstraintError);
       expect(repository.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("close", () => {
+    it("stores the expected cash and the difference", async () => {
+      repository.lockById.mockResolvedValue({
+        id: 1,
+        status: "OPEN",
+        openingFloat: 1000,
+      });
+      vi.mocked(paymentService.getCashTotal).mockResolvedValue(500);
+
+      await cashSessionService.close(1, { countedCash: 1400 });
+
+      expect(repository.close).toHaveBeenCalledWith({}, 1, {
+        countedCash: 1400,
+        expectedCash: 1500,
+        difference: -100,
+      });
+    });
+
+    it("throws ResourceNotFoundError for an unknown session", async () => {
+      repository.lockById.mockResolvedValue(null);
+
+      await expect(
+        cashSessionService.close(1, { countedCash: 0 }),
+      ).rejects.toBeInstanceOf(ResourceNotFoundError);
+      expect(repository.close).not.toHaveBeenCalled();
+    });
+
+    it("throws ConflictError for a closed session", async () => {
+      repository.lockById.mockResolvedValue({
+        id: 1,
+        status: "CLOSED",
+        openingFloat: 0,
+      });
+
+      await expect(
+        cashSessionService.close(1, { countedCash: 0 }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      expect(repository.close).not.toHaveBeenCalled();
     });
   });
 });

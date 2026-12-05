@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "@/shared/components/card/Card";
 import Container from "@/shared/components/container/Container";
@@ -5,12 +6,19 @@ import PageTitle from "@/shared/components/page/PageTitle";
 import Text from "@/shared/components/text/Text";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
+import CloseCashSession from "../components/CloseCashSession";
+import CloseSessionSummary from "../components/CloseSessionSummary";
 import OpenCashSessionForm from "../components/OpenCashSessionForm";
 import OpenSessionDetails from "../components/OpenSessionDetails";
 import { OPEN_SESSION_QUERY, useCashSessions } from "../hooks/useCashSessions";
+import type { ClosedCashSession } from "../types/cash-session";
 
 const CashRegisterPage = () => {
   const { t } = useTranslation("cash");
+  // Only this response carries the result, so the page holds on to it.
+  const [closedSession, setClosedSession] = useState<ClosedCashSession | null>(
+    null,
+  );
 
   const { useList } = useCashSessions(OPEN_SESSION_QUERY);
 
@@ -31,6 +39,14 @@ const CashRegisterPage = () => {
   const { mutate: openSession, isPending: isOpening } = useCreate();
 
   const renderContent = () => {
+    if (closedSession) {
+      return (
+        <CloseSessionSummary
+          session={closedSession}
+          onDone={() => setClosedSession(null)}
+        />
+      );
+    }
     if (isPending) {
       return (
         <Text as="p" variant="body">
@@ -47,7 +63,14 @@ const CashRegisterPage = () => {
     }
     const [openedSession] = sessions;
     return openedSession ? (
-      <OpenSessionDetails session={openedSession} />
+      <div className="flex flex-col gap-8">
+        <OpenSessionDetails session={openedSession} />
+        <CloseCashSession
+          key={openedSession.id}
+          sessionId={openedSession.id}
+          onClosed={setClosedSession}
+        />
+      </div>
     ) : (
       <OpenCashSessionForm disabled={isOpening} onFormSubmit={openSession} />
     );
