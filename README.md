@@ -81,6 +81,10 @@ Once the containers are running:
 - Frontend (production): `http://localhost`
 - Backend API: `http://localhost:3000`
 
+### Initial Administrator
+
+While no active administrator exists, the backend creates one on startup from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters), and refuses to start without them. The development setup defaults to `admin` / `admin12345`; production has no defaults, so set the three variables before starting it. When running the backend on the host, add them to `backend/.env`.
+
 ### Database Migrations
 
 Run Prisma migrations inside the running backend container:

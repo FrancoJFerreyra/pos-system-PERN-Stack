@@ -47,3 +47,8 @@ export type CashSession = Prisma.CashSessionModel;
  *
  */
 export type Payment = Prisma.PaymentModel;
+/**
+ * Model User
+ *
+ */
+export type User = Prisma.UserModel;

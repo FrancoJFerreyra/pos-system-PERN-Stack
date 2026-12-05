@@ -6,6 +6,11 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+    environment:
+      # Development-only credentials; production has no defaults.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
     command: sh -c "npx prisma generate && npx prisma migrate deploy && yarn dev"
 
   frontend:

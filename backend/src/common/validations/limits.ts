@@ -9,3 +9,8 @@ export const MAX_LINE_QUANTITY = 10_000;
 
 /** Generous cap for how many payments can settle a single order. */
 export const MAX_PAYMENTS_PER_ORDER = 10;
+
+export const MIN_PASSWORD_LENGTH = 8;
+
+/** Keeps a huge body from turning password hashing into a CPU sink. */
+export const MAX_PASSWORD_LENGTH = 128;

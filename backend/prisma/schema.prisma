@@ -130,3 +130,28 @@ model Payment {
   @@index([cashSessionId])
   @@map("payments")
 }
+
+enum Role {
+  CASHIER
+  MANAGER
+  ADMIN
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  name         String
+  lastname     String
+  blocked      Boolean   @default(false)
+  role         Role      @default(CASHIER)
+  /// HMAC of the number read from the employee card, never the number itself.
+  cardRefHash  String?   @unique
+  /// Users are soft deleted so that their history can still point at them.
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("users")
+}
