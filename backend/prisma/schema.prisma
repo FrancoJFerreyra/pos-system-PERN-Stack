@@ -130,3 +130,48 @@ model Payment {
   @@index([cashSessionId])
   @@map("payments")
 }
+
+enum Role {
+  CASHIER
+  MANAGER
+  ADMIN
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  name         String
+  lastname     String
+  blocked      Boolean   @default(false)
+  role         Role      @default(CASHIER)
+  /// HMAC of the number read from the employee card, never the number itself.
+  cardRefHash  String?   @unique
+  /// Users are soft deleted so that their history can still point at them.
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+/// One row per issued refresh token. Rotating revokes the row and adds another
+/// with the same `sessionId`, so a whole login can be revoked at once.
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  sessionId String    @db.Uuid
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([userId])
+  @@map("refresh_tokens")
+}

@@ -26,6 +26,16 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+      # First administrator, created only while no active admin exists.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Signs access tokens; at least 32 characters.
+      JWT_SECRET: ${JWT_SECRET:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Keys the card number hashes; at least 32 characters. Changing it
+      # invalidates every registered card.
+      CARD_REF_SECRET: ${CARD_REF_SECRET:-}
     ports:
       - "3000:3000"
     depends_on:

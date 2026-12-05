@@ -29,7 +29,12 @@ export default defineConfig({
           name: "integration",
           include: ["src/**/*.integration.test.ts"],
           globalSetup: ["tests/global-setup.ts"],
-          env: { DATABASE_URL: getTestDatabaseUrl() },
+          env: {
+            DATABASE_URL: getTestDatabaseUrl(),
+            JWT_SECRET: "integration-tests-secret-at-least-32-chars",
+            COOKIE_SECURE: "true",
+            CARD_REF_SECRET: "integration-tests-card-secret-32-chars",
+          },
         },
       },
     ],

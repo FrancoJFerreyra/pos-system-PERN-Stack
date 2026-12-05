@@ -81,6 +81,14 @@ Once the containers are running:
 - Frontend (production): `http://localhost`
 - Backend API: `http://localhost:3000`
 
+### Initial Administrator
+
+While no active administrator exists, the backend creates one on startup from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters), and refuses to start without them. The development setup defaults to `admin` / `admin12345`; production has no defaults, so set the three variables before starting it. When running the backend on the host, add them to `backend/.env`.
+
+### Authentication Settings
+
+`JWT_SECRET` (at least 32 characters) signs access tokens and the backend refuses to start without it. The refresh cookie is `Secure` unless `COOKIE_SECURE=false`. `CARD_REF_SECRET` (at least 32 characters) keys the stored card hashes and is also required; changing it invalidates every registered card. Development has defaults for all three; production needs its own secrets.
+
 ### Database Migrations
 
 Run Prisma migrations inside the running backend container:
@@ -124,6 +132,21 @@ pos-system/
 ## API Endpoints (Current)
 
 All routes are mounted under `/api`.
+
+### Authentication
+
+- `POST /api/auth/login` — Log in with `{ "username", "password" }`. Answers `{ accessToken, user }` and sets the refresh token as an `httpOnly` cookie. Any failure is the same 401.
+
+- `POST /api/auth/login/card` — Log in with `{ "cardRef" }`, the 8 to 64 digits a keyboard-type card reader sends. Only cashiers and managers; admins use their password.
+
+  Both logins share a limit of 10 failed attempts per address every 15 minutes, answering 429 beyond it.
+
+- `POST /api/auth/refresh` — Trade the refresh cookie for a new access token and a new cookie. Each refresh token works once; presenting a used one revokes the whole session. The 8-hour deadline is not extended.
+- `POST /api/auth/logout` — Revoke the session of the refresh cookie and clear it. Needs no access token and succeeds even with nothing to close.
+- `GET /api/auth/me` — The current user. Requires `Authorization: Bearer <accessToken>`.
+- `PUT /api/auth/me/password` — Change your password with `{ "currentPassword", "newPassword" }` (8 to 128 characters). Your other sessions are revoked; a wrong current password answers 400 and counts toward the failed-attempt limit.
+
+The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. The endpoints below do not require authentication yet.
 
 ### Products
 
@@ -174,8 +197,10 @@ The backend defines a hierarchy of errors in `backend/src/lib/errors.ts`, all ex
 | Error                       | HTTP | When                                                                            |
 | --------------------------- | ---- | ------------------------------------------------------------------------------- |
 | `ValidationError`           | 400  | Request body or query fails Zod validation, or an order total exceeds the limit |
+| `UnauthorizedError`         | 401  | Wrong credentials, or a missing, expired or revoked session                     |
 | `ResourceNotFoundError`     | 404  | A product, category or cash session ID does not exist                           |
 | `ForeignKeyConstraintError` | 400  | A product references a non-existent category                                    |
+| `TooManyRequestsError`      | 429  | Too many failed logins from the same address                                    |
 | `UniqueConstraintError`     | 409  | Duplicate SKU or category name, or a cash session is already open               |
 | `ConflictError`             | 409  | A sale without an open cash session, or closing a session already closed        |
 

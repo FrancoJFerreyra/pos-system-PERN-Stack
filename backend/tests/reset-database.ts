@@ -5,6 +5,6 @@ import { assertIsTestDatabase } from "./test-database.js";
 export async function resetDatabase() {
   assertIsTestDatabase(new URL(process.env.DATABASE_URL as string));
   await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE products, categories, orders, cash_sessions, payments RESTART IDENTITY CASCADE",
+    "TRUNCATE TABLE products, categories, orders, cash_sessions, payments, users, refresh_tokens RESTART IDENTITY CASCADE",
   );
 }
