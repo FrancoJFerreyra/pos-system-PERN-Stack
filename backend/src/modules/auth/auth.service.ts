@@ -24,10 +24,21 @@ const toPublicUser = ({ id, username, email, name, lastname, role }: User) => ({
 
 const invalidCredentials = () => new UnauthorizedError("Invalid credentials.");
 
+/**
+ * Checking credentials takes a while, so the user may have changed since. The
+ * lock keeps a session from slipping in behind a revocation.
+ */
 const startSession = (user: User) =>
-  issueTokens(user, {
-    sessionId: randomUUID(),
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+  runInTransaction(async (tx) => {
+    if (!(await userService.lockUnchanged(tx, user))) {
+      throw invalidCredentials();
+    }
+
+    const session = {
+      sessionId: randomUUID(),
+      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+    };
+    return issueTokens(user, session, tx);
   });
 
 const authenticationRequired = () =>

@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client.js";
+import { Prisma, User } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 
 export const userRepository = {
@@ -27,6 +27,23 @@ export const userRepository = {
       data: { passwordHash: newHash },
     });
     return count === 1;
+  },
+
+  /**
+   * Share-locks the user, only if still able to log in with the credentials
+   * that were checked. Logins run side by side; a change to the user waits for
+   * them, and a login arriving during a change waits and then finds no row.
+   */
+  async lockUnchanged(tx: Prisma.TransactionClient, user: User) {
+    const rows = await tx.$queryRaw<{ id: number }[]>`
+      SELECT id FROM users
+      WHERE id = ${user.id}
+        AND "passwordHash" = ${user.passwordHash}
+        AND "cardRefHash" IS NOT DISTINCT FROM ${user.cardRefHash}
+        AND role = ${user.role}::"Role"
+        AND NOT blocked AND "deletedAt" IS NULL
+      FOR SHARE`;
+    return rows.length === 1;
   },
 
   countActiveAdmins() {

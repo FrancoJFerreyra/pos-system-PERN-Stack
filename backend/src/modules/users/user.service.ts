@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Prisma } from "@/generated/prisma/client.js";
+import { Prisma, User } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
 import { UniqueConstraintError } from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
@@ -15,6 +15,11 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
+  /** Holds the user still until `tx` ends; `false` if it already changed. */
+  lockUnchanged(tx: Prisma.TransactionClient, user: User) {
+    return userRepository.lockUnchanged(tx, user);
+  },
+
   /** `false` when the password changed since `currentHash` was read. */
   async replacePassword(
     tx: Prisma.TransactionClient,
