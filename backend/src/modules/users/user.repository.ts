@@ -15,12 +15,18 @@ export const userRepository = {
     return prisma.user.findFirst({ where: { cardRefHash, deletedAt: null } });
   },
 
-  updatePasswordHash(
+  /** Writes only over the hash that was verified, so one racer wins. */
+  async replacePasswordHash(
     tx: Prisma.TransactionClient,
     id: number,
-    passwordHash: string,
+    currentHash: string,
+    newHash: string,
   ) {
-    return tx.user.update({ where: { id }, data: { passwordHash } });
+    const { count } = await tx.user.updateMany({
+      where: { id, passwordHash: currentHash },
+      data: { passwordHash: newHash },
+    });
+    return count === 1;
   },
 
   countActiveAdmins() {

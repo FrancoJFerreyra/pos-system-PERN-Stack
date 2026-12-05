@@ -15,15 +15,18 @@ export class InvalidAdminConfigError extends Error {
 }
 
 export const userService = {
-  async setPassword(
+  /** `false` when the password changed since `currentHash` was read. */
+  async replacePassword(
     tx: Prisma.TransactionClient,
     id: number,
-    password: string,
+    currentHash: string,
+    newPassword: string,
   ) {
-    await userRepository.updatePasswordHash(
+    return userRepository.replacePasswordHash(
       tx,
       id,
-      await hashPassword(password),
+      currentHash,
+      await hashPassword(newPassword),
     );
   },
 

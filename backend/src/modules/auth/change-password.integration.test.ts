@@ -100,6 +100,25 @@ describe("PUT /api/auth/me/password", () => {
     await expect(login()).resolves.toMatchObject({ status: 200 });
   });
 
+  it("lets only one of two simultaneous changes use the old password", async () => {
+    await createUser("ana");
+    const [first, second] = [await session(), await session()];
+
+    const responses = await Promise.all(
+      [
+        [first, "first-password"],
+        [second, "second-password"],
+      ].map(([from, newPassword]) =>
+        changePassword((from as typeof first).accessToken, {
+          currentPassword: OLD,
+          newPassword,
+        }),
+      ),
+    );
+
+    expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
+  });
+
   it("requires a session", async () => {
     const response = await request(app)
       .put("/api/auth/me/password")

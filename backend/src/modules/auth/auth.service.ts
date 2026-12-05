@@ -73,17 +73,26 @@ export const authService = {
     { user, sessionId }: { user: { id: number }; sessionId: string },
     { currentPassword, newPassword }: ChangePasswordData,
   ) {
+    // Not a 401: the session is valid, only the typed password is wrong.
+    const wrongPassword = () =>
+      new ValidationError("Current password is incorrect.");
+
     const stored = await userService.findById(user.id);
     if (
       !stored ||
       !(await verifyPassword(currentPassword, stored.passwordHash))
     ) {
-      // Not a 401: the session is valid, only the typed password is wrong.
-      throw new ValidationError("Current password is incorrect.");
+      throw wrongPassword();
     }
 
     await runInTransaction(async (tx) => {
-      await userService.setPassword(tx, user.id, newPassword);
+      const replaced = await userService.replacePassword(
+        tx,
+        user.id,
+        stored.passwordHash,
+        newPassword,
+      );
+      if (!replaced) throw wrongPassword();
       await authRepository.revokeOtherSessions(tx, user.id, sessionId);
     });
   },
