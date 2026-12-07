@@ -31,21 +31,17 @@ async function withPermissions<T extends { role: User["role"] }>(user: T) {
   };
 }
 
-/** Read after the transaction, so it holds no second database connection. */
-async function toSessionResponse<T extends { user: { role: User["role"] } }>(
-  tokens: T,
-) {
-  return { ...tokens, user: await withPermissions(tokens.user) };
-}
-
 const invalidCredentials = () => new UnauthorizedError("Invalid credentials.");
 
 /**
  * Checking credentials takes a while, so the user may have changed since. The
  * lock keeps a session from slipping in behind a revocation.
  */
-const startSession = (user: User) =>
-  runInTransaction(async (tx) => {
+async function startSession(user: User) {
+  // Read first: a failure here must leave nothing half done.
+  const described = await withPermissions(toPublicUser(user));
+
+  const tokens = await runInTransaction(async (tx) => {
     if (!(await userService.lockUnchanged(tx, user))) {
       throw invalidCredentials();
     }
@@ -56,6 +52,8 @@ const startSession = (user: User) =>
     };
     return issueTokens(user, session, tx);
   });
+  return { ...tokens, user: described };
+}
 
 const authenticationRequired = () =>
   new UnauthorizedError("Authentication required.");
@@ -135,7 +133,7 @@ export const authService = {
       throw invalidCredentials();
     }
 
-    return toSessionResponse(await startSession(user));
+    return startSession(user);
   },
 
   /** Any token of the session ends it; with none there is nothing to do. */
@@ -158,13 +156,16 @@ export const authService = {
     const user = await userService.findById(token.userId);
     if (!user || user.blocked) throw authenticationRequired();
 
+    // Failing after the rotation would make the retry look like token theft.
+    const described = await withPermissions(toPublicUser(user));
+
     const tokens = await runInTransaction(async (tx) => {
       if (!(await authRepository.claim(tx, token.id))) return null;
       // The new token keeps the deadline: refreshing never extends a session.
       return issueTokens(user, token, tx);
     });
     if (!tokens) return endReusedSession(token.sessionId);
-    return toSessionResponse(tokens);
+    return { ...tokens, user: described };
   },
 
   /** Resolves an access token into who is calling, as the database sees it now. */
@@ -194,6 +195,6 @@ export const authService = {
       throw invalidCredentials();
     }
 
-    return toSessionResponse(await startSession(user));
+    return startSession(user);
   },
 };
