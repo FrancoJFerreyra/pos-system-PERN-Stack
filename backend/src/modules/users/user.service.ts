@@ -2,15 +2,19 @@ import { z } from "zod";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
 import {
+  ConflictError,
+  ForbiddenError,
   ResourceNotFoundError,
   UniqueConstraintError,
   ValidationError,
 } from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
 import { mapPrismaError } from "@/lib/prisma-errors.js";
+import { runInTransaction } from "@/lib/prisma.js";
+import { sessionService } from "../auth/session.service.js";
 import { userRepository } from "./user.repository.js";
 import { initialAdminSchema } from "./user.schemas.js";
-import { CreateUserData } from "./user.types.js";
+import { CreateUserData, UpdateUserData } from "./user.types.js";
 
 export class InvalidAdminConfigError extends Error {
   constructor(details: string) {
@@ -34,6 +38,25 @@ function assertCardAllowed(role: User["role"], cardRef?: string | null) {
   }
 }
 
+const isActiveAdmin = ({ role, blocked, deletedAt }: User) =>
+  role === "ADMIN" && !blocked && !deletedAt;
+
+async function lockExisting(tx: Prisma.TransactionClient, id: number) {
+  const user = await userRepository.lockById(tx, id);
+  if (!user) throw new ResourceNotFoundError("User", { id });
+  return user;
+}
+
+/** The app must never be left without someone able to manage it. */
+function assertAnAdminRemains(activeAdminIds: number[], leaving: User) {
+  if (
+    isActiveAdmin(leaving) &&
+    !activeAdminIds.some((id) => id !== leaving.id)
+  ) {
+    throw new ConflictError("There must be at least one active admin.");
+  }
+}
+
 export const userService = {
   async getAll() {
     return (await userRepository.findAll()).map(toUserView);
@@ -54,6 +77,71 @@ export const userService = {
       cardRefHash: cardRef ? hashCardRef(cardRef) : null,
     });
     return toUserView(user);
+  },
+
+  update(id: number, { cardRef, ...data }: UpdateUserData, actorId: number) {
+    return runInTransaction(async (tx) => {
+      const adminIds = await userRepository.lockActiveAdminIds(tx);
+      const user = await lockExisting(tx, id);
+
+      const next = { ...user, ...data };
+      const roleChanged = next.role !== user.role;
+      const gotBlocked = next.blocked && !user.blocked;
+      if (id === actorId && (roleChanged || gotBlocked)) {
+        throw new ForbiddenError("You cannot block or demote yourself.");
+      }
+      if (!isActiveAdmin(next)) assertAnAdminRemains(adminIds, user);
+      assertCardAllowed(next.role, cardRef);
+
+      // Revoking before writing keeps the lock order of a token rotation.
+      if (roleChanged || gotBlocked) {
+        await sessionService.revokeUserSessions(tx, id);
+      }
+
+      let cardRefHash: string | null | undefined;
+      if (next.role === "ADMIN" || cardRef === null) cardRefHash = null;
+      else if (cardRef) cardRefHash = hashCardRef(cardRef);
+
+      return toUserView(
+        await userRepository.update(tx, id, { ...data, cardRefHash }),
+      );
+    });
+  },
+
+  async resetPassword(id: number, password: string, actorId: number) {
+    // Their own change must prove the current password.
+    if (id === actorId) {
+      throw new ForbiddenError("Change your own password from your account.");
+    }
+    // Hashing is slow on purpose, so it happens before taking the lock.
+    const passwordHash = await hashPassword(password);
+
+    await runInTransaction(async (tx) => {
+      await lockExisting(tx, id);
+      await sessionService.revokeUserSessions(tx, id);
+      await userRepository.update(tx, id, { passwordHash });
+    });
+  },
+
+  /** Soft delete: username and email stay taken, the card is freed. */
+  async delete(id: number, actorId: number) {
+    if (id === actorId) {
+      throw new ForbiddenError("You cannot delete yourself.");
+    }
+
+    return runInTransaction(async (tx) => {
+      const adminIds = await userRepository.lockActiveAdminIds(tx);
+      const user = await lockExisting(tx, id);
+      assertAnAdminRemains(adminIds, user);
+
+      await sessionService.revokeUserSessions(tx, id);
+      return toUserView(
+        await userRepository.update(tx, id, {
+          deletedAt: new Date(),
+          cardRefHash: null,
+        }),
+      );
+    });
   },
 
   /** Holds the user still until `tx` ends; `false` if it already changed. */

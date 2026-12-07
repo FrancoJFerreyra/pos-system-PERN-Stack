@@ -57,6 +57,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. The other business routes are not protected yet.
 
+- Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Removing an admin first locks every active admin so one always remains. Other modules end sessions through `modules/auth/session.service.ts`.
+
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 
 ## Known rough edges (verified in code — don't copy the pattern)

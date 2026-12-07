@@ -53,18 +53,23 @@ export const authRepository = {
     });
   },
 
-  /** Same lock-then-update as `revokeSession`, for all but one session. */
-  async revokeOtherSessions(
+  /** Same lock-then-update as `revokeSession`, for a user's sessions. */
+  async revokeUserSessions(
     tx: Prisma.TransactionClient,
     userId: number,
-    keptSessionId: string,
+    keptSessionId?: string,
   ) {
     await tx.$queryRaw`
       SELECT id FROM refresh_tokens
-      WHERE "userId" = ${userId} AND "sessionId" <> ${keptSessionId}::uuid
+      WHERE "userId" = ${userId}
+        AND "sessionId" IS DISTINCT FROM ${keptSessionId ?? null}::uuid
       FOR UPDATE`;
     await tx.refreshToken.updateMany({
-      where: { userId, sessionId: { not: keptSessionId }, revokedAt: null },
+      where: {
+        userId,
+        sessionId: keptSessionId ? { not: keptSessionId } : undefined,
+        revokedAt: null,
+      },
       data: { revokedAt: new Date() },
     });
   },

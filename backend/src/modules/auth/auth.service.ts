@@ -104,7 +104,7 @@ export const authService = {
         newPassword,
       );
       if (!replaced) throw wrongPassword();
-      await authRepository.revokeOtherSessions(tx, user.id, sessionId);
+      await authRepository.revokeUserSessions(tx, user.id, sessionId);
     });
   },
 

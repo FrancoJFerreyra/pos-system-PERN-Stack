@@ -30,6 +30,22 @@ export const createUserSchema = z.object({
   cardRef: cardRefSchema.optional(),
 });
 
+// Strict: an unknown field, such as `password`, must not be silently dropped.
+export const updateUserSchema = z
+  .strictObject({
+    username: usernameSchema,
+    email: emailSchema,
+    name: personNameSchema,
+    lastname: personNameSchema,
+    role: z.enum(Role),
+    blocked: z.boolean(),
+    /** `null` removes the card. */
+    cardRef: cardRefSchema.nullable(),
+  })
+  .partial();
+
+export const resetPasswordSchema = z.object({ password: passwordSchema });
+
 export const initialAdminSchema = z.object({
   ADMIN_USERNAME: usernameSchema,
   ADMIN_EMAIL: emailSchema,

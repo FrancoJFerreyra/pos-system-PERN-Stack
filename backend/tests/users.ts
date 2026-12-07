@@ -26,6 +26,7 @@ export async function createUser(
 export async function logIn(username: string, password = PASSWORD) {
   const response = await request(app)
     .post("/api/auth/login")
-    .send({ username, password });
+    .send({ username, password })
+    .expect(200);
   return `Bearer ${response.body.data.accessToken}`;
 }

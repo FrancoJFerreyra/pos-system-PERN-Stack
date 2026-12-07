@@ -53,6 +53,36 @@ export const userRepository = {
     });
   },
 
+  /**
+   * Locks every active admin, always in the same order, so two changes that
+   * could each remove an admin run one after the other.
+   */
+  async lockActiveAdminIds(tx: Prisma.TransactionClient) {
+    const rows = await tx.$queryRaw<{ id: number }[]>`
+      SELECT id FROM users
+      WHERE role = 'ADMIN' AND NOT blocked AND "deletedAt" IS NULL
+      ORDER BY id
+      FOR NO KEY UPDATE`;
+    return rows.map(({ id }) => id);
+  },
+
+  /**
+   * Holds the user still: logins wait. `NO KEY` lets a token rotation in
+   * flight finish, which a plain `FOR UPDATE` would deadlock with.
+   */
+  async lockById(tx: Prisma.TransactionClient, id: number) {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${id} FOR NO KEY UPDATE`;
+    return tx.user.findFirst({ where: { id, deletedAt: null } });
+  },
+
+  update(
+    tx: Prisma.TransactionClient,
+    id: number,
+    data: Prisma.UserUpdateInput,
+  ) {
+    return tx.user.update({ where: { id }, data });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

@@ -139,7 +139,7 @@ describe("/api/users", () => {
     expect((await getOne(gone.id)).status).toBe(404);
   });
 
-  it.each(["999", "abc", "99999999999"])(
+  it.each(["999", "abc", "99999999999", "0x1", "1e0"])(
     "answers 404 for the id %s",
     async (id) => {
       expect((await getOne(id)).status).toBe(404);
