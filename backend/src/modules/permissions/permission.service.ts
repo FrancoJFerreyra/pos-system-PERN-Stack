@@ -1,5 +1,5 @@
 import { Role } from "@/generated/prisma/enums.js";
-import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
+import { ForbiddenError, ResourceNotFoundError } from "@/lib/errors.js";
 import {
   DEFAULT_PERMISSIONS,
   EDITABLE_ROLES,
@@ -12,7 +12,7 @@ import { permissionRepository } from "./permission.repository.js";
 
 function toEditableRole(value: string): EditableRole {
   if (value === Role.ADMIN) {
-    throw new ValidationError("The admin permissions cannot be changed.");
+    throw new ForbiddenError("The admin permissions cannot be changed.");
   }
   const role = EDITABLE_ROLES.find((editable) => editable === value);
   if (!role) throw new ResourceNotFoundError("Role", { role: value });
@@ -35,6 +35,10 @@ export const permissionService = {
       MANAGER: stored("MANAGER"),
       ADMIN: PERMISSIONS,
     };
+  },
+
+  async getByRole(role: Role) {
+    return (await this.getAll())[role];
   },
 
   async update(roleName: string, permissions: Permission[]) {

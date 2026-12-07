@@ -78,7 +78,6 @@ describe("/api/permissions", () => {
     { permissions: "orders:view" },
     { permissions: ["users:view"] },
     { permissions: ["orders:delete"] },
-    { permissions: [], role: "ADMIN" },
   ])("rejects %o", async (body) => {
     const response = await put("CASHIER", body);
 
@@ -86,15 +85,45 @@ describe("/api/permissions", () => {
     expect((await getAll()).body.data.CASHIER).toEqual(cashierDefaults);
   });
 
+  it("ignores unknown fields", async () => {
+    const response = await put("CASHIER", { permissions: [], role: "ADMIN" });
+
+    expect(response.status).toBe(201);
+    expect((await getAll()).body.data).toMatchObject({
+      CASHIER: [],
+      ADMIN: managerDefaults,
+    });
+  });
+
   it("does not let the admin permissions change", async () => {
     const response = await put("ADMIN", { permissions: [] });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(403);
     expect((await getAll()).body.data.ADMIN).toEqual(managerDefaults);
   });
 
   it("answers 404 for an unknown role", async () => {
     expect((await put("OWNER", { permissions: [] })).status).toBe(404);
+  });
+
+  it("tells each user their permissions on login, refresh and /me", async () => {
+    await createUser("cashier");
+    await put("CASHIER", { permissions: ["cash:manage"] });
+    const expected = ["cash:view", "cash:manage"];
+
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ username: "cashier", password: "super-secret" });
+    const refresh = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", login.headers["set-cookie"]!);
+    const me = await request(app)
+      .get("/api/auth/me")
+      .set("Authorization", `Bearer ${refresh.body.data.accessToken}`);
+
+    expect(login.body.data.user.permissions).toEqual(expected);
+    expect(refresh.body.data.user.permissions).toEqual(expected);
+    expect(me.body.data.permissions).toEqual(expected);
   });
 
   it("is admin only", async () => {

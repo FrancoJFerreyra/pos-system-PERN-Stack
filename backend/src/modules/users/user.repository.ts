@@ -1,14 +1,17 @@
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 
+/** Arbitrary number naming the advisory lock of user changes. */
+const USER_CHANGES_LOCK = 1_001;
+
 export const userRepository = {
   /** Soft deleted users are invisible; blocked ones are not. */
   findByUsername(username: string) {
     return prisma.user.findFirst({ where: { username, deletedAt: null } });
   },
 
-  findById(id: number) {
-    return prisma.user.findFirst({ where: { id, deletedAt: null } });
+  findById(id: number, db: Prisma.TransactionClient = prisma) {
+    return db.user.findFirst({ where: { id, deletedAt: null } });
   },
 
   findByCardRefHash(cardRefHash: string) {
@@ -23,7 +26,7 @@ export const userRepository = {
     newHash: string,
   ) {
     const { count } = await tx.user.updateMany({
-      where: { id, passwordHash: currentHash },
+      where: { id, passwordHash: currentHash, blocked: false, deletedAt: null },
       data: { passwordHash: newHash },
     });
     return count === 1;
@@ -51,6 +54,14 @@ export const userRepository = {
       where: { deletedAt: null },
       orderBy: { id: "asc" },
     });
+  },
+
+  /**
+   * A lock tied to no row, held until the transaction ends: user changes run
+   * one at a time, so their row locks cannot cross and deadlock.
+   */
+  async queueUserChange(tx: Prisma.TransactionClient) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${USER_CHANGES_LOCK})`;
   },
 
   /**

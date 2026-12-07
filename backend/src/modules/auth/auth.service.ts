@@ -6,6 +6,7 @@ import { UnauthorizedError, ValidationError } from "@/lib/errors.js";
 import { hashPassword, verifyPassword } from "@/lib/password.js";
 import { runInTransaction } from "@/lib/prisma.js";
 import { generateRefreshToken, hashRefreshToken } from "@/lib/refresh-token.js";
+import { permissionService } from "../permissions/permission.service.js";
 import { userService } from "../users/user.service.js";
 import { authRepository } from "./auth.repository.js";
 import { CardLoginData, ChangePasswordData, LoginData } from "./auth.types.js";
@@ -21,6 +22,21 @@ const toPublicUser = ({ id, username, email, name, lastname, role }: User) => ({
   lastname,
   role,
 });
+
+/** The permissions let the client know which screens to offer. */
+async function withPermissions<T extends { role: User["role"] }>(user: T) {
+  return {
+    ...user,
+    permissions: await permissionService.getByRole(user.role),
+  };
+}
+
+/** Read after the transaction, so it holds no second database connection. */
+async function toSessionResponse<T extends { user: { role: User["role"] } }>(
+  tokens: T,
+) {
+  return { ...tokens, user: await withPermissions(tokens.user) };
+}
 
 const invalidCredentials = () => new UnauthorizedError("Invalid credentials.");
 
@@ -79,6 +95,8 @@ async function endReusedSession(sessionId: string): Promise<never> {
 }
 
 export const authService = {
+  describe: withPermissions,
+
   /** Whoever else knew the old password loses their sessions with it. */
   async changePassword(
     { user, sessionId }: { user: { id: number }; sessionId: string },
@@ -89,10 +107,8 @@ export const authService = {
       new ValidationError("Current password is incorrect.");
 
     const stored = await userService.findById(user.id);
-    if (
-      !stored ||
-      !(await verifyPassword(currentPassword, stored.passwordHash))
-    ) {
+    if (!stored || stored.blocked) throw authenticationRequired();
+    if (!(await verifyPassword(currentPassword, stored.passwordHash))) {
       throw wrongPassword();
     }
 
@@ -103,7 +119,11 @@ export const authService = {
         stored.passwordHash,
         newPassword,
       );
-      if (!replaced) throw wrongPassword();
+      if (!replaced) {
+        const current = await userService.findById(user.id, tx);
+        if (!current || current.blocked) throw authenticationRequired();
+        throw wrongPassword();
+      }
       await authRepository.revokeUserSessions(tx, user.id, sessionId);
     });
   },
@@ -115,7 +135,7 @@ export const authService = {
       throw invalidCredentials();
     }
 
-    return startSession(user);
+    return toSessionResponse(await startSession(user));
   },
 
   /** Any token of the session ends it; with none there is nothing to do. */
@@ -143,7 +163,8 @@ export const authService = {
       // The new token keeps the deadline: refreshing never extends a session.
       return issueTokens(user, token, tx);
     });
-    return tokens ?? endReusedSession(token.sessionId);
+    if (!tokens) return endReusedSession(token.sessionId);
+    return toSessionResponse(tokens);
   },
 
   /** Resolves an access token into who is calling, as the database sees it now. */
@@ -173,6 +194,6 @@ export const authService = {
       throw invalidCredentials();
     }
 
-    return startSession(user);
+    return toSessionResponse(await startSession(user));
   },
 };

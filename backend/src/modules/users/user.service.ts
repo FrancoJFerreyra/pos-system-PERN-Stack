@@ -81,6 +81,7 @@ export const userService = {
 
   update(id: number, { cardRef, ...data }: UpdateUserData, actorId: number) {
     return runInTransaction(async (tx) => {
+      await userRepository.queueUserChange(tx);
       const adminIds = await userRepository.lockActiveAdminIds(tx);
       const user = await lockExisting(tx, id);
 
@@ -93,14 +94,19 @@ export const userService = {
       if (!isActiveAdmin(next)) assertAnAdminRemains(adminIds, user);
       assertCardAllowed(next.role, cardRef);
 
-      // Revoking before writing keeps the lock order of a token rotation.
-      if (roleChanged || gotBlocked) {
-        await sessionService.revokeUserSessions(tx, id);
-      }
-
       let cardRefHash: string | null | undefined;
       if (next.role === "ADMIN" || cardRef === null) cardRefHash = null;
       else if (cardRef) cardRefHash = hashCardRef(cardRef);
+      // Whoever holds a lost card may be logged in with it.
+      const cardGone =
+        user.cardRefHash !== null &&
+        cardRefHash !== undefined &&
+        cardRefHash !== user.cardRefHash;
+
+      // Revoking before writing keeps the lock order of a token rotation.
+      if (roleChanged || gotBlocked || cardGone) {
+        await sessionService.revokeUserSessions(tx, id);
+      }
 
       return toUserView(
         await userRepository.update(tx, id, { ...data, cardRefHash }),
@@ -130,6 +136,7 @@ export const userService = {
     }
 
     return runInTransaction(async (tx) => {
+      await userRepository.queueUserChange(tx);
       const adminIds = await userRepository.lockActiveAdminIds(tx);
       const user = await lockExisting(tx, id);
       assertAnAdminRemains(adminIds, user);
@@ -149,7 +156,7 @@ export const userService = {
     return userRepository.lockUnchanged(tx, user);
   },
 
-  /** `false` when the password changed since `currentHash` was read. */
+  /** `false` if the password changed since read, or the user went inactive. */
   async replacePassword(
     tx: Prisma.TransactionClient,
     id: number,
@@ -168,8 +175,8 @@ export const userService = {
     return userRepository.findByCardRefHash(hashCardRef(cardRef));
   },
 
-  findById(id: number) {
-    return userRepository.findById(id);
+  findById(id: number, tx?: Prisma.TransactionClient) {
+    return userRepository.findById(id, tx);
   },
 
   findByUsername(username: string) {

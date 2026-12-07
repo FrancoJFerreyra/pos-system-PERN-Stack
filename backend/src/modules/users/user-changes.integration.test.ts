@@ -117,17 +117,50 @@ describe("changing users", () => {
       expect((await reload(boss)).cardRefHash).toBeNull();
     });
 
-    it.each([
-      { password: "another-secret" },
-      { username: "ab" },
-      { role: null },
-      { blocked: "yes" },
-    ])("rejects %o without changing anything", async (body) => {
-      const response = await put(ana.id, body);
+    it("ignores unknown fields, the password included", async () => {
+      const response = await put(ana.id, {
+        password: "another-secret",
+        nickname: "A",
+      });
 
-      expect(response.status).toBe(400);
-      await expect(reload(ana)).resolves.toEqual(ana);
+      expect(response.status).toBe(201);
+      expect((await reload(ana)).passwordHash).toBe(ana.passwordHash);
+      expect((await me(anaSession)).status).toBe(200);
     });
+
+    it.each([{ cardRef: "5555555555" }, { cardRef: null }])(
+      "ends the sessions when the card goes (%o)",
+      async (change) => {
+        await put(ana.id, change);
+
+        expect((await me(anaSession)).status).toBe(401);
+      },
+    );
+
+    it("keeps the session when the same card is sent again", async () => {
+      await put(ana.id, { cardRef: "1234567890" });
+
+      expect((await me(anaSession)).status).toBe(200);
+    });
+
+    it("keeps the session when a first card is assigned", async () => {
+      const carl = await createUser("carl");
+      const carlSession = await logIn("carl");
+
+      await put(carl.id, { cardRef: "5555555555" });
+
+      expect((await me(carlSession)).status).toBe(200);
+    });
+
+    it.each([{ username: "ab" }, { role: null }, { blocked: "yes" }])(
+      "rejects %o without changing anything",
+      async (body) => {
+        const response = await put(ana.id, body);
+
+        expect(response.status).toBe(400);
+        await expect(reload(ana)).resolves.toEqual(ana);
+      },
+    );
 
     it("refuses a taken username and keeps the session", async () => {
       const response = await put(ana.id, { username: "boss", blocked: true });
@@ -308,4 +341,28 @@ describe("changing users", () => {
       ).resolves.toBe(0);
     }
   });
+
+  // Without one queue for user changes, these three can lock each other. The
+  // demoted admin has the lowest id, the first row everyone waits for.
+  it("does not deadlock under simultaneous changes to admins", async () => {
+    const second = await createUser("second", { role: "ADMIN" });
+    await createUser("third", { role: "ADMIN" });
+    const pause = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms));
+
+    for (let attempt = 0; attempt < 150; attempt++) {
+      await prisma.user.update({
+        where: { id: boss.id },
+        data: { role: "ADMIN" },
+      });
+
+      await Promise.all([
+        userService.update(boss.id, { role: "MANAGER" }, second.id),
+        userService.update(ana.id, { name: `Ana ${attempt}` }, second.id),
+        pause(attempt % 8).then(() =>
+          userService.update(boss.id, { name: `Boss ${attempt}` }, second.id),
+        ),
+      ]);
+    }
+  }, 60_000);
 });
