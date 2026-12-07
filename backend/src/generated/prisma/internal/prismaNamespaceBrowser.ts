@@ -61,6 +61,7 @@ export const ModelName = {
   CashSession: "CashSession",
   Payment: "Payment",
   User: "User",
+  RolePermission: "RolePermission",
   RefreshToken: "RefreshToken",
 } as const;
 
@@ -179,6 +180,15 @@ export const UserScalarFieldEnum = {
 
 export type UserScalarFieldEnum =
   (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum];
+
+export const RolePermissionScalarFieldEnum = {
+  role: "role",
+  permissions: "permissions",
+  updatedAt: "updatedAt",
+} as const;
+
+export type RolePermissionScalarFieldEnum =
+  (typeof RolePermissionScalarFieldEnum)[keyof typeof RolePermissionScalarFieldEnum];
 
 export const RefreshTokenScalarFieldEnum = {
   id: "id",

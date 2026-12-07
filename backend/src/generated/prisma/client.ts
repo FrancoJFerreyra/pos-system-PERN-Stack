@@ -83,6 +83,12 @@ export type Payment = Prisma.PaymentModel;
  */
 export type User = Prisma.UserModel;
 /**
+ * Model RolePermission
+ * What a role may do, once an admin changes it; without a row the defaults in
+ * code apply. ADMIN never has one: it can do everything.
+ */
+export type RolePermission = Prisma.RolePermissionModel;
+/**
  * Model RefreshToken
  * One row per issued refresh token. Rotating revokes the row and adds another
  * with the same `sessionId`, so a whole login can be revoked at once.

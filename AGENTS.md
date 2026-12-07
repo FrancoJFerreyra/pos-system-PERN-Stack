@@ -25,7 +25,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Backend conventions
 
-- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/auth`, `/api/users`, `/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
+- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/auth`, `/api/users`, `/api/permissions`, `/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
 - Validation middleware mutates the request: `validateBody` puts the parsed result on `req.body.data` (controllers destructure `const { data } = req.body`), `validateQuery` stores it on `req.validatedQuery`. Never read raw `req.body` fields.
 - Relations are opt-in per resource via `?populate=category` (comma-separated). Allowed names are declared per module (`createPopulateQuerySchema`) and converted to a Prisma `include` by `buildIncludeQuery`.
 - Errors: throw `DomainError` subclasses from `src/lib/errors.ts`; Prisma codes are translated in `src/lib/prisma-errors.ts` (P2002→409, P2003→400, P2025→404); `src/middlewares/error-handler.ts` must remain the last middleware.
@@ -58,6 +58,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. The other business routes are not protected yet.
 
 - Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Removing an admin first locks every active admin so one always remains. Other modules end sessions through `modules/auth/session.service.ts`.
+
+- Role permissions (`<resource>:view|manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. Nothing enforces them on business routes yet.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 
