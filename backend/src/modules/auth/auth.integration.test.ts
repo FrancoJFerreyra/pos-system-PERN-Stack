@@ -44,6 +44,12 @@ describe("POST /api/auth/login", () => {
       name: "Ana",
       lastname: "Perez",
       role: "CASHIER",
+      permissions: [
+        "products:view",
+        "categories:view",
+        "orders:view",
+        "orders:manage",
+      ],
     });
     const { payload } = await jwtVerify(
       response.body.data.accessToken,

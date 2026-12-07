@@ -158,6 +158,16 @@ model User {
   @@map("users")
 }
 
+/// What a role may do, once an admin changes it; without a row the defaults in
+/// code apply. ADMIN never has one: it can do everything.
+model RolePermission {
+  role        Role     @id
+  permissions String[]
+  updatedAt   DateTime @updatedAt
+
+  @@map("role_permissions")
+}
+
 /// One row per issued refresh token. Rotating revokes the row and adds another
 /// with the same `sessionId`, so a whole login can be revoked at once.
 model RefreshToken {

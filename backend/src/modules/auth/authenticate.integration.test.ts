@@ -66,6 +66,7 @@ describe("GET /api/auth/me", () => {
       name: "Ana",
       lastname: "Perez",
       role: "MANAGER",
+      permissions: expect.arrayContaining(["cash:manage"]),
     });
   });
 

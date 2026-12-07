@@ -45,7 +45,8 @@ const logout: PostHandler = async (req, res) => {
 };
 
 const getMe: GetAllHandler = async (req, res) => {
-  res.status(SUCCESS_STATUS_CODES.GET).json({ data: req.auth!.user });
+  const user = await authService.describe(req.auth!.user);
+  res.status(SUCCESS_STATUS_CODES.GET).json({ data: user });
 };
 
 const changePassword: PostHandler<ChangePasswordData> = async (req, res) => {

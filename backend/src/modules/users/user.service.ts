@@ -1,11 +1,20 @@
 import { z } from "zod";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
-import { UniqueConstraintError } from "@/lib/errors.js";
+import {
+  ConflictError,
+  ForbiddenError,
+  ResourceNotFoundError,
+  UniqueConstraintError,
+  ValidationError,
+} from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
 import { mapPrismaError } from "@/lib/prisma-errors.js";
+import { runInTransaction } from "@/lib/prisma.js";
+import { sessionService } from "../auth/session.service.js";
 import { userRepository } from "./user.repository.js";
 import { initialAdminSchema } from "./user.schemas.js";
+import { CreateUserData, UpdateUserData } from "./user.types.js";
 
 export class InvalidAdminConfigError extends Error {
   constructor(details: string) {
@@ -14,13 +23,140 @@ export class InvalidAdminConfigError extends Error {
   }
 }
 
+/** What admins see: never the hashes, only whether there is a card. */
+const toUserView = ({
+  passwordHash,
+  cardRefHash,
+  deletedAt,
+  ...user
+}: User) => ({ ...user, hasCard: cardRefHash !== null });
+
+/** A card alone can open a session, so admins must not have one. */
+function assertCardAllowed(role: User["role"], cardRef?: string | null) {
+  if (role === "ADMIN" && cardRef) {
+    throw new ValidationError("An admin cannot have a card.");
+  }
+}
+
+const isActiveAdmin = ({ role, blocked, deletedAt }: User) =>
+  role === "ADMIN" && !blocked && !deletedAt;
+
+async function lockExisting(tx: Prisma.TransactionClient, id: number) {
+  const user = await userRepository.lockById(tx, id);
+  if (!user) throw new ResourceNotFoundError("User", { id });
+  return user;
+}
+
+/** The app must never be left without someone able to manage it. */
+function assertAnAdminRemains(activeAdminIds: number[], leaving: User) {
+  if (
+    isActiveAdmin(leaving) &&
+    !activeAdminIds.some((id) => id !== leaving.id)
+  ) {
+    throw new ConflictError("There must be at least one active admin.");
+  }
+}
+
 export const userService = {
+  async getAll() {
+    return (await userRepository.findAll()).map(toUserView);
+  },
+
+  async getById(id: number) {
+    const user = await userRepository.findById(id);
+    if (!user) throw new ResourceNotFoundError("User", { id });
+    return toUserView(user);
+  },
+
+  async create({ password, cardRef, ...data }: CreateUserData) {
+    assertCardAllowed(data.role, cardRef);
+
+    const user = await userRepository.create({
+      ...data,
+      passwordHash: await hashPassword(password),
+      cardRefHash: cardRef ? hashCardRef(cardRef) : null,
+    });
+    return toUserView(user);
+  },
+
+  update(id: number, { cardRef, ...data }: UpdateUserData, actorId: number) {
+    return runInTransaction(async (tx) => {
+      await userRepository.queueUserChange(tx);
+      const adminIds = await userRepository.findActiveAdminIds(tx);
+      const user = await lockExisting(tx, id);
+
+      const next = { ...user, ...data };
+      const roleChanged = next.role !== user.role;
+      const gotBlocked = next.blocked && !user.blocked;
+      if (id === actorId && (roleChanged || gotBlocked)) {
+        throw new ForbiddenError("You cannot block or demote yourself.");
+      }
+      if (!isActiveAdmin(next)) assertAnAdminRemains(adminIds, user);
+      assertCardAllowed(next.role, cardRef);
+
+      let cardRefHash: string | null | undefined;
+      if (next.role === "ADMIN" || cardRef === null) cardRefHash = null;
+      else if (cardRef) cardRefHash = hashCardRef(cardRef);
+      // Whoever holds a lost card may be logged in with it.
+      const cardGone =
+        user.cardRefHash !== null &&
+        cardRefHash !== undefined &&
+        cardRefHash !== user.cardRefHash;
+
+      // Revoking before writing keeps the lock order of a token rotation.
+      if (roleChanged || gotBlocked || cardGone) {
+        await sessionService.revokeUserSessions(tx, id);
+      }
+
+      return toUserView(
+        await userRepository.update(tx, id, { ...data, cardRefHash }),
+      );
+    });
+  },
+
+  async resetPassword(id: number, password: string, actorId: number) {
+    // Their own change must prove the current password.
+    if (id === actorId) {
+      throw new ForbiddenError("Change your own password from your account.");
+    }
+    // Hashing is slow on purpose, so it happens before taking the lock.
+    const passwordHash = await hashPassword(password);
+
+    await runInTransaction(async (tx) => {
+      await lockExisting(tx, id);
+      await sessionService.revokeUserSessions(tx, id);
+      await userRepository.update(tx, id, { passwordHash });
+    });
+  },
+
+  /** Soft delete: username and email stay taken, the card is freed. */
+  async delete(id: number, actorId: number) {
+    if (id === actorId) {
+      throw new ForbiddenError("You cannot delete yourself.");
+    }
+
+    return runInTransaction(async (tx) => {
+      await userRepository.queueUserChange(tx);
+      const adminIds = await userRepository.findActiveAdminIds(tx);
+      const user = await lockExisting(tx, id);
+      assertAnAdminRemains(adminIds, user);
+
+      await sessionService.revokeUserSessions(tx, id);
+      return toUserView(
+        await userRepository.update(tx, id, {
+          deletedAt: new Date(),
+          cardRefHash: null,
+        }),
+      );
+    });
+  },
+
   /** Holds the user still until `tx` ends; `false` if it already changed. */
   lockUnchanged(tx: Prisma.TransactionClient, user: User) {
     return userRepository.lockUnchanged(tx, user);
   },
 
-  /** `false` when the password changed since `currentHash` was read. */
+  /** `false` if the password changed since read, or the user went inactive. */
   async replacePassword(
     tx: Prisma.TransactionClient,
     id: number,
@@ -39,8 +175,8 @@ export const userService = {
     return userRepository.findByCardRefHash(hashCardRef(cardRef));
   },
 
-  findById(id: number) {
-    return userRepository.findById(id);
+  findById(id: number, tx?: Prisma.TransactionClient) {
+    return userRepository.findById(id, tx);
   },
 
   findByUsername(username: string) {
