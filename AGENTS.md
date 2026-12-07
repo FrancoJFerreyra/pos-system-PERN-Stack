@@ -25,7 +25,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Backend conventions
 
-- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
+- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/auth`, `/api/users`, `/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
 - Validation middleware mutates the request: `validateBody` puts the parsed result on `req.body.data` (controllers destructure `const { data } = req.body`), `validateQuery` stores it on `req.validatedQuery`. Never read raw `req.body` fields.
 - Relations are opt-in per resource via `?populate=category` (comma-separated). Allowed names are declared per module (`createPopulateQuerySchema`) and converted to a Prisma `include` by `buildIncludeQuery`.
 - Errors: throw `DomainError` subclasses from `src/lib/errors.ts`; Prisma codes are translated in `src/lib/prisma-errors.ts` (P2002→409, P2003→400, P2025→404); `src/middlewares/error-handler.ts` must remain the last middleware.
@@ -54,6 +54,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Orders are created only when fully paid (`docs/adr/0002-orders-are-created-paid.md`); sales share-lock the open cash session inside the same transaction.
 - Closing a cash session locks its row `FOR UPDATE` before summing cash payments; expected cash is never exposed while it is open (`docs/adr/0003-blind-cash-count.md`).
 - Cash sessions: only one can be `OPEN`, enforced by a hand-written partial unique index in the migration (`docs/adr/0001-single-open-cash-session.md`); keep it when changing the `CashSession` model.
+
+- `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. The other business routes are not protected yet.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 

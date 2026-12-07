@@ -1,11 +1,16 @@
 import { z } from "zod";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
-import { UniqueConstraintError } from "@/lib/errors.js";
+import {
+  ResourceNotFoundError,
+  UniqueConstraintError,
+  ValidationError,
+} from "@/lib/errors.js";
 import { hashPassword } from "@/lib/password.js";
 import { mapPrismaError } from "@/lib/prisma-errors.js";
 import { userRepository } from "./user.repository.js";
 import { initialAdminSchema } from "./user.schemas.js";
+import { CreateUserData } from "./user.types.js";
 
 export class InvalidAdminConfigError extends Error {
   constructor(details: string) {
@@ -14,7 +19,43 @@ export class InvalidAdminConfigError extends Error {
   }
 }
 
+/** What admins see: never the hashes, only whether there is a card. */
+const toUserView = ({
+  passwordHash,
+  cardRefHash,
+  deletedAt,
+  ...user
+}: User) => ({ ...user, hasCard: cardRefHash !== null });
+
+/** A card alone can open a session, so admins must not have one. */
+function assertCardAllowed(role: User["role"], cardRef?: string | null) {
+  if (role === "ADMIN" && cardRef) {
+    throw new ValidationError("An admin cannot have a card.");
+  }
+}
+
 export const userService = {
+  async getAll() {
+    return (await userRepository.findAll()).map(toUserView);
+  },
+
+  async getById(id: number) {
+    const user = await userRepository.findById(id);
+    if (!user) throw new ResourceNotFoundError("User", { id });
+    return toUserView(user);
+  },
+
+  async create({ password, cardRef, ...data }: CreateUserData) {
+    assertCardAllowed(data.role, cardRef);
+
+    const user = await userRepository.create({
+      ...data,
+      passwordHash: await hashPassword(password),
+      cardRefHash: cardRef ? hashCardRef(cardRef) : null,
+    });
+    return toUserView(user);
+  },
+
   /** Holds the user still until `tx` ends; `false` if it already changed. */
   lockUnchanged(tx: Prisma.TransactionClient, user: User) {
     return userRepository.lockUnchanged(tx, user);

@@ -46,6 +46,13 @@ export const userRepository = {
     return rows.length === 1;
   },
 
+  findAll() {
+    return prisma.user.findMany({
+      where: { deletedAt: null },
+      orderBy: { id: "asc" },
+    });
+  },
+
   countActiveAdmins() {
     return prisma.user.count({
       where: { role: "ADMIN", blocked: false, deletedAt: null },

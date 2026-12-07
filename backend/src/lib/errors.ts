@@ -70,6 +70,16 @@ export class UnauthorizedError extends DomainError {
 }
 
 /**
+ * Thrown when the caller is known but not allowed to do this.
+ * HTTP mapping: 403 Forbidden
+ */
+export class ForbiddenError extends DomainError {
+  constructor(message: string) {
+    super(message, ERROR_STATUS_CODES.FORBIDDEN);
+  }
+}
+
+/**
  * Thrown when a caller has to slow down.
  * HTTP mapping: 429 Too Many Requests
  */
