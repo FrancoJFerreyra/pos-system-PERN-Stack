@@ -58,23 +58,19 @@ export const userRepository = {
 
   /**
    * A lock tied to no row, held until the transaction ends: user changes run
-   * one at a time, so their row locks cannot cross and deadlock.
+   * one at a time. The "one admin remains" rule depends on it, so anything that
+   * can remove an admin has to take it first.
    */
   async queueUserChange(tx: Prisma.TransactionClient) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${USER_CHANGES_LOCK})`;
   },
 
-  /**
-   * Locks every active admin, always in the same order, so two changes that
-   * could each remove an admin run one after the other.
-   */
-  async lockActiveAdminIds(tx: Prisma.TransactionClient) {
-    const rows = await tx.$queryRaw<{ id: number }[]>`
-      SELECT id FROM users
-      WHERE role = 'ADMIN' AND NOT blocked AND "deletedAt" IS NULL
-      ORDER BY id
-      FOR NO KEY UPDATE`;
-    return rows.map(({ id }) => id);
+  async findActiveAdminIds(tx: Prisma.TransactionClient) {
+    const admins = await tx.user.findMany({
+      where: { role: "ADMIN", blocked: false, deletedAt: null },
+      select: { id: true },
+    });
+    return admins.map(({ id }) => id);
   },
 
   /**

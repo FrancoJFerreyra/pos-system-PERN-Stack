@@ -82,7 +82,7 @@ export const userService = {
   update(id: number, { cardRef, ...data }: UpdateUserData, actorId: number) {
     return runInTransaction(async (tx) => {
       await userRepository.queueUserChange(tx);
-      const adminIds = await userRepository.lockActiveAdminIds(tx);
+      const adminIds = await userRepository.findActiveAdminIds(tx);
       const user = await lockExisting(tx, id);
 
       const next = { ...user, ...data };
@@ -137,7 +137,7 @@ export const userService = {
 
     return runInTransaction(async (tx) => {
       await userRepository.queueUserChange(tx);
-      const adminIds = await userRepository.lockActiveAdminIds(tx);
+      const adminIds = await userRepository.findActiveAdminIds(tx);
       const user = await lockExisting(tx, id);
       assertAnAdminRemains(adminIds, user);
 

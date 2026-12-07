@@ -261,7 +261,7 @@ describe("changing users", () => {
     expect((await reload(boss)).blocked).toBe(false);
   });
 
-  // Each admin passes the "not yourself" rule; only the lock stops both.
+  // Each admin passes the "not yourself" rule; only the queue stops both.
   it.each([
     [
       "demoting",
@@ -342,8 +342,7 @@ describe("changing users", () => {
     }
   });
 
-  // Without one queue for user changes, these three can lock each other. The
-  // demoted admin has the lowest id, the first row everyone waits for.
+  // A regression guard: row locks taken on the admins used to cross here.
   it("does not deadlock under simultaneous changes to admins", async () => {
     const second = await createUser("second", { role: "ADMIN" });
     await createUser("third", { role: "ADMIN" });

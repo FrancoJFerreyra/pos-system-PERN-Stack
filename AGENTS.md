@@ -57,7 +57,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. The other business routes are not protected yet.
 
-- Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Updates and deletes first take one advisory lock (they run one at a time), then lock every active admin so one always remains. Other modules end sessions through `modules/auth/session.service.ts`.
+- Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Updates and deletes first take one advisory lock, so they run one at a time; "one active admin remains" depends on it, so anything that can remove an admin must take it. Other modules end sessions through `modules/auth/session.service.ts`.
 
 - Role permissions (`<resource>:view|manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Nothing enforces them on business routes yet. Unknown body fields are ignored, not rejected.
 
