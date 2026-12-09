@@ -12,5 +12,6 @@
     "products": "Products",
     "categories": "Categories",
     "logout": "Logout"
-  }
+  },
+  "loading": "Loading..."
 }

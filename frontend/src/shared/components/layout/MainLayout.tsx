@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router";
 import { Button } from "@/shared/components/button/Button";
 import { useTranslation } from "react-i18next";
 import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -15,6 +16,7 @@ import {
 const MainLayout = () => {
   const { t } = useTranslation("common");
   const cartCount = useCartStore(selectItemCount);
+  const logout = useAuthStore((state) => state.logout);
 
   return (
     <div className="flex h-screen">
@@ -101,6 +103,7 @@ const MainLayout = () => {
           fullWidth
           className="justify-start"
           startIcon={<LogOut className="size-5" />}
+          onClick={() => void logout()}
         >
           {t("nav.logout")}
         </Button>
