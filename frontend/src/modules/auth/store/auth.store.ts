@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { useCartStore } from "@/modules/cart/store/cart.store";
 import { setAccessToken } from "@/shared/lib/accessToken";
 import {
+  cardLoginRequest,
+  loginRequest,
   logoutRequest,
   refreshSession,
   setSessionLostHandler,
@@ -16,18 +18,30 @@ type AuthState = {
   user: AuthUser | null;
   /** Stores the answer of a login or a refresh. */
   setSession: (session: AuthSession) => void;
+  /** Signs in with a username and password; rejects with the request error. */
+  login: (credentials: { username: string; password: string }) => Promise<void>;
+  /** Signs in with the number a card reader sent; rejects with the request error. */
+  loginWithCard: (cardRef: string) => Promise<void>;
   /** Recovers the session from the refresh cookie, e.g. after a reload. */
   restore: () => Promise<void>;
   logout: () => Promise<void>;
 };
 
-export const useAuthStore = create<AuthState>()((set) => ({
+export const useAuthStore = create<AuthState>()((set, get) => ({
   status: "loading",
   user: null,
 
   setSession: ({ accessToken, user }) => {
     setAccessToken(accessToken);
     set({ status: "authenticated", user });
+  },
+
+  login: async (credentials) => {
+    get().setSession(await loginRequest(credentials));
+  },
+
+  loginWithCard: async (cardRef) => {
+    get().setSession(await cardLoginRequest(cardRef));
   },
 
   restore: async () => {

@@ -30,6 +30,25 @@ export const refreshSession = () => {
   return refreshing;
 };
 
+export const loginRequest = async (credentials: {
+  username: string;
+  password: string;
+}) => {
+  const { data } = await authClient.post<{ data: AuthSession }>(
+    "/api/auth/login",
+    credentials,
+  );
+  return data.data;
+};
+
+export const cardLoginRequest = async (cardRef: string) => {
+  const { data } = await authClient.post<{ data: AuthSession }>(
+    "/api/auth/login/card",
+    { cardRef },
+  );
+  return data.data;
+};
+
 /** Revokes the session of the refresh cookie and clears the cookie. */
 export const logoutRequest = () => authClient.post("/api/auth/logout");
 
