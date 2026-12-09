@@ -25,6 +25,8 @@ The system is built with a modern PERN stack (PostgreSQL, Express, React, Node.j
 
 The application follows a **modular monolith** architecture. Each module encapsulates its own domain logic, data access, and API routes, while sharing common infrastructure and configuration.
 
+For how each flow works and why (sessions, permissions, cash sessions, orders, the frontend auth layer), read [docs/architecture.md](docs/architecture.md). Decision records are in [docs/adr](docs/adr).
+
 Current modules:
 
 - **Catalog:** Products and categories.
