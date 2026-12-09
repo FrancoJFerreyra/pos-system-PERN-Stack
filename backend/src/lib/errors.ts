@@ -51,8 +51,9 @@ export class ResourceNotFoundError extends DomainError {
  */
 export class UniqueConstraintError extends DomainError {
   constructor(field: string, value: any) {
+    const subject = value == null ? `this ${field}` : `${field}='${value}'`;
     super(
-      `A record with ${field}='${value}' already exists.`,
+      `A record with ${subject} already exists.`,
       ERROR_STATUS_CODES.CONFLICT,
       { field, value },
     );

@@ -31,6 +31,20 @@ describe("mapPrismaError", () => {
     });
   });
 
+  it("words the P2002 message without a value when Prisma gives none", () => {
+    const mapped = mapPrismaError(prismaError("P2002", { target: ["sku"] }));
+
+    expect((mapped as UniqueConstraintError).message).toBe(
+      "A record with this sku already exists.",
+    );
+  });
+
+  it("keeps the value in the message when one is known", () => {
+    expect(new UniqueConstraintError("status", "OPEN").message).toBe(
+      "A record with status='OPEN' already exists.",
+    );
+  });
+
   it("maps P2003 to ForeignKeyConstraintError (400)", () => {
     const mapped = mapPrismaError(prismaError("P2003"));
 
