@@ -1,8 +1,7 @@
-import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { app } from "@/app.js";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
+import { adminAgent } from "../../../tests/users.js";
 
 const coffee = { name: "Coffee", sku: "COF-1", price: 250, taxRate: 21 };
 const bread = { name: "Bread", sku: "BRD-1", price: 100, taxRate: 0 };
@@ -15,7 +14,9 @@ const cash = (amount: number, tendered = amount) => ({
 });
 
 const sell = (lines: object[], payments: object[]) =>
-  request(app).post("/api/orders").send({ lines, payments });
+  api.post("/api/orders").send({ lines, payments });
+
+let api: Awaited<ReturnType<typeof adminAgent>>;
 
 describe("/api/orders", () => {
   let coffeeId: number;
@@ -24,6 +25,7 @@ describe("/api/orders", () => {
 
   beforeEach(async () => {
     await resetDatabase();
+    api = await adminAgent();
     coffeeId = (await prisma.product.create({ data: coffee })).id;
     breadId = (await prisma.product.create({ data: bread })).id;
     sessionId = (await prisma.cashSession.create({ data: { openingFloat: 0 } }))
@@ -70,7 +72,7 @@ describe("/api/orders", () => {
         data: { price: 999 },
       });
 
-      const response = await request(app).get(
+      const response = await api.get(
         `/api/orders/${created.body.data.id}?populate=lines`,
       );
 
@@ -88,7 +90,7 @@ describe("/api/orders", () => {
           data: { price },
         });
 
-        const response = await request(app)
+        const response = await api
           .post("/api/orders")
           .send({ lines: [{ productId: coffeeId, quantity }] });
 
@@ -108,7 +110,7 @@ describe("/api/orders", () => {
     });
 
     it("rejects an empty order with 400 and persists nothing", async () => {
-      const response = await request(app)
+      const response = await api
         .post("/api/orders")
         .send({ lines: [], payments: [card(100)] });
 
@@ -212,8 +214,8 @@ describe("/api/orders", () => {
       const created = await sell(oneCoffee(), [card(303)]);
       const url = `/api/orders/${created.body.data.id}`;
 
-      const plain = await request(app).get(url);
-      const populated = await request(app).get(`${url}?populate=payments`);
+      const plain = await api.get(url);
+      const populated = await api.get(`${url}?populate=payments`);
 
       expect(plain.body.data.payments).toBeUndefined();
       expect(populated.body.data.payments).toHaveLength(1);
@@ -234,7 +236,7 @@ describe("/api/orders", () => {
     });
 
     it("lists orders without lines unless populated", async () => {
-      const response = await request(app).get("/api/orders");
+      const response = await api.get("/api/orders");
 
       expect(response.status).toBe(200);
       expect(response.body.data).toHaveLength(2);
@@ -242,14 +244,14 @@ describe("/api/orders", () => {
     });
 
     it("filters by status", async () => {
-      const response = await request(app).get("/api/orders?status=PAID");
+      const response = await api.get("/api/orders?status=PAID");
 
       expect(response.body.data).toHaveLength(1);
       expect(response.body.data[0].status).toBe("PAID");
     });
 
     it("rejects an unknown populate entity with 400", async () => {
-      const response = await request(app).get("/api/orders?populate=nope");
+      const response = await api.get("/api/orders?populate=nope");
 
       expect(response.status).toBe(400);
     });
@@ -257,7 +259,7 @@ describe("/api/orders", () => {
 
   describe("GET /:id", () => {
     it("returns 404 for a missing order", async () => {
-      const response = await request(app).get("/api/orders/9999");
+      const response = await api.get("/api/orders/9999");
 
       expect(response.status).toBe(404);
     });

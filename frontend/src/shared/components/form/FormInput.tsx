@@ -1,6 +1,6 @@
 import { type Control, type FieldValues, type Path } from "react-hook-form";
 import * as styles from "./fields/Input.variants";
-import type { ReactNode } from "react";
+import type { HTMLInputTypeAttribute, ReactNode } from "react";
 import FormErrorMessage from "./FormErrorMessage";
 import FormController from "./FormController";
 import FormField from "./FormField";
@@ -20,6 +20,7 @@ type Props<
   placeholder?: string;
   required?: boolean;
   startAddon?: ReactNode;
+  type?: HTMLInputTypeAttribute;
   variant?: styles.Variant;
 };
 
@@ -37,6 +38,7 @@ const FormInput = <
   placeholder,
   required = false,
   startAddon,
+  type,
   variant,
 }: Props<TFieldValues, TTransformedValues>) => {
   const isFullWidth = fullWidth ? "w-full" : "";
@@ -58,6 +60,7 @@ const FormInput = <
                 endAdornment={endAdornment}
                 onChange={onChange}
                 placeholder={placeholder}
+                type={type}
                 value={value}
                 variant={error ? "error" : variant}
               />

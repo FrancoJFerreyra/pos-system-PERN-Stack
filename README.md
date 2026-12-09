@@ -89,6 +89,8 @@ While no active administrator exists, the backend creates one on startup from `A
 
 `JWT_SECRET` (at least 32 characters) signs access tokens and the backend refuses to start without it. The refresh cookie is `Secure` unless `COOKIE_SECURE=false`. `CARD_REF_SECRET` (at least 32 characters) keys the stored card hashes and is also required; changing it invalidates every registered card. Development has defaults for all three; production needs its own secrets.
 
+`CORS_ORIGINS` lists, comma separated, the origins of the web app that may call the API and send the refresh cookie (`http://localhost:5173` in development, `http://localhost` in the production compose file). Unset, no cross-origin caller is accepted.
+
 ### Database Migrations
 
 Run Prisma migrations inside the running backend container:
@@ -146,7 +148,7 @@ All routes are mounted under `/api`.
 - `GET /api/auth/me` — The current user. Requires `Authorization: Bearer <accessToken>`.
 - `PUT /api/auth/me/password` — Change your password with `{ "currentPassword", "newPassword" }` (8 to 128 characters). Your other sessions are revoked; a wrong current password answers 400 and counts toward the failed-attempt limit.
 
-The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. The endpoints below do not require authentication yet.
+The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. Every endpoint below requires `Authorization: Bearer <accessToken>`: a missing or invalid token answers 401 and a role without the permission answers 403. Permissions are read on each request, so an admin's change applies at once. `GET` needs `<resource>:view` and `POST`, `PUT` and `DELETE` need `<resource>:manage` (orders: `POST` needs `orders:manage`; cash sessions: `POST` needs `cash:manage`).
 
 ### Products
 
@@ -176,7 +178,7 @@ Each line stores a snapshot of the product name, SKU, price and tax rate, so lat
 
 ### Cash sessions
 
-- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one.
+- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one. Needs `cash:view`; `orders:manage` is also enough when asking for `?status=OPEN`, so a sale can find the session.
 - `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
 - `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. The response adds `expectedCash` (opening float plus cash payments) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
 

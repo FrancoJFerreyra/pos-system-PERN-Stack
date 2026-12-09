@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { getAllowedOrigins } from "@/lib/auth-config.js";
 import errorHandler from "@/middlewares/error-handler.js";
 import authRouter from "@/modules/auth/auth.routes.js";
 import userRouter from "@/modules/users/user.routes.js";
@@ -13,7 +14,14 @@ const app = express();
 
 app.use(
   cors({
-    origin: "*",
+    // The refresh cookie travels with `credentials`, which a wildcard origin
+    // cannot carry. Read per request so the list follows the environment.
+    origin: (origin, callback) =>
+      callback(
+        null,
+        origin !== undefined && getAllowedOrigins().includes(origin),
+      ),
+    credentials: true,
   }),
 );
 app.use(express.json());

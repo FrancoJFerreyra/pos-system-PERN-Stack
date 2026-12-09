@@ -1,8 +1,7 @@
-import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { app } from "@/app.js";
 import { prisma, runInTransaction } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
+import { adminAgent } from "../../../tests/users.js";
 import { cashSessionService } from "./cash-session.service.js";
 
 type SeedPayment = {
@@ -30,19 +29,22 @@ const addSale = (cashSessionId: number, ...payments: SeedPayment[]) => {
 };
 
 const close = (id: number | string, body: object) =>
-  request(app).post(`/api/cash-sessions/${id}/close`).send(body);
+  api.post(`/api/cash-sessions/${id}/close`).send(body);
 
 const findSession = (id: number) =>
   prisma.cashSession.findUniqueOrThrow({ where: { id } });
 
+let api: Awaited<ReturnType<typeof adminAgent>>;
+
 describe("/api/cash-sessions", () => {
   beforeEach(async () => {
     await resetDatabase();
+    api = await adminAgent();
   });
 
   describe("POST /", () => {
     it("opens a session with the given float", async () => {
-      const response = await request(app)
+      const response = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 10000 });
 
@@ -57,7 +59,7 @@ describe("/api/cash-sessions", () => {
     });
 
     it("accepts an empty drawer", async () => {
-      const response = await request(app)
+      const response = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 0 });
 
@@ -67,9 +69,7 @@ describe("/api/cash-sessions", () => {
     it.each([{}, { openingFloat: -1 }, { openingFloat: 10.5 }])(
       "rejects %j with 400 and persists nothing",
       async (body) => {
-        const response = await request(app)
-          .post("/api/cash-sessions")
-          .send(body);
+        const response = await api.post("/api/cash-sessions").send(body);
 
         expect(response.status).toBe(400);
         expect(await prisma.cashSession.count()).toBe(0);
@@ -77,10 +77,10 @@ describe("/api/cash-sessions", () => {
     );
 
     it("accepts the largest storable float and rejects one cent more", async () => {
-      const tooLarge = await request(app)
+      const tooLarge = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 2147483648 });
-      const largest = await request(app)
+      const largest = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 2147483647 });
 
@@ -90,9 +90,9 @@ describe("/api/cash-sessions", () => {
     });
 
     it("rejects a second open session with 409", async () => {
-      await request(app).post("/api/cash-sessions").send({ openingFloat: 100 });
+      await api.post("/api/cash-sessions").send({ openingFloat: 100 });
 
-      const response = await request(app)
+      const response = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 200 });
 
@@ -103,7 +103,7 @@ describe("/api/cash-sessions", () => {
     it("keeps a single open session under concurrent requests", async () => {
       const responses = await Promise.all(
         Array.from({ length: 5 }, () =>
-          request(app).post("/api/cash-sessions").send({ openingFloat: 100 }),
+          api.post("/api/cash-sessions").send({ openingFloat: 100 }),
         ),
       );
 
@@ -193,7 +193,7 @@ describe("/api/cash-sessions", () => {
       await addSale(session.id, { method: "CASH", amount: 2147483647 });
 
       const response = await close(session.id, { countedCash: 0 });
-      const list = await request(app).get("/api/cash-sessions");
+      const list = await api.get("/api/cash-sessions");
 
       expect(response.status).toBe(200);
       expect(response.body.data).toMatchObject({
@@ -301,13 +301,11 @@ describe("/api/cash-sessions", () => {
       });
       await close(session.id, { countedCash: 0 });
 
-      const sale = await request(app)
-        .post("/api/orders")
-        .send({
-          lines: [{ productId: product.id, quantity: 1 }],
-          payments: [{ method: "CARD", amount: 100 }],
-        });
-      const reopened = await request(app)
+      const sale = await api.post("/api/orders").send({
+        lines: [{ productId: product.id, quantity: 1 }],
+        payments: [{ method: "CARD", amount: 100 }],
+      });
+      const reopened = await api
         .post("/api/cash-sessions")
         .send({ openingFloat: 0 });
 
@@ -322,7 +320,7 @@ describe("/api/cash-sessions", () => {
       const session = await openSession();
       await addSale(session.id, { method: "CASH", amount: 500 });
 
-      const response = await request(app).get("/api/cash-sessions?status=OPEN");
+      const response = await api.get("/api/cash-sessions?status=OPEN");
 
       expect(response.body.data[0]).toMatchObject({
         countedCash: null,
@@ -337,7 +335,7 @@ describe("/api/cash-sessions", () => {
       });
       await prisma.cashSession.create({ data: { openingFloat: 2 } });
 
-      const response = await request(app).get("/api/cash-sessions?status=OPEN");
+      const response = await api.get("/api/cash-sessions?status=OPEN");
 
       expect(response.status).toBe(200);
       expect(response.body.data).toHaveLength(1);
@@ -345,7 +343,7 @@ describe("/api/cash-sessions", () => {
     });
 
     it("rejects an unknown status with 400", async () => {
-      const response = await request(app).get("/api/cash-sessions?status=NOPE");
+      const response = await api.get("/api/cash-sessions?status=NOPE");
 
       expect(response.status).toBe(400);
     });
