@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 import type { AuthSession } from "../types/auth";
 import { setAccessToken } from "./accessToken";
 
@@ -32,6 +32,10 @@ export const refreshSession = () => {
 
 /** Revokes the session of the refresh cookie and clears the cookie. */
 export const logoutRequest = () => authClient.post("/api/auth/logout");
+
+/** Only a 401 proves the session is over; a network failure proves nothing. */
+export const isSessionRejected = (error: unknown) =>
+  isAxiosError(error) && error.response?.status === 401;
 
 type SessionLostHandler = () => void;
 let onSessionLost: SessionLostHandler = () => {};

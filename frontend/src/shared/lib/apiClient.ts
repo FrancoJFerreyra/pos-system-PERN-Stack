@@ -1,6 +1,10 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { getAccessToken } from "./accessToken";
-import { notifySessionLost, refreshSession } from "./authSession";
+import {
+  isSessionRejected,
+  notifySessionLost,
+  refreshSession,
+} from "./authSession";
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -36,7 +40,12 @@ apiClient.interceptors.response.use(
 
     try {
       await refreshSession();
-    } catch {
+    } catch (refreshError) {
+      // Offline or a server error: keep the session and the cart, let the
+      // caller see the failure and try again later.
+      if (!isSessionRejected(refreshError)) {
+        return Promise.reject(refreshError);
+      }
       notifySessionLost();
       return Promise.reject(error);
     }
