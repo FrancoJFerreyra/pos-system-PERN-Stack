@@ -89,6 +89,8 @@ While no active administrator exists, the backend creates one on startup from `A
 
 `JWT_SECRET` (at least 32 characters) signs access tokens and the backend refuses to start without it. The refresh cookie is `Secure` unless `COOKIE_SECURE=false`. `CARD_REF_SECRET` (at least 32 characters) keys the stored card hashes and is also required; changing it invalidates every registered card. Development has defaults for all three; production needs its own secrets.
 
+`CORS_ORIGINS` lists, comma separated, the origins of the web app that may call the API and send the refresh cookie (`http://localhost:5173` in development, `http://localhost` in the production compose file). Unset, no cross-origin caller is accepted.
+
 ### Database Migrations
 
 Run Prisma migrations inside the running backend container:

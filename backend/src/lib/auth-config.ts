@@ -22,3 +22,13 @@ export const getCardRefSecret = () => requireSecret("CARD_REF_SECRET");
 
 /** Secure unless explicitly disabled, for development over plain HTTP. */
 export const isCookieSecure = () => process.env.COOKIE_SECURE !== "false";
+
+/**
+ * Origins allowed to call the API with credentials, from the comma-separated
+ * `CORS_ORIGINS`. Empty when unset: only same-origin callers get through.
+ */
+export const getAllowedOrigins = () =>
+  (process.env.CORS_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
