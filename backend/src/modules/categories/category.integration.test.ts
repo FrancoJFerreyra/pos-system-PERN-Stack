@@ -1,17 +1,19 @@
-import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
-import { app } from "@/app.js";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
+import { adminAgent } from "../../../tests/users.js";
+
+let api: Awaited<ReturnType<typeof adminAgent>>;
 
 describe("/api/categories", () => {
   beforeEach(async () => {
     await resetDatabase();
+    api = await adminAgent();
   });
 
   describe("POST /", () => {
     it("creates a category and wraps it in the { data } envelope", async () => {
-      const response = await request(app)
+      const response = await api
         .post("/api/categories")
         .send({ name: "Drinks" });
 
@@ -21,9 +23,7 @@ describe("/api/categories", () => {
     });
 
     it("rejects an empty name with 400 and persists nothing", async () => {
-      const response = await request(app)
-        .post("/api/categories")
-        .send({ name: "" });
+      const response = await api.post("/api/categories").send({ name: "" });
 
       expect(response.status).toBe(400);
       expect(await prisma.category.count()).toBe(0);
@@ -32,7 +32,7 @@ describe("/api/categories", () => {
     it("rejects a duplicated name with 409", async () => {
       await prisma.category.create({ data: { name: "Drinks" } });
 
-      const response = await request(app)
+      const response = await api
         .post("/api/categories")
         .send({ name: "Drinks" });
 
@@ -46,7 +46,7 @@ describe("/api/categories", () => {
         data: [{ name: "Drinks" }, { name: "Food" }],
       });
 
-      const response = await request(app).get("/api/categories?name=drin");
+      const response = await api.get("/api/categories?name=drin");
 
       expect(response.status).toBe(200);
       expect(response.body.data).toHaveLength(1);
@@ -66,16 +66,14 @@ describe("/api/categories", () => {
         },
       });
 
-      const response = await request(app).get(
-        "/api/categories?populate=products",
-      );
+      const response = await api.get("/api/categories?populate=products");
 
       expect(response.status).toBe(200);
       expect(response.body.data[0].products).toHaveLength(1);
     });
 
     it("rejects an unknown populate entity with 400", async () => {
-      const response = await request(app).get("/api/categories?populate=nope");
+      const response = await api.get("/api/categories?populate=nope");
 
       expect(response.status).toBe(400);
     });
@@ -87,14 +85,14 @@ describe("/api/categories", () => {
         data: { name: "Drinks" },
       });
 
-      const response = await request(app).get(`/api/categories/${category.id}`);
+      const response = await api.get(`/api/categories/${category.id}`);
 
       expect(response.status).toBe(200);
       expect(response.body.data).toMatchObject({ id: category.id });
     });
 
     it("returns 404 when it does not exist", async () => {
-      const response = await request(app).get("/api/categories/9999");
+      const response = await api.get("/api/categories/9999");
 
       expect(response.status).toBe(404);
     });
@@ -104,7 +102,7 @@ describe("/api/categories", () => {
         data: { name: "Drinks" },
       });
 
-      const response = await request(app).get(
+      const response = await api.get(
         `/api/categories/${category.id}?populate=products`,
       );
 
@@ -119,7 +117,7 @@ describe("/api/categories", () => {
         data: { name: "Drinks" },
       });
 
-      const response = await request(app)
+      const response = await api
         .put(`/api/categories/${category.id}`)
         .send({ name: "Beverages" });
 
@@ -132,7 +130,7 @@ describe("/api/categories", () => {
     });
 
     it("returns 404 when it does not exist", async () => {
-      const response = await request(app)
+      const response = await api
         .put("/api/categories/9999")
         .send({ name: "Beverages" });
 
@@ -146,9 +144,7 @@ describe("/api/categories", () => {
         data: { name: "Drinks" },
       });
 
-      const response = await request(app).delete(
-        `/api/categories/${category.id}`,
-      );
+      const response = await api.delete(`/api/categories/${category.id}`);
 
       expect(response.status).toBe(200);
       expect(await prisma.category.count()).toBe(0);
@@ -167,7 +163,7 @@ describe("/api/categories", () => {
         },
       });
 
-      await request(app).delete(`/api/categories/${category.id}`);
+      await api.delete(`/api/categories/${category.id}`);
 
       const stored = await prisma.product.findUnique({
         where: { id: product.id },
@@ -176,7 +172,7 @@ describe("/api/categories", () => {
     });
 
     it("returns 404 when it does not exist", async () => {
-      const response = await request(app).delete("/api/categories/9999");
+      const response = await api.delete("/api/categories/9999");
 
       expect(response.status).toBe(404);
     });
