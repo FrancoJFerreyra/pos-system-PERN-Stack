@@ -10,6 +10,17 @@ const authClient = axios.create({
   withCredentials: true,
 });
 
+const REFRESH_LOCK = "pos-auth-refresh";
+
+/**
+ * Tabs share one refresh cookie that rotates on every use, so two tabs
+ * refreshing at once would present a used token and revoke the session.
+ * The lock makes them take turns; without it (insecure context) a tab only
+ * guards against itself.
+ */
+const inTurns = <T>(task: () => Promise<T>): Promise<T> =>
+  "locks" in navigator ? navigator.locks.request(REFRESH_LOCK, task) : task();
+
 let refreshing: Promise<AuthSession> | null = null;
 
 /**
@@ -18,8 +29,9 @@ let refreshing: Promise<AuthSession> | null = null;
  * a used token and revoke the whole session.
  */
 export const refreshSession = () => {
-  refreshing ??= authClient
-    .post<{ data: AuthSession }>("/api/auth/refresh")
+  refreshing ??= inTurns(() =>
+    authClient.post<{ data: AuthSession }>("/api/auth/refresh"),
+  )
     .then(({ data }) => {
       setAccessToken(data.data.accessToken);
       return data.data;

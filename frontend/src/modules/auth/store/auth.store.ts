@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useCartStore } from "@/modules/cart/store/cart.store";
+import { announce, listen } from "@/shared/lib/authChannel";
 import { setAccessToken } from "@/shared/lib/accessToken";
 import {
   cardLoginRequest,
@@ -34,6 +35,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   setSession: ({ accessToken, user }) => {
     setAccessToken(accessToken);
     set({ status: "authenticated", user });
+    announce({ type: "login", userId: user.id });
   },
 
   login: async (credentials) => {
@@ -60,6 +62,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       // Unreachable server: the session still ends in this browser.
     }
     endLocalSession();
+    announce({ type: "logout" });
   },
 }));
 
@@ -70,6 +73,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 function endLocalSession() {
   setAccessToken(null);
   useAuthStore.setState({ status: "anonymous", user: null });
+  discardUserData();
+}
+
+function discardUserData() {
   useCartStore.getState().clear();
   void queryClient.cancelQueries();
   queryClient.clear();
@@ -77,3 +84,19 @@ function endLocalSession() {
 
 // A refresh that fails means the session is over, not that one request failed.
 setSessionLostHandler(endLocalSession);
+
+listen((message) => {
+  if (message.type === "logout") {
+    endLocalSession();
+    return;
+  }
+
+  // Someone signed in on another tab. The cookie is shared, so this tab must
+  // adopt that session; if it was a different user, nothing of the previous
+  // one may stay on screen. "loading" makes the mounted page restore it.
+  const { status, user } = useAuthStore.getState();
+  if (status === "authenticated" && user?.id === message.userId) return;
+  setAccessToken(null);
+  discardUserData();
+  useAuthStore.setState({ status: "loading", user: null });
+});
