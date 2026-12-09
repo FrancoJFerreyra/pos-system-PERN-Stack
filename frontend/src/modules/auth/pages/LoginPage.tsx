@@ -33,7 +33,8 @@ const LoginPage = () => {
   const [cardError, setCardError] = useState<string | null>(null);
 
   const { isReading } = useCardReader({
-    enabled: status !== "authenticated" && !isSubmitting && !isCardSubmitting,
+    // Not while the session is being restored: a card login could race it.
+    enabled: status === "anonymous" && !isSubmitting && !isCardSubmitting,
     onInvalid: () => setCardError(t("login.card.invalid")),
     onRead: async (cardRef) => {
       setCardError(null);
