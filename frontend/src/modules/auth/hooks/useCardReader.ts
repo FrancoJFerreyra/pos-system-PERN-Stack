@@ -30,9 +30,10 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
     if (!enabled) return;
 
     let buffer = "";
-    let lastKeyAt = 0;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
     const reset = () => {
+      clearTimeout(idleTimer);
       buffer = "";
       setIsReading(false);
     };
@@ -40,9 +41,6 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditable(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-
-      if (buffer && event.timeStamp - lastKeyAt > MAX_KEY_GAP_MS) reset();
-      lastKeyAt = event.timeStamp;
 
       if (event.key === "Enter") {
         const card = buffer;
@@ -56,6 +54,9 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
       if (/^\d$/.test(event.key)) {
         buffer += event.key;
         setIsReading(true);
+        // A burst that stalls (stray key, reader without Enter) is abandoned.
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(reset, MAX_KEY_GAP_MS);
       } else if (event.key.length === 1) {
         // Any other character means this is not a card burst.
         reset();
