@@ -8,6 +8,7 @@ import {
   logoutRequest,
   refreshSession,
   setSessionLostHandler,
+  setSessionRefreshedHandler,
 } from "@/shared/lib/authSession";
 import { queryClient } from "@/shared/lib/queryClient";
 import type { AuthSession, AuthUser } from "@/shared/types/auth";
@@ -84,6 +85,15 @@ function discardUserData() {
 
 // A refresh that fails means the session is over, not that one request failed.
 setSessionLostHandler(endLocalSession);
+
+// Role and permissions may have changed since the login. Only the signed-in
+// user is updated: restoring and switching users have their own paths.
+setSessionRefreshedHandler(({ user }) => {
+  const current = useAuthStore.getState();
+  if (current.status === "authenticated" && current.user?.id === user.id) {
+    useAuthStore.setState({ user });
+  }
+});
 
 listen((message) => {
   if (message.type === "logout") {
