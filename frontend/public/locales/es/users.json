@@ -1,0 +1,110 @@
+{
+  "page": {
+    "title": "Usuarios",
+    "createTitle": "Crear usuario",
+    "editTitle": "Editar usuario",
+    "loadError": "No se pudieron cargar los usuarios"
+  },
+  "button": {
+    "create": "Crear usuario",
+    "update": "Editar usuario",
+    "delete": "Eliminar",
+    "cancel": "Cancelar"
+  },
+  "roles": {
+    "CASHIER": "Cajero",
+    "MANAGER": "Encargado",
+    "ADMIN": "Administrador"
+  },
+  "blocked": "Bloqueado",
+  "card": {
+    "button": "Leer tarjeta",
+    "cancel": "Dejar de leer",
+    "remove": "Quitar tarjeta",
+    "waiting": "Pasá la tarjeta por el lector...",
+    "read": "Tarjeta nueva leída. Guardá para asignarla.",
+    "assigned": "Tarjeta asignada",
+    "none": "Sin tarjeta",
+    "removing": "La tarjeta se quita al guardar.",
+    "invalid": "La tarjeta no es válida. Probá de nuevo."
+  },
+  "password": {
+    "button": "Restablecer contraseña",
+    "title": "Restablecer contraseña",
+    "warning": "Se cierra la sesión del usuario en todos sus dispositivos.",
+    "confirm": "Restablecer"
+  },
+  "remove": {
+    "title": "Eliminar usuario",
+    "warning": "¿Eliminar a {{username}}? Se cierra su sesión y no puede volver a ingresar."
+  },
+  "form": {
+    "fields": {
+      "name": {
+        "label": "Nombre"
+      },
+      "lastname": {
+        "label": "Apellido"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "username": {
+        "label": "Usuario"
+      },
+      "password": {
+        "label": "Contraseña"
+      },
+      "role": {
+        "label": "Rol"
+      },
+      "blocked": {
+        "label": "Bloqueado"
+      },
+      "card": {
+        "label": "Tarjeta"
+      }
+    },
+    "errors": {
+      "name": {
+        "required": "El nombre es obligatorio",
+        "max": "El nombre admite hasta 100 caracteres"
+      },
+      "lastname": {
+        "required": "El apellido es obligatorio",
+        "max": "El apellido admite hasta 100 caracteres"
+      },
+      "email": {
+        "invalid": "Ingresá un email válido"
+      },
+      "username": {
+        "min": "El usuario necesita al menos 3 caracteres",
+        "max": "El usuario admite hasta 50 caracteres"
+      },
+      "password": {
+        "min": "La contraseña necesita al menos 8 caracteres",
+        "max": "La contraseña admite hasta 128 caracteres"
+      }
+    },
+    "button": {
+      "create": "Crear usuario",
+      "update": "Guardar cambios"
+    }
+  },
+  "toast": {
+    "success": {
+      "create": "Usuario creado",
+      "update": "Usuario actualizado",
+      "remove": "Usuario eliminado",
+      "password": "Contraseña restablecida"
+    },
+    "error": {
+      "badRequest": "Revisá el formulario e intentá de nuevo",
+      "forbidden": "No podés hacer eso con tu propia cuenta",
+      "notFound": "El usuario ya no existe",
+      "duplicate": "Ese usuario, email o tarjeta ya está en uso",
+      "conflict": "Tiene que quedar al menos un administrador activo",
+      "default": "Algo salió mal"
+    }
+  }
+}

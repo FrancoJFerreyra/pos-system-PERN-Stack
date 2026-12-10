@@ -11,7 +11,8 @@
     "settings": "Settings",
     "products": "Products",
     "categories": "Categories",
-    "logout": "Logout"
+    "logout": "Logout",
+    "users": "Users"
   },
   "loading": "Loading..."
 }

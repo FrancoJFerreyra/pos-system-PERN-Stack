@@ -46,6 +46,8 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
         const card = buffer;
         reset();
         if (!card) return;
+        // A focused button must not be clicked by the reader's Enter.
+        event.preventDefault();
         if (CARD_NUMBER.test(card)) handleRead(card);
         else handleInvalid();
         return;

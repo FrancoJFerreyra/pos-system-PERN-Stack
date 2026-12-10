@@ -1,0 +1,110 @@
+{
+  "page": {
+    "title": "Users",
+    "createTitle": "Create user",
+    "editTitle": "Edit user",
+    "loadError": "Could not load the users"
+  },
+  "button": {
+    "create": "Create user",
+    "update": "Edit user",
+    "delete": "Delete",
+    "cancel": "Cancel"
+  },
+  "roles": {
+    "CASHIER": "Cashier",
+    "MANAGER": "Manager",
+    "ADMIN": "Admin"
+  },
+  "blocked": "Blocked",
+  "card": {
+    "button": "Read card",
+    "cancel": "Stop reading",
+    "remove": "Remove card",
+    "waiting": "Pass the card through the reader...",
+    "read": "New card read. Save to assign it.",
+    "assigned": "Card assigned",
+    "none": "No card",
+    "removing": "The card will be removed when you save.",
+    "invalid": "That is not a valid card. Try again."
+  },
+  "password": {
+    "button": "Reset password",
+    "title": "Reset password",
+    "warning": "The user is signed out of every device.",
+    "confirm": "Reset"
+  },
+  "remove": {
+    "title": "Delete user",
+    "warning": "Delete {{username}}? The user is signed out and can no longer log in."
+  },
+  "form": {
+    "fields": {
+      "name": {
+        "label": "Name"
+      },
+      "lastname": {
+        "label": "Last name"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "username": {
+        "label": "Username"
+      },
+      "password": {
+        "label": "Password"
+      },
+      "role": {
+        "label": "Role"
+      },
+      "blocked": {
+        "label": "Blocked"
+      },
+      "card": {
+        "label": "Card"
+      }
+    },
+    "errors": {
+      "name": {
+        "required": "Name is required",
+        "max": "Name can have up to 100 characters"
+      },
+      "lastname": {
+        "required": "Last name is required",
+        "max": "Last name can have up to 100 characters"
+      },
+      "email": {
+        "invalid": "Enter a valid email"
+      },
+      "username": {
+        "min": "Username needs at least 3 characters",
+        "max": "Username can have up to 50 characters"
+      },
+      "password": {
+        "min": "Password needs at least 8 characters",
+        "max": "Password can have up to 128 characters"
+      }
+    },
+    "button": {
+      "create": "Create user",
+      "update": "Save changes"
+    }
+  },
+  "toast": {
+    "success": {
+      "create": "User created",
+      "update": "User updated",
+      "remove": "User deleted",
+      "password": "Password reset"
+    },
+    "error": {
+      "badRequest": "Check the form and try again",
+      "forbidden": "You cannot do that to your own account",
+      "notFound": "The user no longer exists",
+      "duplicate": "That username, email or card is already in use",
+      "conflict": "There must be at least one active admin",
+      "default": "Something went wrong"
+    }
+  }
+}

@@ -11,7 +11,8 @@
     "settings": "Configuración",
     "products": "Productos",
     "categories": "Categorías",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "users": "Usuarios"
   },
   "loading": "Cargando..."
 }
