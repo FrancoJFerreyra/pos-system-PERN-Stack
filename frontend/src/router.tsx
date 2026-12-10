@@ -5,6 +5,9 @@ import ProductItemPage from "./modules/catalog/products/pages/ProductItemPage";
 import CategoriesPage from "./modules/catalog/categories/pages/CategoriesPage";
 import CategoryItemPage from "./modules/catalog/categories/pages/CategoryItemPage";
 import LoginPage from "./modules/auth/pages/LoginPage";
+import RequireAdmin from "./modules/auth/components/RequireAdmin";
+import UsersPage from "./modules/users/pages/UsersPage";
+import UserItemPage from "./modules/users/pages/UserItemPage";
 import RequireAuth from "./modules/auth/components/RequireAuth";
 import RequirePermission from "./modules/auth/components/RequirePermission";
 import MainLayout from "./shared/components/layout/MainLayout";
@@ -25,6 +28,23 @@ const router = createBrowserRouter([
           {
             path: "/",
             element: <Dashboard />,
+          },
+          {
+            element: <RequireAdmin />,
+            children: [
+              {
+                path: "users",
+                element: <UsersPage />,
+              },
+              {
+                path: "users/create",
+                element: <UserItemPage />,
+              },
+              {
+                path: "users/update/:id",
+                element: <UserItemPage />,
+              },
+            ],
           },
           {
             element: (

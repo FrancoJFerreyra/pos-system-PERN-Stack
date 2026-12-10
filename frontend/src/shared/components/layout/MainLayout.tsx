@@ -12,12 +12,14 @@ import {
   LogOut,
   Settings,
   Banknote,
+  Users,
 } from "lucide-react";
 
 const MainLayout = () => {
   const { t } = useTranslation("common");
   const cartCount = useCartStore(selectItemCount);
   const logout = useAuthStore((state) => state.logout);
+  const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
   const canSell = useCan("orders:manage", "products:view");
   const canViewCash = useCan("cash:view");
   const canViewProducts = useCan("products:view");
@@ -74,11 +76,25 @@ const MainLayout = () => {
               </NavLink>
             )}
             <div className="flex flex-col gap-1">
-              {(canViewProducts || canViewCategories) && (
+              {(canViewProducts || canViewCategories || isAdmin) && (
                 <div className="text-sm px-3 py-2 flex items-center gap-2 w-full bg-ui-navigation-foreground/10 rounded-2xl">
                   <Settings className="size-4" />
                   {t("nav.settings")}
                 </div>
+              )}
+              {isAdmin && (
+                <NavLink to="/users">
+                  <Button
+                    variant="navigation"
+                    color="primary"
+                    size="sm"
+                    fullWidth
+                    className="justify-start"
+                    startIcon={<Users className="size-4" />}
+                  >
+                    {t("nav.users")}
+                  </Button>
+                </NavLink>
               )}
               {canViewProducts && (
                 <NavLink to="/products">
