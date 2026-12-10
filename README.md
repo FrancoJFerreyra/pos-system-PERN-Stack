@@ -30,6 +30,8 @@ For how each flow works and why (sessions, permissions, cash sessions, orders, t
 Current modules:
 
 - **Catalog:** Products and categories.
+- **Auth:** Password and card login, rotating refresh tokens, session revocation.
+- **Users and permissions:** User administration and a per-role permission matrix.
 - **Orders:** Order creation with server-side pricing and tax.
 - **Cash sessions:** Opening the cash register and closing it with a blind drawer count.
 - **Shared:** Configuration, database, utilities.
@@ -43,6 +45,8 @@ Future modules will include:
 
 ## Features (MVP)
 
+- Login with password or employee card.
+- User administration and role permissions, with screens filtered to match.
 - Product CRUD.
 - Category CRUD.
 - Relations loaded on demand with `?populate=category`.
@@ -118,6 +122,9 @@ pos-system/
         categories/
         orders/
         cash-sessions/
+        auth/
+        users/
+        permissions/
       common/                # shared HTTP and validation helpers
       lib/                   # domain errors, Prisma client and error mapping
       middlewares/           # validation and error handling
@@ -128,6 +135,9 @@ pos-system/
         catalog/             # products and categories features
         cart/
         cash-register/
+        auth/
+        users/
+        permissions/
       shared/                # reusable components, hooks, contexts
   docker-compose.yml
   README.md
@@ -151,6 +161,20 @@ All routes are mounted under `/api`.
 - `PUT /api/auth/me/password` — Change your password with `{ "currentPassword", "newPassword" }` (8 to 128 characters). Your other sessions are revoked; a wrong current password answers 400 and counts toward the failed-attempt limit.
 
 The access token lasts 15 minutes and a session 8 hours. Revoking a session or blocking a user applies on the next request. Every endpoint below requires `Authorization: Bearer <accessToken>`: a missing or invalid token answers 401 and a role without the permission answers 403. Permissions are read on each request, so an admin's change applies at once. `GET` needs `<resource>:view` and `POST`, `PUT` and `DELETE` need `<resource>:manage` (orders: `POST` needs `orders:manage`; cash sessions: `POST` needs `cash:manage`).
+
+### Users and permissions
+
+Admin only.
+
+- `GET /api/users` and `GET /api/users/:id` — List users or get one. Responses never include hashes, only `hasCard`.
+- `POST /api/users` — Create a user from `{ "username", "email", "password", "name", "lastname", "role", "cardRef"? }`.
+- `PUT /api/users/:id` — Change any of those fields except the password, plus `blocked`. `"cardRef": null` removes the card.
+- `PUT /api/users/:id/password` — Set another user's password with `{ "password" }`.
+- `DELETE /api/users/:id` — Soft delete.
+- `GET /api/permissions` — The permissions of every role.
+- `PUT /api/permissions/:role` — Replace the permissions of `CASHIER` or `MANAGER` with `{ "permissions": [...] }`.
+
+At least one active admin always remains, and nobody blocks, demotes or deletes themselves.
 
 ### Products
 
@@ -256,7 +280,7 @@ yarn test:integration  # requires Postgres to be running
 
 ## Next Steps
 
-- Implement authentication and authorization.
+- Add an audit trail of sales, cash movements and user sessions.
 - Add a cash session history, manual cash movements and refunds.
 - Add an inventory module.
 - Introduce reporting and analytics.
