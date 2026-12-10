@@ -7,7 +7,8 @@
     "openedAt": "Opened at",
     "openingFloat": "Opening float",
     "loading": "Loading cash register…",
-    "loadError": "Could not load the cash register"
+    "loadError": "Could not load the cash register",
+    "none": "The register is closed."
   },
   "form": {
     "fields": {

@@ -1,5 +1,9 @@
 export type Role = "CASHIER" | "MANAGER" | "ADMIN";
 
+type PermissionResource = "products" | "categories" | "orders" | "cash";
+
+export type Permission = `${PermissionResource}:${"view" | "manage"}`;
+
 export interface AuthUser {
   id: number;
   username: string;
@@ -7,7 +11,7 @@ export interface AuthUser {
   name: string;
   lastname: string;
   role: Role;
-  permissions: string[];
+  permissions: Permission[];
 }
 
 /** What login, card login and refresh answer inside the `{ data }` envelope. */

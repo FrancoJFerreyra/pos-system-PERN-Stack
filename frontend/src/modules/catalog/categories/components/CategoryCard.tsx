@@ -6,12 +6,14 @@ import { Button } from "@/shared/components/button/Button";
 import { useTranslation } from "react-i18next";
 
 type Props = {
+  canManage: boolean;
   category: Category;
   onEditCategory: (id: number) => void;
   onRemoveCategory: (id: number) => void;
 };
 
 const CategoryCard = ({
+  canManage,
   category,
   onEditCategory,
   onRemoveCategory,
@@ -24,26 +26,30 @@ const CategoryCard = ({
           <Text as="h3" variant="heading3">
             {category.name}
           </Text>
-          <Button
-            color="error"
-            variant="outlined"
-            size="icon"
-            onClick={() => onRemoveCategory(category.id)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
+          {canManage && (
+            <Button
+              color="error"
+              variant="outlined"
+              size="icon"
+              onClick={() => onRemoveCategory(category.id)}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          )}
         </div>
       </div>
-      <div className="flex justify-center">
-        <Button
-          startIcon={<Edit className="size-4" />}
-          color="primary"
-          size="sm"
-          onClick={() => onEditCategory(category.id)}
-        >
-          {t("page.button.update")}
-        </Button>
-      </div>
+      {canManage && (
+        <div className="flex justify-center">
+          <Button
+            startIcon={<Edit className="size-4" />}
+            color="primary"
+            size="sm"
+            onClick={() => onEditCategory(category.id)}
+          >
+            {t("page.button.update")}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 };

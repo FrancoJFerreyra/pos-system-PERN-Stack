@@ -6,6 +6,7 @@ import CategoriesPage from "./modules/catalog/categories/pages/CategoriesPage";
 import CategoryItemPage from "./modules/catalog/categories/pages/CategoryItemPage";
 import LoginPage from "./modules/auth/pages/LoginPage";
 import RequireAuth from "./modules/auth/components/RequireAuth";
+import RequirePermission from "./modules/auth/components/RequirePermission";
 import MainLayout from "./shared/components/layout/MainLayout";
 import CartPage from "./modules/cart/pages/CartPage";
 import CashRegisterPage from "./modules/cash-register/pages/CashRegisterPage";
@@ -26,36 +27,70 @@ const router = createBrowserRouter([
             element: <Dashboard />,
           },
           {
-            path: "cart",
-            element: <CartPage />,
+            element: (
+              <RequirePermission
+                permissions={["orders:manage", "products:view"]}
+              />
+            ),
+            children: [
+              {
+                path: "cart",
+                element: <CartPage />,
+              },
+            ],
           },
           {
-            path: "cash-register",
-            element: <CashRegisterPage />,
+            element: <RequirePermission permissions={["cash:view"]} />,
+            children: [
+              {
+                path: "cash-register",
+                element: <CashRegisterPage />,
+              },
+            ],
           },
           {
-            path: "products",
-            element: <ProductsPage />,
+            element: <RequirePermission permissions={["products:view"]} />,
+            children: [
+              {
+                path: "products",
+                element: <ProductsPage />,
+              },
+            ],
           },
           {
-            path: "products/create",
-            element: <ProductItemPage />,
+            element: <RequirePermission permissions={["products:manage"]} />,
+            children: [
+              {
+                path: "products/create",
+                element: <ProductItemPage />,
+              },
+              {
+                path: "products/update/:id",
+                element: <ProductItemPage />,
+              },
+            ],
           },
           {
-            path: "products/update/:id",
-            element: <ProductItemPage />,
+            element: <RequirePermission permissions={["categories:view"]} />,
+            children: [
+              {
+                path: "categories",
+                element: <CategoriesPage />,
+              },
+            ],
           },
           {
-            path: "categories",
-            element: <CategoriesPage />,
-          },
-          {
-            path: "categories/create",
-            element: <CategoryItemPage />,
-          },
-          {
-            path: "categories/update/:id",
-            element: <CategoryItemPage />,
+            element: <RequirePermission permissions={["categories:manage"]} />,
+            children: [
+              {
+                path: "categories/create",
+                element: <CategoryItemPage />,
+              },
+              {
+                path: "categories/update/:id",
+                element: <CategoryItemPage />,
+              },
+            ],
           },
         ],
       },

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCan } from "@/modules/auth/hooks/useCan";
 import Card from "@/shared/components/card/Card";
 import Container from "@/shared/components/container/Container";
 import PageTitle from "@/shared/components/page/PageTitle";
@@ -15,6 +16,7 @@ import type { ClosedCashSession } from "../types/cash-session";
 
 const CashRegisterPage = () => {
   const { t } = useTranslation("cash");
+  const canManage = useCan("cash:manage");
   // Only this response carries the result, so the page holds on to it.
   const [closedSession, setClosedSession] = useState<ClosedCashSession | null>(
     null,
@@ -62,17 +64,26 @@ const CashRegisterPage = () => {
       );
     }
     const [openedSession] = sessions;
-    return openedSession ? (
-      <div className="flex flex-col gap-8">
-        <OpenSessionDetails session={openedSession} />
-        <CloseCashSession
-          key={openedSession.id}
-          sessionId={openedSession.id}
-          onClosed={setClosedSession}
-        />
-      </div>
-    ) : (
+    if (openedSession) {
+      return (
+        <div className="flex flex-col gap-8">
+          <OpenSessionDetails session={openedSession} />
+          {canManage && (
+            <CloseCashSession
+              key={openedSession.id}
+              sessionId={openedSession.id}
+              onClosed={setClosedSession}
+            />
+          )}
+        </div>
+      );
+    }
+    return canManage ? (
       <OpenCashSessionForm disabled={isOpening} onFormSubmit={openSession} />
+    ) : (
+      <Text as="p" variant="body">
+        {t("session.none")}
+      </Text>
     );
   };
 
