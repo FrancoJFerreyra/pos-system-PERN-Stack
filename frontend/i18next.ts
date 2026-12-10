@@ -13,7 +13,16 @@ i18n
     lng: localStorage.getItem(DEFAULT_LANGUAGE_KEY) || "en",
     debug: false,
     defaultNS: "common",
-    ns: ["common", "products", "categories", "cart", "cash", "auth", "users"],
+    ns: [
+      "common",
+      "products",
+      "categories",
+      "cart",
+      "cash",
+      "auth",
+      "users",
+      "permissions",
+    ],
     backend: {
       loadPath: "/locales/{{lng}}/{{ns}}.json",
       requestOptions: {

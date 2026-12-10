@@ -114,6 +114,26 @@ export const useResource = <T>(
       retry: false,
     });
 
+  /** For a resource that is one object, not a list: `GET /api/<resource>`. */
+  const useSingleton = (): UseQueryResult<T, ApiError> =>
+    useQuery<T, ApiError>({
+      queryKey: listKey,
+      queryFn: async () => {
+        try {
+          const { data } = await apiClient.get<Envelope<T>>(
+            `/api/${resource}`,
+            { params },
+          );
+          return data.data;
+        } catch (error) {
+          const apiError = toApiError(error);
+          options?.onError?.(apiError);
+          throw apiError;
+        }
+      },
+      retry: false,
+    });
+
   const useDetail = (
     id?: number | string,
     enabled = true,
@@ -204,6 +224,7 @@ export const useResource = <T>(
 
   return {
     useList,
+    useSingleton,
     useDetail,
     useCreate,
     useUpdate,

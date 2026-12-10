@@ -12,7 +12,8 @@
     "products": "Products",
     "categories": "Categories",
     "logout": "Logout",
-    "users": "Users"
+    "users": "Users",
+    "permissions": "Permissions"
   },
   "loading": "Loading..."
 }

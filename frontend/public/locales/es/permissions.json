@@ -1,0 +1,33 @@
+{
+  "page": {
+    "title": "Permisos por rol",
+    "notice": "Los cambios llegan a quienes ya ingresaron en menos de 15 minutos, al renovarse su sesión.",
+    "loadError": "No se pudieron cargar los permisos"
+  },
+  "table": {
+    "resource": "Área"
+  },
+  "roles": {
+    "CASHIER": "Cajero",
+    "MANAGER": "Encargado",
+    "ADMIN": "Administrador"
+  },
+  "resources": {
+    "products": "Productos",
+    "categories": "Categorías",
+    "orders": "Ventas",
+    "cash": "Caja"
+  },
+  "actions": {
+    "view": "Ver",
+    "manage": "Gestionar"
+  },
+  "adminNotice": "Los administradores siempre tienen todos los permisos.",
+  "button": {
+    "save": "Guardar"
+  },
+  "toast": {
+    "saved": "Permisos de {{role}} guardados",
+    "error": "No se guardaron los permisos"
+  }
+}

@@ -13,6 +13,7 @@ import {
   Settings,
   Banknote,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 
 const MainLayout = () => {
@@ -93,6 +94,20 @@ const MainLayout = () => {
                     startIcon={<Users className="size-4" />}
                   >
                     {t("nav.users")}
+                  </Button>
+                </NavLink>
+              )}
+              {isAdmin && (
+                <NavLink to="/permissions">
+                  <Button
+                    variant="navigation"
+                    color="primary"
+                    size="sm"
+                    fullWidth
+                    className="justify-start"
+                    startIcon={<ShieldCheck className="size-4" />}
+                  >
+                    {t("nav.permissions")}
                   </Button>
                 </NavLink>
               )}
