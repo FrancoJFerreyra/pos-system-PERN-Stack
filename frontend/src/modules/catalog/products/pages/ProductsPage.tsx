@@ -8,11 +8,13 @@ import PageTitle from "@/shared/components/page/PageTitle";
 import { Button } from "@/shared/components/button/Button";
 import { Plus } from "lucide-react";
 import type { ApiError } from "@/shared/types/api";
+import { useCan } from "@/modules/auth/hooks/useCan";
 import { getProductErrorMessage } from "../utils/productError.utils";
 
 const ProductsPage = () => {
   const { t } = useTranslation("products");
   const navigate = useNavigate();
+  const canManage = useCan("products:manage");
   const { useList, useRemove } = useProducts({
     params: {
       populate: "category",
@@ -39,17 +41,20 @@ const ProductsPage = () => {
     <Container className="gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageTitle title={t("page.title")} />
-        <Button
-          startIcon={<Plus className="size-4" />}
-          onClick={() => navigate("/products/create")}
-        >
-          {t("page.button.create")}
-        </Button>
+        {canManage && (
+          <Button
+            startIcon={<Plus className="size-4" />}
+            onClick={() => navigate("/products/create")}
+          >
+            {t("page.button.create")}
+          </Button>
+        )}
       </div>
       <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
         {data?.map((product) => (
           <li key={product.id}>
             <ProductCard
+              canManage={canManage}
               product={product}
               onRemoveProduct={onRemoveProduct}
               onEditProduct={onEditProduct}

@@ -7,7 +7,8 @@
     "openedAt": "Abierta el",
     "openingFloat": "Fondo inicial",
     "loading": "Cargando caja…",
-    "loadError": "No se pudo cargar la caja"
+    "loadError": "No se pudo cargar la caja",
+    "none": "La caja está cerrada."
   },
   "form": {
     "fields": {

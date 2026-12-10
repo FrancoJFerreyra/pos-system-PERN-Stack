@@ -7,12 +7,18 @@ import { useTranslation } from "react-i18next";
 import { formatToCurrency } from "@/shared/utils/currency.utils";
 
 type Props = {
+  canManage: boolean;
   onEditProduct: (id: number) => void;
   onRemoveProduct: (id: number) => void;
   product: Product;
 };
 
-const ProductCard = ({ product, onRemoveProduct, onEditProduct }: Props) => {
+const ProductCard = ({
+  canManage,
+  product,
+  onRemoveProduct,
+  onEditProduct,
+}: Props) => {
   const { t } = useTranslation("products");
   return (
     <Card className="flex flex-col gap-4" color="default">
@@ -21,14 +27,16 @@ const ProductCard = ({ product, onRemoveProduct, onEditProduct }: Props) => {
           <Text as="h3" variant="heading3">
             {product.name}
           </Text>
-          <Button
-            color="error"
-            variant="outlined"
-            size="icon"
-            onClick={() => onRemoveProduct(product.id)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
+          {canManage && (
+            <Button
+              color="error"
+              variant="outlined"
+              size="icon"
+              onClick={() => onRemoveProduct(product.id)}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <Text as="p" variant="body">
@@ -42,16 +50,18 @@ const ProductCard = ({ product, onRemoveProduct, onEditProduct }: Props) => {
           {product.sku}
         </Text>
       </div>
-      <div className="flex justify-center">
-        <Button
-          startIcon={<Edit className="size-4" />}
-          color="primary"
-          size="sm"
-          onClick={() => onEditProduct(product.id)}
-        >
-          {t("page.button.update")}
-        </Button>
-      </div>
+      {canManage && (
+        <div className="flex justify-center">
+          <Button
+            startIcon={<Edit className="size-4" />}
+            color="primary"
+            size="sm"
+            onClick={() => onEditProduct(product.id)}
+          >
+            {t("page.button.update")}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 };

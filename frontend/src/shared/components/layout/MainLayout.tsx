@@ -3,6 +3,7 @@ import { Button } from "@/shared/components/button/Button";
 import { useTranslation } from "react-i18next";
 import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
+import { useCan } from "@/modules/auth/hooks/useCan";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -17,6 +18,10 @@ const MainLayout = () => {
   const { t } = useTranslation("common");
   const cartCount = useCartStore(selectItemCount);
   const logout = useAuthStore((state) => state.logout);
+  const canSell = useCan("orders:manage", "products:view");
+  const canViewCash = useCan("cash:view");
+  const canViewProducts = useCan("products:view");
+  const canViewCategories = useCan("categories:view");
 
   return (
     <div className="flex h-screen">
@@ -34,65 +39,75 @@ const MainLayout = () => {
               {t("nav.dashboard")}
             </Button>
           </NavLink>
-          <NavLink to="/cash-register">
-            <Button
-              variant="navigation"
-              color="primary"
-              size="md"
-              fullWidth
-              className="justify-start"
-              startIcon={<Banknote className="size-5" />}
-            >
-              {t("nav.cashRegister")}
-            </Button>
-          </NavLink>
-          <div className="flex flex-col gap-1">
-            <NavLink to="/cart">
+          {canViewCash && (
+            <NavLink to="/cash-register">
               <Button
                 variant="navigation"
                 color="primary"
                 size="md"
                 fullWidth
                 className="justify-start"
-                startIcon={<ShoppingCart className="size-5" />}
+                startIcon={<Banknote className="size-5" />}
               >
-                {t("nav.cart")}
-                {cartCount > 0 && (
-                  <span className="ml-auto rounded-full bg-ui-primary px-2 text-xs text-ui-primary-foreground">
-                    {cartCount}
-                  </span>
-                )}
+                {t("nav.cashRegister")}
               </Button>
             </NavLink>
+          )}
+          <div className="flex flex-col gap-1">
+            {canSell && (
+              <NavLink to="/cart">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="md"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<ShoppingCart className="size-5" />}
+                >
+                  {t("nav.cart")}
+                  {cartCount > 0 && (
+                    <span className="ml-auto rounded-full bg-ui-primary px-2 text-xs text-ui-primary-foreground">
+                      {cartCount}
+                    </span>
+                  )}
+                </Button>
+              </NavLink>
+            )}
             <div className="flex flex-col gap-1">
-              <div className="text-sm px-3 py-2 flex items-center gap-2 w-full bg-ui-navigation-foreground/10 rounded-2xl">
-                <Settings className="size-4" />
-                {t("nav.settings")}
-              </div>
-              <NavLink to="/products">
-                <Button
-                  variant="navigation"
-                  color="primary"
-                  size="sm"
-                  fullWidth
-                  className="justify-start"
-                  startIcon={<Package className="size-4" />}
-                >
-                  {t("nav.products")}
-                </Button>
-              </NavLink>
-              <NavLink to="/categories">
-                <Button
-                  variant="navigation"
-                  color="primary"
-                  size="sm"
-                  fullWidth
-                  className="justify-start"
-                  startIcon={<Tags className="size-4" />}
-                >
-                  {t("nav.categories")}
-                </Button>
-              </NavLink>
+              {(canViewProducts || canViewCategories) && (
+                <div className="text-sm px-3 py-2 flex items-center gap-2 w-full bg-ui-navigation-foreground/10 rounded-2xl">
+                  <Settings className="size-4" />
+                  {t("nav.settings")}
+                </div>
+              )}
+              {canViewProducts && (
+                <NavLink to="/products">
+                  <Button
+                    variant="navigation"
+                    color="primary"
+                    size="sm"
+                    fullWidth
+                    className="justify-start"
+                    startIcon={<Package className="size-4" />}
+                  >
+                    {t("nav.products")}
+                  </Button>
+                </NavLink>
+              )}
+              {canViewCategories && (
+                <NavLink to="/categories">
+                  <Button
+                    variant="navigation"
+                    color="primary"
+                    size="sm"
+                    fullWidth
+                    className="justify-start"
+                    startIcon={<Tags className="size-4" />}
+                  >
+                    {t("nav.categories")}
+                  </Button>
+                </NavLink>
+              )}
             </div>
           </div>
         </nav>
