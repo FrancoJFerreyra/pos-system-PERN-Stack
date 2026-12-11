@@ -20,7 +20,8 @@
   "toast": {
     "success": "Sale registered",
     "registerClosed": "The cash register is closed",
-    "rejected": "The sale was not registered. Review the amounts and try again"
+    "rejected": "The sale was not registered. Review the amounts and try again",
+    "refreshFailed": "The cart could not be checked against the current prices"
   },
   "checkout": {
     "title": "Checkout",
@@ -39,5 +40,11 @@
     "closed": "The cash register is closed.",
     "open": "Open it to charge",
     "loadError": "Could not check the cash register"
+  },
+  "refresh": {
+    "title": "The cart changed",
+    "priceChanged": "The following products changed price:",
+    "unavailable": "No longer available (removed from the cart):",
+    "confirm": "Got it"
   }
 }

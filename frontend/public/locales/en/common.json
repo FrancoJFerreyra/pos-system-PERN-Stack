@@ -15,5 +15,8 @@
     "users": "Users",
     "permissions": "Permissions"
   },
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "pagination": {
+    "loadMore": "Load more"
+  }
 }

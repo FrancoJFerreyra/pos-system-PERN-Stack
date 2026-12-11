@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import PageTitle from "@/shared/components/page/PageTitle";
 import { Button } from "@/shared/components/button/Button";
+import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import { Plus } from "lucide-react";
 import type { ApiError } from "@/shared/types/api";
 import { useCan } from "@/modules/auth/hooks/useCan";
@@ -15,7 +16,7 @@ const CategoriesPage = () => {
   const { t } = useTranslation("categories");
   const navigate = useNavigate();
   const canManage = useCan("categories:manage");
-  const { useList, useRemove } = useCategories({
+  const { useInfiniteList, useRemove } = useCategories({
     onRemoveSuccess: () => {
       showSuccessToast(t("form.toast.success.remove"));
     },
@@ -24,7 +25,7 @@ const CategoriesPage = () => {
     },
   });
 
-  const { data } = useList();
+  const { items, hasNextPage, isFetching, fetchNextPage } = useInfiniteList();
   const { mutate: removeCategory } = useRemove();
 
   const onRemoveCategory = (id: number) => {
@@ -49,7 +50,7 @@ const CategoriesPage = () => {
         )}
       </div>
       <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-        {data?.map((category) => (
+        {items?.map((category) => (
           <li key={category.id}>
             <CategoryCard
               canManage={canManage}
@@ -60,6 +61,11 @@ const CategoriesPage = () => {
           </li>
         ))}
       </ul>
+      <LoadMoreButton
+        hasNextPage={hasNextPage}
+        isFetching={isFetching}
+        onClick={() => void fetchNextPage()}
+      />
     </Container>
   );
 };

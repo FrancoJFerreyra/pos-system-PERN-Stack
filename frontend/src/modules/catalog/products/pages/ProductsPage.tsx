@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import PageTitle from "@/shared/components/page/PageTitle";
 import { Button } from "@/shared/components/button/Button";
+import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import { Plus } from "lucide-react";
 import type { ApiError } from "@/shared/types/api";
 import { useCan } from "@/modules/auth/hooks/useCan";
@@ -17,7 +18,7 @@ const ProductsPage = () => {
   const navigate = useNavigate();
   const canManage = useCan("products:manage");
   const canOpenForm = useCan(...VIEW_PERMISSIONS.productForm);
-  const { useList, useRemove } = useProducts({
+  const { useInfiniteList, useRemove } = useProducts({
     params: {
       populate: "category",
     },
@@ -29,7 +30,7 @@ const ProductsPage = () => {
     },
   });
 
-  const { data } = useList();
+  const { items, hasNextPage, isFetching, fetchNextPage } = useInfiniteList();
   const { mutate: removeProduct } = useRemove();
   const onRemoveProduct = (id: number) => {
     removeProduct(id);
@@ -53,7 +54,7 @@ const ProductsPage = () => {
         )}
       </div>
       <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-        {data?.map((product) => (
+        {items?.map((product) => (
           <li key={product.id}>
             <ProductCard
               canManage={canManage}
@@ -65,6 +66,11 @@ const ProductsPage = () => {
           </li>
         ))}
       </ul>
+      <LoadMoreButton
+        hasNextPage={hasNextPage}
+        isFetching={isFetching}
+        onClick={() => void fetchNextPage()}
+      />
     </Container>
   );
 };

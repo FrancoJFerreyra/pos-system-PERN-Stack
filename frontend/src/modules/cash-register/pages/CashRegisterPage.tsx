@@ -37,7 +37,7 @@ const CashRegisterPage = () => {
       showErrorToast(t("toast.error"));
     },
   });
-  const { data: sessions, isPending, isError } = useList();
+  const { data: openPage, isPending, isError } = useList();
   const { mutate: openSession, isPending: isOpening } = useCreate();
 
   const renderContent = () => {
@@ -63,7 +63,7 @@ const CashRegisterPage = () => {
         </Text>
       );
     }
-    const [openedSession] = sessions;
+    const [openedSession] = openPage.items;
     if (openedSession) {
       return (
         <div className="flex flex-col gap-8">

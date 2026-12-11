@@ -20,7 +20,8 @@
   "toast": {
     "success": "Venta registrada",
     "registerClosed": "La caja está cerrada",
-    "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo"
+    "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
+    "refreshFailed": "No se pudo comprobar el carrito con los precios actuales"
   },
   "checkout": {
     "title": "Cobro",
@@ -39,5 +40,11 @@
     "closed": "La caja está cerrada.",
     "open": "Ábrela para cobrar",
     "loadError": "No se pudo comprobar la caja"
+  },
+  "refresh": {
+    "title": "El carrito cambió",
+    "priceChanged": "Los siguientes productos cambiaron de precio:",
+    "unavailable": "Ya no están disponibles (se quitaron del carrito):",
+    "confirm": "Entendido"
   }
 }

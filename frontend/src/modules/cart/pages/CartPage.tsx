@@ -12,11 +12,13 @@ import {
 import { useProducts } from "@/modules/catalog/products/hooks/useProducts";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
+import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import CartLine from "../components/CartLine";
 import CashRegisterNotice from "../components/CashRegisterNotice";
 import CheckoutForm from "../components/CheckoutForm";
 import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
+import { useCartRefresh } from "../hooks/useCartRefresh";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
 import type { PaymentRequest } from "../types/order";
@@ -24,25 +26,30 @@ import { calculateCartTotals } from "../utils/cart-totals";
 
 const CartPage = () => {
   const { t } = useTranslation("cart");
-  const { items, addItem, setQuantity, removeItem, syncProducts, clear } =
-    useCartStore();
+  const { items, addItem, setQuantity, removeItem, clear } = useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const { useList, invalidateList: reloadProducts } = useProducts({
+  const { useInfiniteList, invalidateList: reloadProducts } = useProducts({
     scope: "active",
     params: { isActive: true },
   });
-  const { data: products } = useList();
+  const {
+    items: products,
+    hasNextPage,
+    isFetching,
+    fetchNextPage,
+  } = useInfiniteList();
 
-  // The cart outlives price changes, so it follows the latest product data.
+  // The cart outlives price changes, so it is checked against the API on entry.
+  const refreshCart = useCartRefresh();
   useEffect(() => {
-    if (products) syncProducts(products);
-  }, [products, syncProducts]);
+    void refreshCart();
+  }, [refreshCart]);
 
   const { useList: useOpenSessions, invalidateList: reloadSession } =
     useCashSessions(OPEN_SESSION_QUERY);
   const openSessions = useOpenSessions();
-  const hasOpenSession = Boolean(openSessions.data?.length);
+  const hasOpenSession = Boolean(openSessions.data?.items.length);
 
   const { useCreate } = useOrders({
     onCreateSuccess: () => {
@@ -55,6 +62,7 @@ const CartPage = () => {
       if (error.httpStatus === 409) setIsCheckingOut(false);
       reloadSession();
       reloadProducts();
+      void refreshCart();
       showErrorToast(
         t(error.httpStatus === 409 ? "toast.registerClosed" : "toast.rejected"),
       );
@@ -90,6 +98,11 @@ const CartPage = () => {
               </li>
             ))}
           </ul>
+          <LoadMoreButton
+            hasNextPage={hasNextPage}
+            isFetching={isFetching}
+            onClick={() => void fetchNextPage()}
+          />
         </section>
         <Card
           className="col-span-4 flex min-h-0 flex-col gap-6"

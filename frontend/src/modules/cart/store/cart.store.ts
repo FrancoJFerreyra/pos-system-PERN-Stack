@@ -8,7 +8,8 @@ type CartState = {
   addItem: (product: CartProduct) => void;
   setQuantity: (productId: number, quantity: number) => void;
   removeItem: (productId: number) => void;
-  syncProducts: (products: CartProduct[]) => void;
+  /** Takes the current data of the cart's products and drops the removed ones. */
+  applyRefresh: (products: CartProduct[], removedIds: number[]) => void;
   clear: () => void;
 };
 
@@ -43,12 +44,14 @@ export const useCartStore = create<CartState>()(
         set(({ items }) => ({
           items: items.filter((item) => item.product.id !== productId),
         })),
-      syncProducts: (products) =>
+      applyRefresh: (products, removedIds) =>
         set(({ items }) => ({
-          items: items.map((item) => {
-            const current = products.find(({ id }) => id === item.product.id);
-            return current ? { ...item, product: current } : item;
-          }),
+          items: items
+            .filter(({ product }) => !removedIds.includes(product.id))
+            .map((item) => {
+              const current = products.find(({ id }) => id === item.product.id);
+              return current ? { ...item, product: current } : item;
+            }),
         })),
       clear: () => set({ items: [] }),
     }),

@@ -1,12 +1,19 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { apiClient } from "@/shared/lib/apiClient";
-import type { ApiError, DomainErrorPayload } from "../types/api";
+import type {
+  ApiError,
+  DomainErrorPayload,
+  ListMeta,
+  Page,
+} from "../types/api";
 
 export interface ResourceCallbacks<T> {
   onListSuccess?: (data: T[]) => void;
@@ -29,6 +36,10 @@ export type UpdateResourcePayload = { id: number | string } & Record<
 
 interface Envelope<T> {
   data: T;
+}
+
+interface ListEnvelope<T> extends Envelope<T[]> {
+  meta: ListMeta;
 }
 
 const buildKey = (resource: string, scope?: string, suffix?: string | number) =>
@@ -92,27 +103,49 @@ export const useResource = <T>(
     };
   };
 
-  const useList = (enabled = true): UseQueryResult<T[], ApiError> =>
-    useQuery<T[], ApiError>({
+  /** One page of the list: `GET /api/<resource>?page=<n>`. */
+  const fetchPage = async (page?: number): Promise<Page<T>> => {
+    try {
+      const { data } = await apiClient.get<ListEnvelope<T>>(
+        `/api/${resource}`,
+        { params: { ...params, ...(page && { page }) } },
+      );
+      options?.onListSuccess?.(data.data);
+      return { items: data.data, meta: data.meta };
+    } catch (error) {
+      const apiError = toApiError(error);
+      options?.onError?.(apiError);
+      throw apiError;
+    }
+  };
+
+  /** The first page only; for lists that are known to be short. */
+  const useList = (enabled = true): UseQueryResult<Page<T>, ApiError> =>
+    useQuery<Page<T>, ApiError>({
       queryKey: listKey,
-      queryFn: async () => {
-        try {
-          const { data } = await apiClient.get<Envelope<T[]> | T[]>(
-            `/api/${resource}`,
-            { params },
-          );
-          const list = Array.isArray(data) ? data : data.data;
-          options?.onListSuccess?.(list);
-          return list;
-        } catch (error) {
-          const apiError = toApiError(error);
-          options?.onError?.(apiError);
-          throw apiError;
-        }
-      },
+      queryFn: () => fetchPage(),
       enabled,
       retry: false,
     });
+
+  /** Every page, one more per `fetchNextPage`; `items` joins what was loaded. */
+  const useInfiniteList = () => {
+    const query = useInfiniteQuery<
+      Page<T>,
+      ApiError,
+      InfiniteData<Page<T>, number>,
+      readonly unknown[],
+      number
+    >({
+      queryKey: [...listKey, "pages"],
+      initialPageParam: 1,
+      queryFn: ({ pageParam }) => fetchPage(pageParam),
+      getNextPageParam: ({ meta }) =>
+        meta.page < meta.pageCount ? meta.page + 1 : undefined,
+      retry: false,
+    });
+    return { ...query, items: query.data?.pages.flatMap((page) => page.items) };
+  };
 
   /** For a resource that is one object, not a list: `GET /api/<resource>`. */
   const useSingleton = (): UseQueryResult<T, ApiError> =>
@@ -219,17 +252,14 @@ export const useResource = <T>(
       onError: (error) => options?.onError?.(toApiError(error)),
     });
 
-  const setListData = (updater: (current: T[] | undefined) => T[]) =>
-    queryClient.setQueryData<T[]>(listKey, updater);
-
   return {
     useList,
+    useInfiniteList,
     useSingleton,
     useDetail,
     useCreate,
     useUpdate,
     useRemove,
-    setListData,
     invalidateList,
   };
 };
