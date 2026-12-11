@@ -1,8 +1,14 @@
 import {
   MAX_AMOUNT_IN_CENTS,
+  MAX_ID,
   MAX_LINE_QUANTITY,
   MAX_PAYMENTS_PER_ORDER,
 } from "@/common/validations/limits.js";
+import {
+  DATE_RANGE_ERROR,
+  dateRangeIsOrdered,
+  dateRangeShape,
+} from "@/common/validations/date-range.schemas.js";
 import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { OrderStatus } from "@/generated/prisma/enums.js";
@@ -51,8 +57,11 @@ export const createOrderSchema = z.object({
 export const getAllOrderQuerySchema = z
   .object({
     status: z.enum(OrderStatus).optional(),
+    cashSessionId: z.coerce.number().int().positive().max(MAX_ID).optional(),
   })
+  .extend(dateRangeShape)
   .extend(populateQuerySchema.shape)
-  .extend(paginationQuerySchema.shape);
+  .extend(paginationQuerySchema.shape)
+  .refine(dateRangeIsOrdered, DATE_RANGE_ERROR);
 
 export const getByIdOrderQuerySchema = populateQuerySchema;

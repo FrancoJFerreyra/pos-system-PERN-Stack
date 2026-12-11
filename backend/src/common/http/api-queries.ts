@@ -1,3 +1,5 @@
+import type { DateRangeQuery } from "./api-types.js";
+
 /** What a record may reveal about the user who acted on it: never hashes. */
 const ACTOR_SELECT = {
   id: true,
@@ -23,3 +25,7 @@ export const buildIncludeQuery = (
     }),
     {},
   );
+
+/** `createdAt >= from` and `< to`, or nothing when neither bound is given. */
+export const buildDateRangeFilter = ({ from, to }: DateRangeQuery) =>
+  from || to ? { gte: from, lt: to } : undefined;

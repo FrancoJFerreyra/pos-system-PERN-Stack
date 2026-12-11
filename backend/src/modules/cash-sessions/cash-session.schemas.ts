@@ -1,4 +1,9 @@
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
+import {
+  DATE_RANGE_ERROR,
+  dateRangeIsOrdered,
+  dateRangeShape,
+} from "@/common/validations/date-range.schemas.js";
 import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { MAX_AMOUNT_IN_CENTS, MAX_ID } from "@/common/validations/limits.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
@@ -28,5 +33,9 @@ export const getAllCashSessionQuerySchema = z
   .object({
     status: z.enum(CashSessionStatus).optional(),
   })
+  .extend(dateRangeShape)
   .extend(populateQuerySchema.shape)
-  .extend(paginationQuerySchema.shape);
+  .extend(paginationQuerySchema.shape)
+  .refine(dateRangeIsOrdered, DATE_RANGE_ERROR);
+
+export const getByIdCashSessionQuerySchema = populateQuerySchema;

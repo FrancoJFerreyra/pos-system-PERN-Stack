@@ -28,7 +28,12 @@ instead of counting.
   does not produce that load.
 - A typing mistake is recorded as a difference. The UI asks to confirm the
   typed amount to reduce that risk.
-- The order list still lets someone add up sales by hand. Hiding it needs
-  authentication and roles, which do not exist yet.
+- Orders of a session that is still open carry no payment data (method, amount,
+  tendered) for any role except ADMIN, including through `?populate=payments`
+  and the order detail; once the session is closed everyone sees them.
+  Order totals stay visible, because sales are listed by status and date.
+- Accepted limit: an ADMIN can also close a register, so an admin can work out
+  the expected cash. Refunds are not built; when they are, they need either a
+  supervisor who sees payments or a rule scoped to a single sale.
 - The repository converts the `bigint` values to numbers, because JSON cannot
   carry them.

@@ -1,4 +1,5 @@
 import { paginate } from "@/common/http/pagination.js";
+import type { Role } from "@/generated/prisma/enums.js";
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
 import { runInTransaction } from "@/lib/prisma.js";
@@ -6,6 +7,7 @@ import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
 import { calculateLinePricing, calculateOrderTotals } from "./order.pricing.js";
 import { orderRepository } from "./order.repository.js";
+import { applyBlindCount } from "./order.visibility.js";
 import {
   CreateOrderData,
   GetAllOrderQuery,
@@ -14,16 +16,20 @@ import {
 } from "./order.types.js";
 
 export const orderService = {
-  async getAll(query: GetAllOrderQuery) {
-    return paginate(query, await orderRepository.findMany(query));
+  async getAll(query: GetAllOrderQuery, role: Role) {
+    const { items, total } = await orderRepository.findMany(query);
+    return paginate(query, {
+      items: items.map((order) => applyBlindCount(order, role)),
+      total,
+    });
   },
 
-  async getById(id: number, query: GetByIdOrderQuery) {
+  async getById(id: number, query: GetByIdOrderQuery, role: Role) {
     const order = await orderRepository.findById(id, query);
     if (!order) {
       throw new ResourceNotFoundError("Order", { id });
     }
-    return order;
+    return applyBlindCount(order, role);
   },
 
   /**

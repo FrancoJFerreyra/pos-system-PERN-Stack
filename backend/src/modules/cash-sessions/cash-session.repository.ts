@@ -1,4 +1,7 @@
-import { buildIncludeQuery } from "@/common/http/api-queries.js";
+import {
+  buildDateRangeFilter,
+  buildIncludeQuery,
+} from "@/common/http/api-queries.js";
 import { toSkipTake } from "@/common/http/pagination.js";
 import { CashSession, Prisma } from "@/generated/prisma/client.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
@@ -7,6 +10,7 @@ import { CASH_SESSION_ACTOR_RELATIONS } from "./cash-session.schemas.js";
 import {
   CashSessionClosing,
   GetAllCashSessionQuery,
+  GetByIdCashSessionQuery,
   OpenCashSessionData,
 } from "./cash-session.types.js";
 
@@ -32,7 +36,10 @@ const toCashSession = ({
 
 export const cashSessionRepository = {
   async findMany(query: GetAllCashSessionQuery) {
-    const where = { status: query.status };
+    const where = {
+      status: query.status,
+      openedAt: buildDateRangeFilter(query),
+    };
     const include = buildIncludeQuery(
       query.populate,
       CASH_SESSION_ACTOR_RELATIONS,
@@ -47,6 +54,14 @@ export const cashSessionRepository = {
       prisma.cashSession.count({ where }),
     ]);
     return { items: sessions.map(toCashSession), total };
+  },
+
+  async findById(id: number, query: GetByIdCashSessionQuery) {
+    const session = await prisma.cashSession.findUnique({
+      where: { id },
+      include: buildIncludeQuery(query.populate, CASH_SESSION_ACTOR_RELATIONS),
+    });
+    return session && toCashSession(session);
   },
 
   async findOpen() {

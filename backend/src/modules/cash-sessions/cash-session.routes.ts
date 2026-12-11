@@ -9,11 +9,13 @@ import { validateQuery } from "@/middlewares/validate-query.js";
 import {
   closeCashSession,
   getAllCashSessions,
+  getCashSessionById,
   openCashSession,
 } from "./cash-session.controller.js";
 import {
   closeCashSessionSchema,
   getAllCashSessionQuerySchema,
+  getByIdCashSessionQuerySchema,
   openCashSessionSchema,
 } from "./cash-session.schemas.js";
 
@@ -35,6 +37,12 @@ router.get(
   validateQuery(getAllCashSessionQuerySchema),
   canListSessions,
   getAllCashSessions,
+);
+router.get(
+  "/:id",
+  requirePermission("cash:view"),
+  validateQuery(getByIdCashSessionQuerySchema),
+  getCashSessionById,
 );
 router.post(
   "/",
