@@ -11,6 +11,7 @@ import UserItemPage from "./modules/users/pages/UserItemPage";
 import PermissionsPage from "./modules/permissions/pages/PermissionsPage";
 import RequireAuth from "./modules/auth/components/RequireAuth";
 import RequirePermission from "./modules/auth/components/RequirePermission";
+import { VIEW_PERMISSIONS } from "./modules/auth/viewPermissions";
 import MainLayout from "./shared/components/layout/MainLayout";
 import CartPage from "./modules/cart/pages/CartPage";
 import CashRegisterPage from "./modules/cash-register/pages/CashRegisterPage";
@@ -52,11 +53,7 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: (
-              <RequirePermission
-                permissions={["orders:manage", "products:view"]}
-              />
-            ),
+            element: <RequirePermission permissions={VIEW_PERMISSIONS.cart} />,
             children: [
               {
                 path: "cart",
@@ -65,7 +62,9 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequirePermission permissions={["cash:view"]} />,
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.cashRegister} />
+            ),
             children: [
               {
                 path: "cash-register",
@@ -74,7 +73,9 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequirePermission permissions={["products:view"]} />,
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.products} />
+            ),
             children: [
               {
                 path: "products",
@@ -83,7 +84,9 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequirePermission permissions={["products:manage"]} />,
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.productForm} />
+            ),
             children: [
               {
                 path: "products/create",
@@ -96,7 +99,9 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequirePermission permissions={["categories:view"]} />,
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.categories} />
+            ),
             children: [
               {
                 path: "categories",
@@ -105,7 +110,9 @@ const router = createBrowserRouter([
             ],
           },
           {
-            element: <RequirePermission permissions={["categories:manage"]} />,
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.categoryForm} />
+            ),
             children: [
               {
                 path: "categories/create",

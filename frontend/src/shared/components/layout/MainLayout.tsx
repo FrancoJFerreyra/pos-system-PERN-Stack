@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useCan } from "@/modules/auth/hooks/useCan";
+import { VIEW_PERMISSIONS } from "@/modules/auth/viewPermissions";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -21,42 +22,42 @@ const MainLayout = () => {
   const cartCount = useCartStore(selectItemCount);
   const logout = useAuthStore((state) => state.logout);
   const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
-  const canSell = useCan("orders:manage", "products:view");
-  const canViewCash = useCan("cash:view");
-  const canViewProducts = useCan("products:view");
-  const canViewCategories = useCan("categories:view");
+  const canSell = useCan(...VIEW_PERMISSIONS.cart);
+  const canViewCash = useCan(...VIEW_PERMISSIONS.cashRegister);
+  const canViewProducts = useCan(...VIEW_PERMISSIONS.products);
+  const canViewCategories = useCan(...VIEW_PERMISSIONS.categories);
 
   return (
     <div className="flex h-screen">
       <aside className="w-64 bg-ui-navigation text-ui-navigation-foreground flex flex-col justify-between p-4">
-        <nav className="flex flex-col gap-2">
-          <NavLink to="/">
-            <Button
-              variant="navigation"
-              color="primary"
-              size="md"
-              fullWidth
-              className="justify-start"
-              startIcon={<LayoutDashboard className="size-5" />}
-            >
-              {t("nav.dashboard")}
-            </Button>
-          </NavLink>
-          {canViewCash && (
-            <NavLink to="/cash-register">
+        <nav>
+          <div className="flex flex-col gap-2">
+            <NavLink to="/">
               <Button
                 variant="navigation"
                 color="primary"
                 size="md"
                 fullWidth
                 className="justify-start"
-                startIcon={<Banknote className="size-5" />}
+                startIcon={<LayoutDashboard className="size-5" />}
               >
-                {t("nav.cashRegister")}
+                {t("nav.dashboard")}
               </Button>
             </NavLink>
-          )}
-          <div className="flex flex-col gap-1">
+            {canViewCash && (
+              <NavLink to="/cash-register">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="md"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Banknote className="size-5" />}
+                >
+                  {t("nav.cashRegister")}
+                </Button>
+              </NavLink>
+            )}
             {canSell && (
               <NavLink to="/cart">
                 <Button
@@ -76,70 +77,70 @@ const MainLayout = () => {
                 </Button>
               </NavLink>
             )}
-            <div className="flex flex-col gap-1">
-              {(canViewProducts || canViewCategories || isAdmin) && (
-                <div className="text-sm px-3 py-2 flex items-center gap-2 w-full bg-ui-navigation-foreground/10 rounded-2xl">
-                  <Settings className="size-4" />
-                  {t("nav.settings")}
-                </div>
-              )}
-              {isAdmin && (
-                <NavLink to="/users">
-                  <Button
-                    variant="navigation"
-                    color="primary"
-                    size="sm"
-                    fullWidth
-                    className="justify-start"
-                    startIcon={<Users className="size-4" />}
-                  >
-                    {t("nav.users")}
-                  </Button>
-                </NavLink>
-              )}
-              {isAdmin && (
-                <NavLink to="/permissions">
-                  <Button
-                    variant="navigation"
-                    color="primary"
-                    size="sm"
-                    fullWidth
-                    className="justify-start"
-                    startIcon={<ShieldCheck className="size-4" />}
-                  >
-                    {t("nav.permissions")}
-                  </Button>
-                </NavLink>
-              )}
-              {canViewProducts && (
-                <NavLink to="/products">
-                  <Button
-                    variant="navigation"
-                    color="primary"
-                    size="sm"
-                    fullWidth
-                    className="justify-start"
-                    startIcon={<Package className="size-4" />}
-                  >
-                    {t("nav.products")}
-                  </Button>
-                </NavLink>
-              )}
-              {canViewCategories && (
-                <NavLink to="/categories">
-                  <Button
-                    variant="navigation"
-                    color="primary"
-                    size="sm"
-                    fullWidth
-                    className="justify-start"
-                    startIcon={<Tags className="size-4" />}
-                  >
-                    {t("nav.categories")}
-                  </Button>
-                </NavLink>
-              )}
+          </div>
+          {(canViewProducts || canViewCategories || isAdmin) && (
+            <div className="-mx-4 px-7 py-3 my-4 text-sm flex items-center gap-2 bg-ui-navigation-foreground/30">
+              <Settings className="size-4" />
+              <span className="font-bold">{t("nav.settings")}</span>
             </div>
+          )}
+          <div className="flex flex-col gap-1">
+            {canViewProducts && (
+              <NavLink to="/products">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Package className="size-4" />}
+                >
+                  {t("nav.products")}
+                </Button>
+              </NavLink>
+            )}
+            {canViewCategories && (
+              <NavLink to="/categories">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Tags className="size-4" />}
+                >
+                  {t("nav.categories")}
+                </Button>
+              </NavLink>
+            )}
+            {isAdmin && (
+              <NavLink to="/users">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Users className="size-4" />}
+                >
+                  {t("nav.users")}
+                </Button>
+              </NavLink>
+            )}
+            {isAdmin && (
+              <NavLink to="/permissions">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="sm"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<ShieldCheck className="size-4" />}
+                >
+                  {t("nav.permissions")}
+                </Button>
+              </NavLink>
+            )}
           </div>
         </nav>
         <Button

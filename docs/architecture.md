@@ -456,14 +456,17 @@ on the right. A keyboard-type reader types digits and then Enter, so
 `router.tsx` puts `/login` outside the guard and every other page under
 `RequireAuth` > `MainLayout`. Inside it, `RequirePermission` wraps each group of
 routes and `RequireAdmin` wraps `/users` and `/permissions`; both redirect to the
-dashboard. The sidebar and the write controls use the same `useCan` hook:
+dashboard. What each view needs is declared once, in
+`modules/auth/viewPermissions.ts`, and read by the router, the sidebar and the
+buttons that lead to a view through the `useCan` hook:
 
-| Screen                | To open it                       | To change something |
-| --------------------- | -------------------------------- | ------------------- |
-| Products / Categories | `<resource>:view`                | `<resource>:manage` |
-| Cart                  | `orders:manage`, `products:view` | -                   |
-| Cash register         | `cash:view`                      | `cash:manage`       |
-| Users, Permissions    | `ADMIN` role                     | `ADMIN` role        |
+| Screen                | To open it                           | To change something |
+| --------------------- | ------------------------------------ | ------------------- |
+| Products / Categories | `<resource>:view`                    | `<resource>:manage` |
+| Product form          | `products:manage`, `categories:view` | -                   |
+| Cart                  | `orders:manage`, `products:view`     | -                   |
+| Cash register         | `cash:view`                          | `cash:manage`       |
+| Users, Permissions    | `ADMIN` role                         | `ADMIN` role        |
 
 This is a **usability** layer; the real authorization is the backend. Hiding a
 screen from a role does not protect the data behind it

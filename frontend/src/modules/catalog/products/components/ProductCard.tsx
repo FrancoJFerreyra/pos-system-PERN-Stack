@@ -8,6 +8,7 @@ import { formatToCurrency } from "@/shared/utils/currency.utils";
 
 type Props = {
   canManage: boolean;
+  canEdit: boolean;
   onEditProduct: (id: number) => void;
   onRemoveProduct: (id: number) => void;
   product: Product;
@@ -15,6 +16,7 @@ type Props = {
 
 const ProductCard = ({
   canManage,
+  canEdit,
   product,
   onRemoveProduct,
   onEditProduct,
@@ -50,7 +52,7 @@ const ProductCard = ({
           {product.sku}
         </Text>
       </div>
-      {canManage && (
+      {canEdit && (
         <div className="flex justify-center">
           <Button
             startIcon={<Edit className="size-4" />}

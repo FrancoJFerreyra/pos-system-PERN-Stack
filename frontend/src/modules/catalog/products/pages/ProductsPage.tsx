@@ -9,12 +9,14 @@ import { Button } from "@/shared/components/button/Button";
 import { Plus } from "lucide-react";
 import type { ApiError } from "@/shared/types/api";
 import { useCan } from "@/modules/auth/hooks/useCan";
+import { VIEW_PERMISSIONS } from "@/modules/auth/viewPermissions";
 import { getProductErrorMessage } from "../utils/productError.utils";
 
 const ProductsPage = () => {
   const { t } = useTranslation("products");
   const navigate = useNavigate();
   const canManage = useCan("products:manage");
+  const canOpenForm = useCan(...VIEW_PERMISSIONS.productForm);
   const { useList, useRemove } = useProducts({
     params: {
       populate: "category",
@@ -41,7 +43,7 @@ const ProductsPage = () => {
     <Container className="gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageTitle title={t("page.title")} />
-        {canManage && (
+        {canOpenForm && (
           <Button
             startIcon={<Plus className="size-4" />}
             onClick={() => navigate("/products/create")}
@@ -55,6 +57,7 @@ const ProductsPage = () => {
           <li key={product.id}>
             <ProductCard
               canManage={canManage}
+              canEdit={canOpenForm}
               product={product}
               onRemoveProduct={onRemoveProduct}
               onEditProduct={onEditProduct}
