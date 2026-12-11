@@ -8,6 +8,7 @@ import LoginPage from "./modules/auth/pages/LoginPage";
 import RequireAdmin from "./modules/auth/components/RequireAdmin";
 import UsersPage from "./modules/users/pages/UsersPage";
 import UserItemPage from "./modules/users/pages/UserItemPage";
+import PermissionsPage from "./modules/permissions/pages/PermissionsPage";
 import RequireAuth from "./modules/auth/components/RequireAuth";
 import RequirePermission from "./modules/auth/components/RequirePermission";
 import MainLayout from "./shared/components/layout/MainLayout";
@@ -32,6 +33,10 @@ const router = createBrowserRouter([
           {
             element: <RequireAdmin />,
             children: [
+              {
+                path: "permissions",
+                element: <PermissionsPage />,
+              },
               {
                 path: "users",
                 element: <UsersPage />,

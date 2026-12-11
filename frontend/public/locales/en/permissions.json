@@ -1,0 +1,33 @@
+{
+  "page": {
+    "title": "Role permissions",
+    "notice": "Changes reach signed-in users within 15 minutes, when their session refreshes.",
+    "loadError": "Could not load the permissions"
+  },
+  "table": {
+    "resource": "Area"
+  },
+  "roles": {
+    "CASHIER": "Cashier",
+    "MANAGER": "Manager",
+    "ADMIN": "Admin"
+  },
+  "resources": {
+    "products": "Products",
+    "categories": "Categories",
+    "orders": "Sales",
+    "cash": "Cash register"
+  },
+  "actions": {
+    "view": "View",
+    "manage": "Manage"
+  },
+  "adminNotice": "Admins always have every permission.",
+  "button": {
+    "save": "Save"
+  },
+  "toast": {
+    "saved": "{{role}} permissions saved",
+    "error": "The permissions were not saved"
+  }
+}

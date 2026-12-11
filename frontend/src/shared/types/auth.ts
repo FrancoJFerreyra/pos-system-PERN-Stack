@@ -1,6 +1,6 @@
 export type Role = "CASHIER" | "MANAGER" | "ADMIN";
 
-type PermissionResource = "products" | "categories" | "orders" | "cash";
+export type PermissionResource = "products" | "categories" | "orders" | "cash";
 
 export type Permission = `${PermissionResource}:${"view" | "manage"}`;
 
