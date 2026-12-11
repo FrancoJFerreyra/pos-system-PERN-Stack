@@ -28,12 +28,15 @@ const UserUpdate = ({ id }: Props) => {
     },
   });
   const { mutate: updateUser, isPending } = useUpdate(id);
-  const { data: user, isError } = useDetail(id);
+  const { data: user, error } = useDetail(id);
 
-  if (isError) {
+  // Only a 404 says the user is gone. Any other failure keeps a form that is
+  // already open, so a failed refetch does not throw away unsaved edits.
+  const isGone = error?.httpStatus === 404;
+  if (isGone || (!user && error)) {
     return (
       <Text as="p" variant="body">
-        {t("toast.error.notFound")}
+        {getUserErrorMessage(t, error)}
       </Text>
     );
   }

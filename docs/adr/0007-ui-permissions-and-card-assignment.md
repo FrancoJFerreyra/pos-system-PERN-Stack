@@ -12,6 +12,9 @@ Admins also needed a way to give an employee a card without exposing its number.
 
 - Navigation, routes and write controls are filtered with the `permissions` of
   the signed-in user. A control without permission is hidden, not disabled.
+- A view that reads another resource also requires that permission: the product
+  form needs `categories:view`. `modules/auth/viewPermissions.ts` declares what
+  each view needs.
 - Opening a forbidden URL redirects to the dashboard; there is no "access
   denied" screen.
 - The users and permissions screens depend on the `ADMIN` role, like their
