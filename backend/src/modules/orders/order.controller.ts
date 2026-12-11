@@ -28,7 +28,7 @@ const getOrderById: GetByIdHandler = async (req, res) => {
 const createOrder: PostHandler<CreateOrderData> = async (req, res, next) => {
   const { data } = req.body;
   try {
-    const order = await orderService.create(data);
+    const order = await orderService.create(data, req.auth!.user.id);
     res.status(SUCCESS_STATUS_CODES.GET).json({ data: order });
   } catch (error) {
     next(error);

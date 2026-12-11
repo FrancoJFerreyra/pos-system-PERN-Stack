@@ -1,7 +1,9 @@
+import { buildIncludeQuery } from "@/common/http/api-queries.js";
 import { toSkipTake } from "@/common/http/pagination.js";
 import { CashSession, Prisma } from "@/generated/prisma/client.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
 import { prisma } from "@/lib/prisma.js";
+import { CASH_SESSION_ACTOR_RELATIONS } from "./cash-session.schemas.js";
 import {
   CashSessionClosing,
   GetAllCashSessionQuery,
@@ -31,9 +33,14 @@ const toCashSession = ({
 export const cashSessionRepository = {
   async findMany(query: GetAllCashSessionQuery) {
     const where = { status: query.status };
+    const include = buildIncludeQuery(
+      query.populate,
+      CASH_SESSION_ACTOR_RELATIONS,
+    );
     const [sessions, total] = await prisma.$transaction([
       prisma.cashSession.findMany({
         where,
+        include,
         orderBy: [{ openedAt: "desc" }, { id: "desc" }],
         ...toSkipTake(query),
       }),
@@ -67,18 +74,26 @@ export const cashSessionRepository = {
     return session ?? null;
   },
 
-  async create(data: OpenCashSessionData) {
-    return toCashSession(await prisma.cashSession.create({ data }));
+  async create(data: OpenCashSessionData, openedById: number) {
+    return toCashSession(
+      await prisma.cashSession.create({ data: { ...data, openedById } }),
+    );
   },
 
   async close(
     tx: Prisma.TransactionClient,
     id: number,
     closing: CashSessionClosing,
+    closedById: number,
   ) {
     const session = await tx.cashSession.update({
       where: { id },
-      data: { ...closing, status: "CLOSED", closedAt: new Date() },
+      data: {
+        ...closing,
+        closedById,
+        status: "CLOSED",
+        closedAt: new Date(),
+      },
     });
     return toCashSession(session);
   },

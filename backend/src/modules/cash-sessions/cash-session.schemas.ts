@@ -1,3 +1,4 @@
+import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { MAX_AMOUNT_IN_CENTS, MAX_ID } from "@/common/validations/limits.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
@@ -17,8 +18,15 @@ export const cashSessionIdSchema = z.coerce
   .positive()
   .max(MAX_ID);
 
+export const CASH_SESSION_ACTOR_RELATIONS = ["openedBy", "closedBy"] as const;
+
+const populateQuerySchema = createPopulateQuerySchema(
+  CASH_SESSION_ACTOR_RELATIONS,
+);
+
 export const getAllCashSessionQuerySchema = z
   .object({
     status: z.enum(CashSessionStatus).optional(),
   })
+  .extend(populateQuerySchema.shape)
   .extend(paginationQuerySchema.shape);

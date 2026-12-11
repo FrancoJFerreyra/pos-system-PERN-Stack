@@ -32,19 +32,23 @@ export const cashSessionService = {
    * The lookup gives a clear error in the common case; the database index is
    * what actually guarantees a single open session when requests race.
    */
-  async open(data: OpenCashSessionData) {
+  async open(data: OpenCashSessionData, userId: number) {
     const openSession = await cashSessionRepository.findOpen();
     if (openSession) {
       throw new UniqueConstraintError("status", "OPEN");
     }
-    return cashSessionRepository.create(data);
+    return cashSessionRepository.create(data, userId);
   },
 
   /**
    * Reconciles the drawer. The lock comes first: it waits for the sales in
    * progress, so the total read afterwards already includes them.
    */
-  async close(id: number, { countedCash }: CloseCashSessionData) {
+  async close(
+    id: number,
+    { countedCash }: CloseCashSessionData,
+    userId: number,
+  ) {
     return runInTransaction(async (tx) => {
       const session = await cashSessionRepository.lockById(tx, id);
       if (!session) {
@@ -57,11 +61,16 @@ export const cashSessionService = {
       const cashSales = await paymentService.getCashTotal(id, tx);
       const expectedCash = session.openingFloat + cashSales;
 
-      return cashSessionRepository.close(tx, id, {
-        countedCash,
-        expectedCash,
-        difference: countedCash - expectedCash,
-      });
+      return cashSessionRepository.close(
+        tx,
+        id,
+        {
+          countedCash,
+          expectedCash,
+          difference: countedCash - expectedCash,
+        },
+        userId,
+      );
     });
   },
 };

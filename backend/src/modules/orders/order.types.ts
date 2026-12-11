@@ -24,6 +24,7 @@ export type NewOrderLineData = LinePricing & {
 };
 
 export type NewOrderData = OrderTotals & {
+  userId: number;
   lines: NewOrderLineData[];
   payments: (PaymentData & { cashSessionId: number })[];
 };

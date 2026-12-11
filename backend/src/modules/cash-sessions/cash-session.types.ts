@@ -1,3 +1,4 @@
+import { ApiRelationQuery } from "@/common/http/api-types.js";
 import { PaginationQuery } from "@/common/http/pagination.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
 
@@ -17,4 +18,5 @@ export type CashSessionClosing = {
 
 export type GetAllCashSessionQuery = {
   status?: CashSessionStatus;
-} & PaginationQuery;
+} & ApiRelationQuery &
+  PaginationQuery;

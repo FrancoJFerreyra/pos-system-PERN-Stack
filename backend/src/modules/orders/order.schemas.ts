@@ -8,7 +8,9 @@ import { createPopulateQuerySchema } from "@/common/validations/common.schemas.j
 import { OrderStatus } from "@/generated/prisma/enums.js";
 import { z } from "zod";
 
-const ORDER_POPULATE_ENTITIES = ["lines", "payments"] as const;
+export const ORDER_ACTOR_RELATIONS = ["user"] as const;
+
+const ORDER_POPULATE_ENTITIES = ["lines", "payments", "user"] as const;
 
 const populateQuerySchema = createPopulateQuerySchema(ORDER_POPULATE_ENTITIES);
 
