@@ -62,7 +62,7 @@ const CartPage = () => {
       if (error.httpStatus === 409) setIsCheckingOut(false);
       reloadSession();
       reloadProducts();
-      void refreshCart();
+      void refreshCart(() => setIsCheckingOut(false));
       showErrorToast(
         t(error.httpStatus === 409 ? "toast.registerClosed" : "toast.rejected"),
       );
