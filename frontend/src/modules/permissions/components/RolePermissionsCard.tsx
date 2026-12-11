@@ -22,8 +22,10 @@ type Props = {
 
 const RolePermissionsCard = ({ role, saved, readOnly = false }: Props) => {
   const { t } = useTranslation("permissions");
-  // Unsaved changes; once the saved list catches up there is nothing pending.
   const [draft, setDraft] = useState<Permission[] | null>(null);
+  // Once the saved list catches up, drop the draft: a stale one would hide
+  // later changes and write the old values back.
+  if (draft && samePermissions(draft, saved)) setDraft(null);
   const granted = draft ?? saved;
   const hasChanges = !samePermissions(granted, saved);
 

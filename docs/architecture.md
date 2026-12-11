@@ -451,12 +451,34 @@ on the right. A keyboard-type reader types digits and then Enter, so
 - the hook is enabled only while the session is known to be `anonymous`, so a
   card login cannot race the initial restore.
 
-### 8.6 Route guard
+### 8.6 Route guards and filtering by permission
 
 `router.tsx` puts `/login` outside the guard and every other page under
-`RequireAuth` > `MainLayout`. The guard is a **usability** layer; the real
-authorization is the backend. Hiding a screen from a role does not protect the
-data behind it.
+`RequireAuth` > `MainLayout`. Inside it, `RequirePermission` wraps each group of
+routes and `RequireAdmin` wraps `/users` and `/permissions`; both redirect to the
+dashboard. The sidebar and the write controls use the same `useCan` hook:
+
+| Screen                | To open it                       | To change something |
+| --------------------- | -------------------------------- | ------------------- |
+| Products / Categories | `<resource>:view`                | `<resource>:manage` |
+| Cart                  | `orders:manage`, `products:view` | -                   |
+| Cash register         | `cash:view`                      | `cash:manage`       |
+| Users, Permissions    | `ADMIN` role                     | `ADMIN` role        |
+
+This is a **usability** layer; the real authorization is the backend. Hiding a
+screen from a role does not protect the data behind it
+([ADR 0007](adr/0007-ui-permissions-and-card-assignment.md)).
+
+### 8.7 Users and permissions screens
+
+- `modules/users`: list, create, edit, block, reset password and delete (with a
+  confirmation). On your own account the role, block, reset and delete controls
+  are hidden, matching the API rules in section 5.2.
+- A card is assigned from the user form by passing it through the reader
+  (`CardField`, reusing `useCardReader`).
+- `modules/permissions`: one card per role with `view` / `manage` checkboxes,
+  coupled the way the API normalizes them, saved with a button. `ADMIN` is
+  read-only.
 
 ## 9. Known limitations
 
@@ -484,8 +506,11 @@ Open items, stated honestly:
   suspected theft.
 - **Closing a cash session can starve** under nonstop concurrent sales (see ADR
   0003); a single register does not produce that load.
-- **The sidebar and screens are not filtered by permission yet**; only the
-  backend enforces them.
+- **Permission changes reach the UI late**: it reads the permissions received at
+  login or refresh, so a change shows up within 15 minutes. The API applies it
+  at once.
+- **Form labels are not linked to their inputs** in the shared form fields, so
+  assistive technology does not associate them.
 
 ## 10. Decision records
 
@@ -497,3 +522,4 @@ Open items, stated honestly:
 | [0004](adr/0004-session-revocation-rules.md)                   | Session revocation and when a session ends                |
 | [0005](adr/0005-cors-allowlist.md)                             | CORS allowlist instead of a same-origin proxy             |
 | [0006](adr/0006-roles-enum-and-default-permissions-in-code.md) | Roles as an enum; default permissions in code             |
+| [0007](adr/0007-ui-permissions-and-card-assignment.md)         | The UI mirrors permissions; the API enforces them         |

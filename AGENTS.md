@@ -40,7 +40,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Feature folders: `src/modules/catalog/<feature>/{pages,components,hooks,types,schemas,utils}`; reusable UI in `src/shared/components`, each component keeping its styles in a sibling `*.variants.ts` built with `tailwind-variants`.
 - All server data goes through `src/shared/hooks/useResource.ts` (React Query v5 + axios). Expose one hook per resource following `.../hooks/useProducts.ts`. It calls `/api/${resource}`, expects/returns the `{ data }` envelope, and normalizes failures into `ApiError`.
 - Routing is centralised in `src/router.tsx`; register new pages there as children of the `MainLayout` route (`src/shared/components/layout/MainLayout.tsx`, the sidebar shell). Add a sidebar entry there and a `nav.*` key in the `common` locales when a page needs navigation. Non-catalog features live beside `catalog/` (e.g. `src/modules/cart`).
-- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common`, `products`, `categories`, `cart` and `cash` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
+- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common`, `products`, `categories`, `cart`, `cash`, `auth`, `users` and `permissions` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
 - Tailwind v4 is CSS-first: theme tokens are in `src/css/theme.css` (e.g. `bg-ui-primary`, `text-ui-primary-foreground`), `@apply` classes in `src/css/components.css`. There is no JS tailwind config.
 - Money: currency is EUR; the API and database store **integer cents**, while the product form works in decimal euros. `toCents(euros)` converts to cents (accepts a number or a decimal string) and `formatToCurrency(cents)` renders minor units via dinero.js.
 
@@ -55,17 +55,17 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Closing a cash session locks its row `FOR UPDATE` before summing cash payments; expected cash is never exposed while it is open (`docs/adr/0003-blind-cash-count.md`).
 - Cash sessions: only one can be `OPEN`, enforced by a hand-written partial unique index in the migration (`docs/adr/0001-single-open-cash-session.md`); keep it when changing the `CashSession` model.
 
-- `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. The other business routes are not protected yet.
+- `/api/users` is admin only: `authenticate` then `requireRole("ADMIN")`. User responses never include hashes. Business routes use `requirePermission`; the web app hides what a role lacks (`useCan`, `RequirePermission`, `RequireAdmin`).
 
 - Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Updates and deletes first take one advisory lock, so they run one at a time; "one active admin remains" depends on it, so anything that can remove an admin must take it. Other modules end sessions through `modules/auth/session.service.ts`.
 
-- Role permissions (`<resource>:view|manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Nothing enforces them on business routes yet. Unknown body fields are ignored, not rejected.
+- Role permissions (`<resource>:view|manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 
 ## Known rough edges (verified in code — don't copy the pattern)
 
-- The sidebar Logout button is a placeholder: there is no auth yet.
+- Shared form fields do not link labels to their inputs.
 - The frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)

@@ -23,6 +23,16 @@ const inTurns = <T>(task: () => Promise<T>): Promise<T> =>
 
 let refreshing: Promise<AuthSession> | null = null;
 
+type SessionRefreshedHandler = (session: AuthSession) => void;
+let onSessionRefreshed: SessionRefreshedHandler = () => {};
+
+/** The auth layer registers here: a refresh brings the user's current data. */
+export const setSessionRefreshedHandler = (
+  handler: SessionRefreshedHandler,
+) => {
+  onSessionRefreshed = handler;
+};
+
 /**
  * Trades the refresh cookie for a new access token. Each refresh token works
  * once, so concurrent callers share one request: a second one would present
@@ -34,6 +44,7 @@ export const refreshSession = () => {
   )
     .then(({ data }) => {
       setAccessToken(data.data.accessToken);
+      onSessionRefreshed(data.data);
       return data.data;
     })
     .finally(() => {

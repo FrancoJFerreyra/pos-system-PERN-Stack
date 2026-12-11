@@ -29,5 +29,6 @@ role-to-user assignment) is a lot of machinery for a single-register POS.
 - Names that no longer exist in the catalog are dropped when read.
 - An admin's change applies on the next request of every user of that role.
 - The cost is one extra read per request; it is acceptable at this scale.
-- Business routes are protected by these permissions; the frontend does not yet
-  hide screens by permission, so the backend is the only enforcement.
+- Business routes are protected by these permissions. The frontend also hides
+  what a role may not use ([ADR 0007](0007-ui-permissions-and-card-assignment.md)),
+  but the backend is the only enforcement.
