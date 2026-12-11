@@ -1,3 +1,4 @@
+import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { z } from "zod";
 
@@ -28,4 +29,5 @@ export const getAllCategoriesQuerySchema = z
   .object({
     name: z.string().optional(),
   })
-  .extend(populateQuerySchema.shape);
+  .extend(populateQuerySchema.shape)
+  .extend(paginationQuerySchema.shape);

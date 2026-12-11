@@ -1,4 +1,5 @@
 import { buildIncludeQuery } from "@/common/http/api-queries.js";
+import { toSkipTake } from "@/common/http/pagination.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 import { OrderWhereInput } from "@/generated/prisma/models.js";
@@ -22,11 +23,16 @@ export const orderRepository = {
   async findMany(query: GetAllOrderQuery) {
     const include = buildIncludeQuery(query.populate);
     const where = buildWhereQuery(query);
-    return prisma.order.findMany({
-      include,
-      where,
-      orderBy: { createdAt: "desc" },
-    });
+    const [items, total] = await prisma.$transaction([
+      prisma.order.findMany({
+        include,
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...toSkipTake(query),
+      }),
+      prisma.order.count({ where }),
+    ]);
+    return { items, total };
   },
 
   async findById(id: number, query: GetByIdOrderQuery) {

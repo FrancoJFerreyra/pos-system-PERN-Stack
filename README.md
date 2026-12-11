@@ -147,6 +147,10 @@ pos-system/
 
 All routes are mounted under `/api`.
 
+### Pagination
+
+Every list (`products`, `categories`, `users`, `orders`, `cash-sessions`) answers `{ "data": [...], "meta": { "page", "pageSize", "pageCount", "total" } }`. Ask for a page with `?page=2&pageSize=20` (page from 1; the default size is 20 and the maximum 100; anything else answers 400). Filters apply before counting, so `total` is the number of matching rows. See [ADR 0008](docs/adr/0008-lists-are-always-paginated.md).
+
 ### Authentication
 
 - `POST /api/auth/login` — Log in with `{ "username", "password" }`. Answers `{ accessToken, user }` and sets the refresh token as an `httpOnly` cookie. Any failure is the same 401.

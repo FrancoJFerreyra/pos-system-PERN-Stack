@@ -1,3 +1,4 @@
+import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import {
   MAX_CARD_REF_DIGITS,
   MAX_PASSWORD_LENGTH,
@@ -50,3 +51,5 @@ export const initialAdminSchema = z.object({
   ADMIN_EMAIL: emailSchema,
   ADMIN_PASSWORD: passwordSchema,
 });
+
+export const getAllUserQuerySchema = paginationQuerySchema;

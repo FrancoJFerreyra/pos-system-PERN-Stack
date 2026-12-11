@@ -1,3 +1,4 @@
+import { toSkipTake } from "@/common/http/pagination.js";
 import { CashSession, Prisma } from "@/generated/prisma/client.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
 import { prisma } from "@/lib/prisma.js";
@@ -28,12 +29,24 @@ const toCashSession = ({
 });
 
 export const cashSessionRepository = {
-  async findMany({ status }: GetAllCashSessionQuery) {
-    const sessions = await prisma.cashSession.findMany({
-      where: { status },
-      orderBy: { openedAt: "desc" },
+  async findMany(query: GetAllCashSessionQuery) {
+    const where = { status: query.status };
+    const [sessions, total] = await prisma.$transaction([
+      prisma.cashSession.findMany({
+        where,
+        orderBy: [{ openedAt: "desc" }, { id: "desc" }],
+        ...toSkipTake(query),
+      }),
+      prisma.cashSession.count({ where }),
+    ]);
+    return { items: sessions.map(toCashSession), total };
+  },
+
+  async findOpen() {
+    const session = await prisma.cashSession.findFirst({
+      where: { status: "OPEN" },
     });
-    return sessions.map(toCashSession);
+    return session && toCashSession(session);
   },
 
   /**

@@ -19,7 +19,7 @@ const getAllCashSessions: GetAllHandler<GetAllCashSessionQuery> = async (
   const sessions = await cashSessionService.getAll(
     req.validatedQuery as GetAllCashSessionQuery,
   );
-  res.status(SUCCESS_STATUS_CODES.GET).json({ data: sessions });
+  res.status(SUCCESS_STATUS_CODES.GET).json(sessions);
 };
 
 const openCashSession: PostHandler<OpenCashSessionData> = async (req, res) => {

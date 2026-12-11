@@ -1,4 +1,5 @@
 import { ApiRelationQuery } from "@/common/http/api-types.js";
+import { PaginationQuery } from "@/common/http/pagination.js";
 
 export type CreateProductData = {
   categoryId?: number;
@@ -25,6 +26,7 @@ export type GetAllProductQuery = {
   sku?: string;
   minPrice?: number;
   maxPrice?: number;
-} & ApiRelationQuery;
+} & ApiRelationQuery &
+  PaginationQuery;
 
 export type GetByIdProductQuery = ApiRelationQuery;

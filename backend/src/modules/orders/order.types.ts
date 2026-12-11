@@ -1,4 +1,5 @@
 import { ApiRelationQuery } from "@/common/http/api-types.js";
+import { PaginationQuery } from "@/common/http/pagination.js";
 import { OrderStatus, PaymentMethod } from "@/generated/prisma/enums.js";
 import { LinePricing, OrderTotals } from "./order.pricing.js";
 
@@ -29,6 +30,7 @@ export type NewOrderData = OrderTotals & {
 
 export type GetAllOrderQuery = {
   status?: OrderStatus;
-} & ApiRelationQuery;
+} & ApiRelationQuery &
+  PaginationQuery;
 
 export type GetByIdOrderQuery = ApiRelationQuery;

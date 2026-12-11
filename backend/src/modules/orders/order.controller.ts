@@ -15,7 +15,7 @@ const getAllOrders: GetAllHandler<GetAllOrderQuery> = async (req, res) => {
   const orders = await orderService.getAll(
     req.validatedQuery as GetAllOrderQuery,
   );
-  res.status(SUCCESS_STATUS_CODES.GET).json({ data: orders });
+  res.status(SUCCESS_STATUS_CODES.GET).json(orders);
 };
 
 const getOrderById: GetByIdHandler = async (req, res) => {

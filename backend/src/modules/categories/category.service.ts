@@ -1,3 +1,4 @@
+import { paginate } from "@/common/http/pagination.js";
 import { ResourceNotFoundError } from "@/lib/errors.js";
 import { categoryRepository } from "./category.repository.js";
 import {
@@ -9,7 +10,7 @@ import {
 
 export const categoryService = {
   async getAll(query: GetAllCategoryQuery) {
-    return categoryRepository.findMany(query);
+    return paginate(query, await categoryRepository.findMany(query));
   },
 
   async getById(id: number, query: GetByIdCategoryQuery) {

@@ -18,7 +18,7 @@ Load when adding or changing how a collection endpoint is queried, filtered, or 
 - Relations are fetched only through `?populate=<name>`, allow-listed per module with `createPopulateQuerySchema` and converted by `buildIncludeQuery`.
 - The client passes filters as `useResource({ params })`; never fetch everything and filter in React.
 - Do not copy `backend/src/modules/categories/category.repository.ts`: it returns `{ where: { where: … } }` and breaks `?name=` (known bug).
-- There is no pagination yet. If you add it, define the response envelope on both sides in the same change.
+- Lists are paginated (`paginationQuerySchema`, `{ data, meta }`; ADR 0008): extend the query schema with it, read the page and the count in one `$transaction` ordered by a unique column, and return it through `paginate`.
 
 ## Decision Gates
 
