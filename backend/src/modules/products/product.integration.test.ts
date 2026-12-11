@@ -114,6 +114,41 @@ describe("/api/products", () => {
       expect(response.body.data).toHaveLength(2);
     });
 
+    it("filters by ids, keeping inactive products and skipping unknown ones", async () => {
+      const products = await prisma.product.findMany({
+        orderBy: { id: "asc" },
+      });
+      const [coffeeRow, cakeRow] = products;
+
+      const response = await api.get(
+        `/api/products?ids=${coffeeRow.id},${cakeRow.id},9999`,
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.map((p: { sku: string }) => p.sku)).toEqual([
+        "COF-1",
+        "CAK-1",
+      ]);
+      expect(response.body.meta.total).toBe(2);
+    });
+
+    it.each(["abc", "0", "1,,2", "1,x", ""])(
+      "rejects ids=%j with 400",
+      async (ids) => {
+        const response = await api.get(`/api/products?ids=${ids}`);
+
+        expect(response.status).toBe(400);
+      },
+    );
+
+    it("rejects more than 100 ids with 400", async () => {
+      const ids = Array.from({ length: 101 }, (_, i) => i + 1).join(",");
+
+      const response = await api.get(`/api/products?ids=${ids}`);
+
+      expect(response.status).toBe(400);
+    });
+
     it("populates the category when requested", async () => {
       const response = await api.get(
         "/api/products?sku=COF-1&populate=category",

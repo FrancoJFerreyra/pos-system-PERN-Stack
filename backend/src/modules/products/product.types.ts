@@ -21,6 +21,7 @@ export type UpdateProductData = {
 
 export type GetAllProductQuery = {
   categoryId?: number;
+  ids?: number[];
   isActive?: boolean;
   name?: string;
   sku?: string;

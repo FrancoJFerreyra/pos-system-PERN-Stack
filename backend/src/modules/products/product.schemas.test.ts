@@ -47,6 +47,20 @@ describe("getAllProductQuerySchema", () => {
     });
   });
 
+  it("parses ids into a list of numbers", () => {
+    expect(getAllProductQuerySchema.parse({ ids: "1, 5,9" }).ids).toEqual([
+      1, 5, 9,
+    ]);
+  });
+
+  it("leaves ids undefined when it is not sent", () => {
+    expect(getAllProductQuerySchema.parse({}).ids).toBeUndefined();
+  });
+
+  it.each(["abc", "0", "-1", "1.5", "1,,2", ""])("rejects ids=%j", (ids) => {
+    expect(getAllProductQuerySchema.safeParse({ ids }).success).toBe(false);
+  });
+
   it("rejects maxPrice lower than minPrice", () => {
     const result = getAllProductQuerySchema.safeParse({
       minPrice: "500",
