@@ -15,13 +15,24 @@ type Options = {
   /** Called when a burst ended with Enter but is not a card number. */
   onInvalid: () => void;
   enabled: boolean;
+  /**
+   * For when the user asked for a card: digits are taken even from a focused
+   * field, so the number is never written into it.
+   */
+  captureInFields?: boolean;
 };
 
 /**
  * Captures what a keyboard-type card reader sends: digits followed by Enter.
- * Keys typed while a form field has the focus are left to that field.
+ * Unless `captureInFields` is set, keys typed while a form field has the focus
+ * are left to that field.
  */
-export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
+export const useCardReader = ({
+  onRead,
+  onInvalid,
+  enabled,
+  captureInFields = false,
+}: Options) => {
   const [isReading, setIsReading] = useState(false);
   const handleRead = useEffectEvent(onRead);
   const handleInvalid = useEffectEvent(onInvalid);
@@ -39,7 +50,7 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isEditable(event.target)) return;
+      if (!captureInFields && isEditable(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
 
       if (event.key === "Enter") {
@@ -54,6 +65,7 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
       }
 
       if (/^\d$/.test(event.key)) {
+        if (captureInFields) event.preventDefault();
         buffer += event.key;
         setIsReading(true);
         // A burst that stalls (stray key, reader without Enter) is abandoned.
@@ -70,7 +82,7 @@ export const useCardReader = ({ onRead, onInvalid, enabled }: Options) => {
       window.removeEventListener("keydown", handleKeyDown);
       reset();
     };
-  }, [enabled]);
+  }, [enabled, captureInFields]);
 
   return { isReading };
 };

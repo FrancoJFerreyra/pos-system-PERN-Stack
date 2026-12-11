@@ -26,6 +26,7 @@ const CardField = ({ hasCard, value, onChange }: Props) => {
 
   useCardReader({
     enabled: isListening,
+    captureInFields: true,
     onRead: (cardRef) => {
       setIsInvalid(false);
       setIsListening(false);
