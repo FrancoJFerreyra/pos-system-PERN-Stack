@@ -78,16 +78,18 @@ describe("cash history", () => {
     expect(cashHistoryButton()).not.toBeInTheDocument();
   });
 
-  it.each<[Permission[]]>([[["cash:view"]], [["orders:view"]]])(
-    "sends a role with only %s home",
-    async (permissions) => {
-      signInWith(permissions);
+  it.each<[Permission, string]>([
+    ["cash:view", "/sales/cash-history"],
+    ["cash:view", "/sales/cash-history/1"],
+    ["orders:view", "/sales/cash-history"],
+    ["orders:view", "/sales/cash-history/1"],
+  ])("sends a role with only %s home from %s", async (permission, path) => {
+    signInWith([permission]);
 
-      await visit("/sales/cash-history");
+    await visit(path);
 
-      expect(router.state.location.pathname).toBe("/");
-    },
-  );
+    expect(router.state.location.pathname).toBe("/");
+  });
 
   it.each(["/sales/cash-history", "/sales/cash-history/1"])(
     "opens %s with both permissions",
