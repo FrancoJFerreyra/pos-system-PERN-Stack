@@ -1,5 +1,5 @@
 import { type Control, type FieldValues, type Path } from "react-hook-form";
-import { input } from "./fields/Input.variants";
+import Select, { type SelectOption } from "../select/Select";
 import FormController from "./FormController";
 import FormField from "./FormField";
 
@@ -10,10 +10,10 @@ type Props<
   control: Control<TFieldValues, unknown, TTransformedValues>;
   label: string;
   name: Path<TFieldValues>;
-  options: { value: string; label: string }[];
+  options: SelectOption[];
 };
 
-/** A native select for a short, fixed list of options. */
+/** A form field over `Select`. */
 const FormSelect = <
   TFieldValues extends FieldValues,
   TTransformedValues extends FieldValues = TFieldValues,
@@ -26,13 +26,7 @@ const FormSelect = <
   <FormController control={control} name={name}>
     {({ onChange, value }) => (
       <FormField name={name} label={label} fullWidth>
-        <select id={name} className={input()} value={value} onChange={onChange}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <Select id={name} options={options} value={value} onChange={onChange} />
       </FormField>
     )}
   </FormController>

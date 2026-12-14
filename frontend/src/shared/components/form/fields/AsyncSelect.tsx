@@ -144,7 +144,7 @@ const AsyncSelect = ({
               collection.items.map((item) => (
                 <Combobox.Item
                   key={item.value}
-                  className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm data-[highlighted]:bg-ui-secondary-100"
+                  className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm data-[highlighted]:bg-ui-primary/30"
                   item={item}
                 >
                   <Combobox.ItemText>{item.label}</Combobox.ItemText>
