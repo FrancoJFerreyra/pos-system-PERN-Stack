@@ -20,5 +20,15 @@
   "loading": "Loading...",
   "pagination": {
     "loadMore": "Load more"
+  },
+  "datePicker": {
+    "calendar": "Calendar",
+    "open": "Open calendar",
+    "close": "Close calendar",
+    "clear": "Clear date",
+    "previous": "Previous",
+    "next": "Next",
+    "changeView": "Change view",
+    "format": "mm/dd/yyyy"
   }
 }

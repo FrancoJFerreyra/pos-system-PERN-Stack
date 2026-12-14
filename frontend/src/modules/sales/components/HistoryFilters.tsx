@@ -1,9 +1,8 @@
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { input } from "@/shared/components/form/fields/Input.variants";
+import DatePicker from "@/shared/components/date-picker/DatePicker";
+import Select from "@/shared/components/select/Select";
 import Text from "@/shared/components/text/Text";
 import type { HistoryFilterKey } from "../hooks/useHistoryFilters";
-import DateInput from "./DateInput";
 
 type Props = {
   values: Record<HistoryFilterKey, string>;
@@ -12,6 +11,9 @@ type Props = {
   onChange: (key: HistoryFilterKey, value: string) => void;
 };
 
+/** An option needs a value; in the URL, every status is the absence of one. */
+const ALL_STATUSES = "all";
+
 const HistoryFilters = ({
   values,
   statusOptions,
@@ -19,36 +21,28 @@ const HistoryFilters = ({
   onChange,
 }: Props) => {
   const { t } = useTranslation("sales");
-  const id = useId();
 
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-status`}>{t("filters.status")}</label>
-          <select
-            id={`${id}-status`}
-            className={input()}
-            value={values.status}
-            onChange={(event) => onChange("status", event.target.value)}
-          >
-            <option value="">{t("filters.allStatuses")}</option>
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label={t("filters.status")}
+          options={[
+            { value: ALL_STATUSES, label: t("filters.allStatuses") },
+            ...statusOptions,
+          ]}
+          value={values.status || ALL_STATUSES}
+          onChange={(status) =>
+            onChange("status", status === ALL_STATUSES ? "" : status)
+          }
+        />
         {(["from", "to"] as const).map((key) => (
-          <div key={key} className="flex flex-col gap-1">
-            <label htmlFor={`${id}-${key}`}>{t(`filters.${key}`)}</label>
-            <DateInput
-              id={`${id}-${key}`}
-              value={values[key]}
-              onChange={(value) => onChange(key, value)}
-            />
-          </div>
+          <DatePicker
+            key={key}
+            label={t(`filters.${key}`)}
+            value={values[key]}
+            onChange={(value) => onChange(key, value)}
+          />
         ))}
       </div>
       {isRangeReversed && (
