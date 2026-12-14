@@ -293,6 +293,7 @@ export type OrderLineWhereInput = {
     Prisma.ProductNullableScalarRelationFilter,
     Prisma.ProductWhereInput
   > | null;
+  refundLines?: Prisma.RefundLineListRelationFilter;
 };
 
 export type OrderLineOrderByWithRelationInput = {
@@ -308,6 +309,7 @@ export type OrderLineOrderByWithRelationInput = {
   productId?: Prisma.SortOrderInput | Prisma.SortOrder;
   order?: Prisma.OrderOrderByWithRelationInput;
   product?: Prisma.ProductOrderByWithRelationInput;
+  refundLines?: Prisma.RefundLineOrderByRelationAggregateInput;
 };
 
 export type OrderLineWhereUniqueInput = Prisma.AtLeast<
@@ -333,6 +335,7 @@ export type OrderLineWhereUniqueInput = Prisma.AtLeast<
       Prisma.ProductNullableScalarRelationFilter,
       Prisma.ProductWhereInput
     > | null;
+    refundLines?: Prisma.RefundLineListRelationFilter;
   },
   "id"
 >;
@@ -386,6 +389,7 @@ export type OrderLineCreateInput = {
   lineTax: number;
   order: Prisma.OrderCreateNestedOneWithoutLinesInput;
   product?: Prisma.ProductCreateNestedOneWithoutOrderLinesInput;
+  refundLines?: Prisma.RefundLineCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineUncheckedCreateInput = {
@@ -399,6 +403,7 @@ export type OrderLineUncheckedCreateInput = {
   lineTax: number;
   orderId: number;
   productId?: number | null;
+  refundLines?: Prisma.RefundLineUncheckedCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineUpdateInput = {
@@ -411,6 +416,7 @@ export type OrderLineUpdateInput = {
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput;
   product?: Prisma.ProductUpdateOneWithoutOrderLinesNestedInput;
+  refundLines?: Prisma.RefundLineUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineUncheckedUpdateInput = {
@@ -424,6 +430,7 @@ export type OrderLineUncheckedUpdateInput = {
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   orderId?: Prisma.IntFieldUpdateOperationsInput | number;
   productId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  refundLines?: Prisma.RefundLineUncheckedUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineCreateManyInput = {
@@ -531,6 +538,11 @@ export type OrderLineSumOrderByAggregateInput = {
   lineTax?: Prisma.SortOrder;
   orderId?: Prisma.SortOrder;
   productId?: Prisma.SortOrder;
+};
+
+export type OrderLineScalarRelationFilter = {
+  is?: Prisma.OrderLineWhereInput;
+  isNot?: Prisma.OrderLineWhereInput;
 };
 
 export type OrderLineCreateNestedManyWithoutProductInput = {
@@ -725,6 +737,32 @@ export type OrderLineUncheckedUpdateManyWithoutOrderNestedInput = {
     Prisma.OrderLineScalarWhereInput | Prisma.OrderLineScalarWhereInput[];
 };
 
+export type OrderLineCreateNestedOneWithoutRefundLinesInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderLineCreateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedCreateWithoutRefundLinesInput
+  >;
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRefundLinesInput;
+  connect?: Prisma.OrderLineWhereUniqueInput;
+};
+
+export type OrderLineUpdateOneRequiredWithoutRefundLinesNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderLineCreateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedCreateWithoutRefundLinesInput
+  >;
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRefundLinesInput;
+  upsert?: Prisma.OrderLineUpsertWithoutRefundLinesInput;
+  connect?: Prisma.OrderLineWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.OrderLineUpdateToOneWithWhereWithoutRefundLinesInput,
+      Prisma.OrderLineUpdateWithoutRefundLinesInput
+    >,
+    Prisma.OrderLineUncheckedUpdateWithoutRefundLinesInput
+  >;
+};
+
 export type OrderLineCreateWithoutProductInput = {
   quantity: number;
   productName: string;
@@ -734,6 +772,7 @@ export type OrderLineCreateWithoutProductInput = {
   lineSubtotal: number;
   lineTax: number;
   order: Prisma.OrderCreateNestedOneWithoutLinesInput;
+  refundLines?: Prisma.RefundLineCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineUncheckedCreateWithoutProductInput = {
@@ -746,6 +785,7 @@ export type OrderLineUncheckedCreateWithoutProductInput = {
   lineSubtotal: number;
   lineTax: number;
   orderId: number;
+  refundLines?: Prisma.RefundLineUncheckedCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineCreateOrConnectWithoutProductInput = {
@@ -816,6 +856,7 @@ export type OrderLineCreateWithoutOrderInput = {
   lineSubtotal: number;
   lineTax: number;
   product?: Prisma.ProductCreateNestedOneWithoutOrderLinesInput;
+  refundLines?: Prisma.RefundLineCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineUncheckedCreateWithoutOrderInput = {
@@ -828,6 +869,7 @@ export type OrderLineUncheckedCreateWithoutOrderInput = {
   lineSubtotal: number;
   lineTax: number;
   productId?: number | null;
+  refundLines?: Prisma.RefundLineUncheckedCreateNestedManyWithoutOrderLineInput;
 };
 
 export type OrderLineCreateOrConnectWithoutOrderInput = {
@@ -873,6 +915,84 @@ export type OrderLineUpdateManyWithWhereWithoutOrderInput = {
   >;
 };
 
+export type OrderLineCreateWithoutRefundLinesInput = {
+  quantity: number;
+  productName: string;
+  productSku: string;
+  unitPrice: number;
+  taxRate: number;
+  lineSubtotal: number;
+  lineTax: number;
+  order: Prisma.OrderCreateNestedOneWithoutLinesInput;
+  product?: Prisma.ProductCreateNestedOneWithoutOrderLinesInput;
+};
+
+export type OrderLineUncheckedCreateWithoutRefundLinesInput = {
+  id?: number;
+  quantity: number;
+  productName: string;
+  productSku: string;
+  unitPrice: number;
+  taxRate: number;
+  lineSubtotal: number;
+  lineTax: number;
+  orderId: number;
+  productId?: number | null;
+};
+
+export type OrderLineCreateOrConnectWithoutRefundLinesInput = {
+  where: Prisma.OrderLineWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.OrderLineCreateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedCreateWithoutRefundLinesInput
+  >;
+};
+
+export type OrderLineUpsertWithoutRefundLinesInput = {
+  update: Prisma.XOR<
+    Prisma.OrderLineUpdateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedUpdateWithoutRefundLinesInput
+  >;
+  create: Prisma.XOR<
+    Prisma.OrderLineCreateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedCreateWithoutRefundLinesInput
+  >;
+  where?: Prisma.OrderLineWhereInput;
+};
+
+export type OrderLineUpdateToOneWithWhereWithoutRefundLinesInput = {
+  where?: Prisma.OrderLineWhereInput;
+  data: Prisma.XOR<
+    Prisma.OrderLineUpdateWithoutRefundLinesInput,
+    Prisma.OrderLineUncheckedUpdateWithoutRefundLinesInput
+  >;
+};
+
+export type OrderLineUpdateWithoutRefundLinesInput = {
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number;
+  productName?: Prisma.StringFieldUpdateOperationsInput | string;
+  productSku?: Prisma.StringFieldUpdateOperationsInput | string;
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxRate?: Prisma.IntFieldUpdateOperationsInput | number;
+  lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
+  order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput;
+  product?: Prisma.ProductUpdateOneWithoutOrderLinesNestedInput;
+};
+
+export type OrderLineUncheckedUpdateWithoutRefundLinesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number;
+  productName?: Prisma.StringFieldUpdateOperationsInput | string;
+  productSku?: Prisma.StringFieldUpdateOperationsInput | string;
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxRate?: Prisma.IntFieldUpdateOperationsInput | number;
+  lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
+  orderId?: Prisma.IntFieldUpdateOperationsInput | number;
+  productId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+};
+
 export type OrderLineCreateManyProductInput = {
   id?: number;
   quantity: number;
@@ -894,6 +1014,7 @@ export type OrderLineUpdateWithoutProductInput = {
   lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput;
+  refundLines?: Prisma.RefundLineUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineUncheckedUpdateWithoutProductInput = {
@@ -906,6 +1027,7 @@ export type OrderLineUncheckedUpdateWithoutProductInput = {
   lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   orderId?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundLines?: Prisma.RefundLineUncheckedUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineUncheckedUpdateManyWithoutProductInput = {
@@ -941,6 +1063,7 @@ export type OrderLineUpdateWithoutOrderInput = {
   lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   product?: Prisma.ProductUpdateOneWithoutOrderLinesNestedInput;
+  refundLines?: Prisma.RefundLineUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineUncheckedUpdateWithoutOrderInput = {
@@ -953,6 +1076,7 @@ export type OrderLineUncheckedUpdateWithoutOrderInput = {
   lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   productId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  refundLines?: Prisma.RefundLineUncheckedUpdateManyWithoutOrderLineNestedInput;
 };
 
 export type OrderLineUncheckedUpdateManyWithoutOrderInput = {
@@ -965,6 +1089,44 @@ export type OrderLineUncheckedUpdateManyWithoutOrderInput = {
   lineSubtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   lineTax?: Prisma.IntFieldUpdateOperationsInput | number;
   productId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+};
+
+/**
+ * Count Type OrderLineCountOutputType
+ */
+
+export type OrderLineCountOutputType = {
+  refundLines: number;
+};
+
+export type OrderLineCountOutputTypeSelect<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  refundLines?: boolean | OrderLineCountOutputTypeCountRefundLinesArgs;
+};
+
+/**
+ * OrderLineCountOutputType without action
+ */
+export type OrderLineCountOutputTypeDefaultArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the OrderLineCountOutputType
+   */
+  select?: Prisma.OrderLineCountOutputTypeSelect<ExtArgs> | null;
+};
+
+/**
+ * OrderLineCountOutputType without action
+ */
+export type OrderLineCountOutputTypeCountRefundLinesArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.RefundLineWhereInput;
 };
 
 export type OrderLineSelect<
@@ -984,6 +1146,8 @@ export type OrderLineSelect<
     productId?: boolean;
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
     product?: boolean | Prisma.OrderLine$productArgs<ExtArgs>;
+    refundLines?: boolean | Prisma.OrderLine$refundLinesArgs<ExtArgs>;
+    _count?: boolean | Prisma.OrderLineCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["orderLine"]
 >;
@@ -1065,6 +1229,8 @@ export type OrderLineInclude<
 > = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
   product?: boolean | Prisma.OrderLine$productArgs<ExtArgs>;
+  refundLines?: boolean | Prisma.OrderLine$refundLinesArgs<ExtArgs>;
+  _count?: boolean | Prisma.OrderLineCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type OrderLineIncludeCreateManyAndReturn<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
@@ -1089,6 +1255,7 @@ export type $OrderLinePayload<
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>;
     product: Prisma.$ProductPayload<ExtArgs> | null;
+    refundLines: Prisma.$RefundLinePayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1679,6 +1846,17 @@ export interface Prisma__OrderLineClient<
     ExtArgs,
     GlobalOmitOptions
   >;
+  refundLines<T extends Prisma.OrderLine$refundLinesArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.OrderLine$refundLinesArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$RefundLinePayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2213,6 +2391,36 @@ export type OrderLine$productArgs<
    */
   include?: Prisma.ProductInclude<ExtArgs> | null;
   where?: Prisma.ProductWhereInput;
+};
+
+/**
+ * OrderLine.refundLines
+ */
+export type OrderLine$refundLinesArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the RefundLine
+   */
+  select?: Prisma.RefundLineSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the RefundLine
+   */
+  omit?: Prisma.RefundLineOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundLineInclude<ExtArgs> | null;
+  where?: Prisma.RefundLineWhereInput;
+  orderBy?:
+    | Prisma.RefundLineOrderByWithRelationInput
+    | Prisma.RefundLineOrderByWithRelationInput[];
+  cursor?: Prisma.RefundLineWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?:
+    Prisma.RefundLineScalarFieldEnum | Prisma.RefundLineScalarFieldEnum[];
 };
 
 /**

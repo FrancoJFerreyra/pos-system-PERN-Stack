@@ -61,6 +61,9 @@ export const ModelName = {
   CashSession: "CashSession",
   CashMovement: "CashMovement",
   Payment: "Payment",
+  Refund: "Refund",
+  RefundLine: "RefundLine",
+  RefundPayment: "RefundPayment",
   User: "User",
   RolePermission: "RolePermission",
   RefreshToken: "RefreshToken",
@@ -114,6 +117,7 @@ export const OrderScalarFieldEnum = {
   subtotal: "subtotal",
   taxTotal: "taxTotal",
   total: "total",
+  refundedTotal: "refundedTotal",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
   userId: "userId",
@@ -179,6 +183,41 @@ export const PaymentScalarFieldEnum = {
 
 export type PaymentScalarFieldEnum =
   (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum];
+
+export const RefundScalarFieldEnum = {
+  id: "id",
+  total: "total",
+  reason: "reason",
+  createdAt: "createdAt",
+  orderId: "orderId",
+  cashSessionId: "cashSessionId",
+  userId: "userId",
+} as const;
+
+export type RefundScalarFieldEnum =
+  (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum];
+
+export const RefundLineScalarFieldEnum = {
+  id: "id",
+  quantity: "quantity",
+  subtotal: "subtotal",
+  tax: "tax",
+  refundId: "refundId",
+  orderLineId: "orderLineId",
+} as const;
+
+export type RefundLineScalarFieldEnum =
+  (typeof RefundLineScalarFieldEnum)[keyof typeof RefundLineScalarFieldEnum];
+
+export const RefundPaymentScalarFieldEnum = {
+  id: "id",
+  method: "method",
+  amount: "amount",
+  refundId: "refundId",
+} as const;
+
+export type RefundPaymentScalarFieldEnum =
+  (typeof RefundPaymentScalarFieldEnum)[keyof typeof RefundPaymentScalarFieldEnum];
 
 export const UserScalarFieldEnum = {
   id: "id",

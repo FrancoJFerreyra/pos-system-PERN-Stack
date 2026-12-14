@@ -31,6 +31,7 @@ export type OrderAvgAggregateOutputType = {
   subtotal: number | null;
   taxTotal: number | null;
   total: number | null;
+  refundedTotal: number | null;
   userId: number | null;
 };
 
@@ -39,6 +40,7 @@ export type OrderSumAggregateOutputType = {
   subtotal: number | null;
   taxTotal: number | null;
   total: number | null;
+  refundedTotal: number | null;
   userId: number | null;
 };
 
@@ -48,6 +50,7 @@ export type OrderMinAggregateOutputType = {
   subtotal: number | null;
   taxTotal: number | null;
   total: number | null;
+  refundedTotal: number | null;
   createdAt: Date | null;
   updatedAt: Date | null;
   userId: number | null;
@@ -59,6 +62,7 @@ export type OrderMaxAggregateOutputType = {
   subtotal: number | null;
   taxTotal: number | null;
   total: number | null;
+  refundedTotal: number | null;
   createdAt: Date | null;
   updatedAt: Date | null;
   userId: number | null;
@@ -70,6 +74,7 @@ export type OrderCountAggregateOutputType = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal: number;
   createdAt: number;
   updatedAt: number;
   userId: number;
@@ -81,6 +86,7 @@ export type OrderAvgAggregateInputType = {
   subtotal?: true;
   taxTotal?: true;
   total?: true;
+  refundedTotal?: true;
   userId?: true;
 };
 
@@ -89,6 +95,7 @@ export type OrderSumAggregateInputType = {
   subtotal?: true;
   taxTotal?: true;
   total?: true;
+  refundedTotal?: true;
   userId?: true;
 };
 
@@ -98,6 +105,7 @@ export type OrderMinAggregateInputType = {
   subtotal?: true;
   taxTotal?: true;
   total?: true;
+  refundedTotal?: true;
   createdAt?: true;
   updatedAt?: true;
   userId?: true;
@@ -109,6 +117,7 @@ export type OrderMaxAggregateInputType = {
   subtotal?: true;
   taxTotal?: true;
   total?: true;
+  refundedTotal?: true;
   createdAt?: true;
   updatedAt?: true;
   userId?: true;
@@ -120,6 +129,7 @@ export type OrderCountAggregateInputType = {
   subtotal?: true;
   taxTotal?: true;
   total?: true;
+  refundedTotal?: true;
   createdAt?: true;
   updatedAt?: true;
   userId?: true;
@@ -225,6 +235,7 @@ export type OrderGroupByOutputType = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal: number;
   createdAt: Date;
   updatedAt: Date;
   userId: number | null;
@@ -257,6 +268,7 @@ export type OrderWhereInput = {
   subtotal?: Prisma.IntFilter<"Order"> | number;
   taxTotal?: Prisma.IntFilter<"Order"> | number;
   total?: Prisma.IntFilter<"Order"> | number;
+  refundedTotal?: Prisma.IntFilter<"Order"> | number;
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   userId?: Prisma.IntNullableFilter<"Order"> | number | null;
@@ -266,6 +278,7 @@ export type OrderWhereInput = {
   > | null;
   lines?: Prisma.OrderLineListRelationFilter;
   payments?: Prisma.PaymentListRelationFilter;
+  refunds?: Prisma.RefundListRelationFilter;
 };
 
 export type OrderOrderByWithRelationInput = {
@@ -274,12 +287,14 @@ export type OrderOrderByWithRelationInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   userId?: Prisma.SortOrderInput | Prisma.SortOrder;
   user?: Prisma.UserOrderByWithRelationInput;
   lines?: Prisma.OrderLineOrderByRelationAggregateInput;
   payments?: Prisma.PaymentOrderByRelationAggregateInput;
+  refunds?: Prisma.RefundOrderByRelationAggregateInput;
 };
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<
@@ -292,6 +307,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<
     subtotal?: Prisma.IntFilter<"Order"> | number;
     taxTotal?: Prisma.IntFilter<"Order"> | number;
     total?: Prisma.IntFilter<"Order"> | number;
+    refundedTotal?: Prisma.IntFilter<"Order"> | number;
     createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
     updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
     userId?: Prisma.IntNullableFilter<"Order"> | number | null;
@@ -301,6 +317,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<
     > | null;
     lines?: Prisma.OrderLineListRelationFilter;
     payments?: Prisma.PaymentListRelationFilter;
+    refunds?: Prisma.RefundListRelationFilter;
   },
   "id"
 >;
@@ -311,6 +328,7 @@ export type OrderOrderByWithAggregationInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   userId?: Prisma.SortOrderInput | Prisma.SortOrder;
@@ -335,6 +353,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   subtotal?: Prisma.IntWithAggregatesFilter<"Order"> | number;
   taxTotal?: Prisma.IntWithAggregatesFilter<"Order"> | number;
   total?: Prisma.IntWithAggregatesFilter<"Order"> | number;
+  refundedTotal?: Prisma.IntWithAggregatesFilter<"Order"> | number;
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string;
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string;
   userId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null;
@@ -345,11 +364,13 @@ export type OrderCreateInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput;
   lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateInput = {
@@ -358,11 +379,13 @@ export type OrderUncheckedCreateInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   userId?: number | null;
   lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUpdateInput = {
@@ -371,11 +394,13 @@ export type OrderUpdateInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput;
   lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateInput = {
@@ -385,11 +410,13 @@ export type OrderUncheckedUpdateInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
   lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderCreateManyInput = {
@@ -398,6 +425,7 @@ export type OrderCreateManyInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   userId?: number | null;
@@ -409,6 +437,7 @@ export type OrderUpdateManyMutationInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -420,6 +449,7 @@ export type OrderUncheckedUpdateManyInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
@@ -431,6 +461,7 @@ export type OrderCountOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -441,6 +472,7 @@ export type OrderAvgOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
 };
 
@@ -450,6 +482,7 @@ export type OrderMaxOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -461,6 +494,7 @@ export type OrderMinOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   updatedAt?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
@@ -471,6 +505,7 @@ export type OrderSumOrderByAggregateInput = {
   subtotal?: Prisma.SortOrder;
   taxTotal?: Prisma.SortOrder;
   total?: Prisma.SortOrder;
+  refundedTotal?: Prisma.SortOrder;
   userId?: Prisma.SortOrder;
 };
 
@@ -542,6 +577,32 @@ export type OrderUpdateOneRequiredWithoutPaymentsNestedInput = {
       Prisma.OrderUpdateWithoutPaymentsInput
     >,
     Prisma.OrderUncheckedUpdateWithoutPaymentsInput
+  >;
+};
+
+export type OrderCreateNestedOneWithoutRefundsInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderCreateWithoutRefundsInput,
+    Prisma.OrderUncheckedCreateWithoutRefundsInput
+  >;
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRefundsInput;
+  connect?: Prisma.OrderWhereUniqueInput;
+};
+
+export type OrderUpdateOneRequiredWithoutRefundsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.OrderCreateWithoutRefundsInput,
+    Prisma.OrderUncheckedCreateWithoutRefundsInput
+  >;
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRefundsInput;
+  upsert?: Prisma.OrderUpsertWithoutRefundsInput;
+  connect?: Prisma.OrderWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.OrderUpdateToOneWithWhereWithoutRefundsInput,
+      Prisma.OrderUpdateWithoutRefundsInput
+    >,
+    Prisma.OrderUncheckedUpdateWithoutRefundsInput
   >;
 };
 
@@ -636,10 +697,12 @@ export type OrderCreateWithoutLinesInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput;
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateWithoutLinesInput = {
@@ -648,10 +711,12 @@ export type OrderUncheckedCreateWithoutLinesInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   userId?: number | null;
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderCreateOrConnectWithoutLinesInput = {
@@ -688,10 +753,12 @@ export type OrderUpdateWithoutLinesInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput;
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateWithoutLinesInput = {
@@ -701,10 +768,12 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderCreateWithoutPaymentsInput = {
@@ -712,10 +781,12 @@ export type OrderCreateWithoutPaymentsInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput;
   lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateWithoutPaymentsInput = {
@@ -724,10 +795,12 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   userId?: number | null;
   lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderCreateOrConnectWithoutPaymentsInput = {
@@ -764,10 +837,12 @@ export type OrderUpdateWithoutPaymentsInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput;
   lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateWithoutPaymentsInput = {
@@ -777,10 +852,96 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
   lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutOrderNestedInput;
+};
+
+export type OrderCreateWithoutRefundsInput = {
+  status?: $Enums.OrderStatus;
+  subtotal: number;
+  taxTotal: number;
+  total: number;
+  refundedTotal?: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  user?: Prisma.UserCreateNestedOneWithoutOrdersInput;
+  lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
+};
+
+export type OrderUncheckedCreateWithoutRefundsInput = {
+  id?: number;
+  status?: $Enums.OrderStatus;
+  subtotal: number;
+  taxTotal: number;
+  total: number;
+  refundedTotal?: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  userId?: number | null;
+  lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
+};
+
+export type OrderCreateOrConnectWithoutRefundsInput = {
+  where: Prisma.OrderWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.OrderCreateWithoutRefundsInput,
+    Prisma.OrderUncheckedCreateWithoutRefundsInput
+  >;
+};
+
+export type OrderUpsertWithoutRefundsInput = {
+  update: Prisma.XOR<
+    Prisma.OrderUpdateWithoutRefundsInput,
+    Prisma.OrderUncheckedUpdateWithoutRefundsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.OrderCreateWithoutRefundsInput,
+    Prisma.OrderUncheckedCreateWithoutRefundsInput
+  >;
+  where?: Prisma.OrderWhereInput;
+};
+
+export type OrderUpdateToOneWithWhereWithoutRefundsInput = {
+  where?: Prisma.OrderWhereInput;
+  data: Prisma.XOR<
+    Prisma.OrderUpdateWithoutRefundsInput,
+    Prisma.OrderUncheckedUpdateWithoutRefundsInput
+  >;
+};
+
+export type OrderUpdateWithoutRefundsInput = {
+  status?:
+    Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+  subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  user?: Prisma.UserUpdateOneWithoutOrdersNestedInput;
+  lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
+  payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
+};
+
+export type OrderUncheckedUpdateWithoutRefundsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  status?:
+    Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+  subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderCreateWithoutUserInput = {
@@ -788,10 +949,12 @@ export type OrderCreateWithoutUserInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput;
   payments?: Prisma.PaymentCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderUncheckedCreateWithoutUserInput = {
@@ -800,10 +963,12 @@ export type OrderUncheckedCreateWithoutUserInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
   lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput;
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutOrderInput;
 };
 
 export type OrderCreateOrConnectWithoutUserInput = {
@@ -856,6 +1021,7 @@ export type OrderScalarWhereInput = {
   subtotal?: Prisma.IntFilter<"Order"> | number;
   taxTotal?: Prisma.IntFilter<"Order"> | number;
   total?: Prisma.IntFilter<"Order"> | number;
+  refundedTotal?: Prisma.IntFilter<"Order"> | number;
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
   userId?: Prisma.IntNullableFilter<"Order"> | number | null;
@@ -867,6 +1033,7 @@ export type OrderCreateManyUserInput = {
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal?: number;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -877,10 +1044,12 @@ export type OrderUpdateWithoutUserInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput;
   payments?: Prisma.PaymentUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateWithoutUserInput = {
@@ -890,10 +1059,12 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput;
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutOrderNestedInput;
 };
 
 export type OrderUncheckedUpdateManyWithoutUserInput = {
@@ -903,6 +1074,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   subtotal?: Prisma.IntFieldUpdateOperationsInput | number;
   taxTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   total?: Prisma.IntFieldUpdateOperationsInput | number;
+  refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
@@ -914,6 +1086,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
 export type OrderCountOutputType = {
   lines: number;
   payments: number;
+  refunds: number;
 };
 
 export type OrderCountOutputTypeSelect<
@@ -922,6 +1095,7 @@ export type OrderCountOutputTypeSelect<
 > = {
   lines?: boolean | OrderCountOutputTypeCountLinesArgs;
   payments?: boolean | OrderCountOutputTypeCountPaymentsArgs;
+  refunds?: boolean | OrderCountOutputTypeCountRefundsArgs;
 };
 
 /**
@@ -957,6 +1131,16 @@ export type OrderCountOutputTypeCountPaymentsArgs<
   where?: Prisma.PaymentWhereInput;
 };
 
+/**
+ * OrderCountOutputType without action
+ */
+export type OrderCountOutputTypeCountRefundsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.RefundWhereInput;
+};
+
 export type OrderSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
@@ -967,12 +1151,14 @@ export type OrderSelect<
     subtotal?: boolean;
     taxTotal?: boolean;
     total?: boolean;
+    refundedTotal?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     userId?: boolean;
     user?: boolean | Prisma.Order$userArgs<ExtArgs>;
     lines?: boolean | Prisma.Order$linesArgs<ExtArgs>;
     payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>;
+    refunds?: boolean | Prisma.Order$refundsArgs<ExtArgs>;
     _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["order"]
@@ -988,6 +1174,7 @@ export type OrderSelectCreateManyAndReturn<
     subtotal?: boolean;
     taxTotal?: boolean;
     total?: boolean;
+    refundedTotal?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     userId?: boolean;
@@ -1006,6 +1193,7 @@ export type OrderSelectUpdateManyAndReturn<
     subtotal?: boolean;
     taxTotal?: boolean;
     total?: boolean;
+    refundedTotal?: boolean;
     createdAt?: boolean;
     updatedAt?: boolean;
     userId?: boolean;
@@ -1020,6 +1208,7 @@ export type OrderSelectScalar = {
   subtotal?: boolean;
   taxTotal?: boolean;
   total?: boolean;
+  refundedTotal?: boolean;
   createdAt?: boolean;
   updatedAt?: boolean;
   userId?: boolean;
@@ -1034,6 +1223,7 @@ export type OrderOmit<
   | "subtotal"
   | "taxTotal"
   | "total"
+  | "refundedTotal"
   | "createdAt"
   | "updatedAt"
   | "userId",
@@ -1046,6 +1236,7 @@ export type OrderInclude<
   user?: boolean | Prisma.Order$userArgs<ExtArgs>;
   lines?: boolean | Prisma.Order$linesArgs<ExtArgs>;
   payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>;
+  refunds?: boolean | Prisma.Order$refundsArgs<ExtArgs>;
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type OrderIncludeCreateManyAndReturn<
@@ -1070,6 +1261,7 @@ export type $OrderPayload<
     user: Prisma.$UserPayload<ExtArgs> | null;
     lines: Prisma.$OrderLinePayload<ExtArgs>[];
     payments: Prisma.$PaymentPayload<ExtArgs>[];
+    refunds: Prisma.$RefundPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1078,6 +1270,11 @@ export type $OrderPayload<
       subtotal: number;
       taxTotal: number;
       total: number;
+      /**
+       * What has been given back; `total` never changes. A CHECK constraint,
+       * written by hand in the migration, keeps it between 0 and `total`.
+       */
+      refundedTotal: number;
       createdAt: Date;
       updatedAt: Date;
       /**
@@ -1669,6 +1866,17 @@ export interface Prisma__OrderClient<
       >
     | Null
   >;
+  refunds<T extends Prisma.Order$refundsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Order$refundsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$RefundPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1710,6 +1918,7 @@ export interface OrderFieldRefs {
   readonly subtotal: Prisma.FieldRef<"Order", "Int">;
   readonly taxTotal: Prisma.FieldRef<"Order", "Int">;
   readonly total: Prisma.FieldRef<"Order", "Int">;
+  readonly refundedTotal: Prisma.FieldRef<"Order", "Int">;
   readonly createdAt: Prisma.FieldRef<"Order", "DateTime">;
   readonly updatedAt: Prisma.FieldRef<"Order", "DateTime">;
   readonly userId: Prisma.FieldRef<"Order", "Int">;
@@ -2245,6 +2454,35 @@ export type Order$paymentsArgs<
   take?: number;
   skip?: number;
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[];
+};
+
+/**
+ * Order.refunds
+ */
+export type Order$refundsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Refund
+   */
+  select?: Prisma.RefundSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Refund
+   */
+  omit?: Prisma.RefundOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundInclude<ExtArgs> | null;
+  where?: Prisma.RefundWhereInput;
+  orderBy?:
+    | Prisma.RefundOrderByWithRelationInput
+    | Prisma.RefundOrderByWithRelationInput[];
+  cursor?: Prisma.RefundWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[];
 };
 
 /**

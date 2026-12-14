@@ -40,6 +40,10 @@ describe("orderService", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     sessions.lockOpenSession.mockResolvedValue({ id: 7 });
+    repository.create.mockResolvedValue({
+      total: 0,
+      refundedTotal: 0,
+    } as never);
   });
 
   describe("getById", () => {

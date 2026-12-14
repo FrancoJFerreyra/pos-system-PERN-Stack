@@ -434,6 +434,9 @@ export const ModelName = {
   CashSession: "CashSession",
   CashMovement: "CashMovement",
   Payment: "Payment",
+  Refund: "Refund",
+  RefundLine: "RefundLine",
+  RefundPayment: "RefundPayment",
   User: "User",
   RolePermission: "RolePermission",
   RefreshToken: "RefreshToken",
@@ -466,6 +469,9 @@ export type TypeMap<
       | "cashSession"
       | "cashMovement"
       | "payment"
+      | "refund"
+      | "refundLine"
+      | "refundPayment"
       | "user"
       | "rolePermission"
       | "refreshToken";
@@ -1004,6 +1010,234 @@ export type TypeMap<
         };
       };
     };
+    Refund: {
+      payload: Prisma.$RefundPayload<ExtArgs>;
+      fields: Prisma.RefundFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.RefundFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.RefundFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        findFirst: {
+          args: Prisma.RefundFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.RefundFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        findMany: {
+          args: Prisma.RefundFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>[];
+        };
+        create: {
+          args: Prisma.RefundCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        createMany: {
+          args: Prisma.RefundCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.RefundCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>[];
+        };
+        delete: {
+          args: Prisma.RefundDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        update: {
+          args: Prisma.RefundUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        deleteMany: {
+          args: Prisma.RefundDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.RefundUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.RefundUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>[];
+        };
+        upsert: {
+          args: Prisma.RefundUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPayload>;
+        };
+        aggregate: {
+          args: Prisma.RefundAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRefund>;
+        };
+        groupBy: {
+          args: Prisma.RefundGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.RefundGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.RefundCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.RefundCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    RefundLine: {
+      payload: Prisma.$RefundLinePayload<ExtArgs>;
+      fields: Prisma.RefundLineFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.RefundLineFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.RefundLineFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        findFirst: {
+          args: Prisma.RefundLineFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.RefundLineFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        findMany: {
+          args: Prisma.RefundLineFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>[];
+        };
+        create: {
+          args: Prisma.RefundLineCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        createMany: {
+          args: Prisma.RefundLineCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.RefundLineCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>[];
+        };
+        delete: {
+          args: Prisma.RefundLineDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        update: {
+          args: Prisma.RefundLineUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        deleteMany: {
+          args: Prisma.RefundLineDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.RefundLineUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.RefundLineUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>[];
+        };
+        upsert: {
+          args: Prisma.RefundLineUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundLinePayload>;
+        };
+        aggregate: {
+          args: Prisma.RefundLineAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRefundLine>;
+        };
+        groupBy: {
+          args: Prisma.RefundLineGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.RefundLineGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.RefundLineCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.RefundLineCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    RefundPayment: {
+      payload: Prisma.$RefundPaymentPayload<ExtArgs>;
+      fields: Prisma.RefundPaymentFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.RefundPaymentFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.RefundPaymentFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        findFirst: {
+          args: Prisma.RefundPaymentFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.RefundPaymentFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        findMany: {
+          args: Prisma.RefundPaymentFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>[];
+        };
+        create: {
+          args: Prisma.RefundPaymentCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        createMany: {
+          args: Prisma.RefundPaymentCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.RefundPaymentCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>[];
+        };
+        delete: {
+          args: Prisma.RefundPaymentDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        update: {
+          args: Prisma.RefundPaymentUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        deleteMany: {
+          args: Prisma.RefundPaymentDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.RefundPaymentUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.RefundPaymentUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>[];
+        };
+        upsert: {
+          args: Prisma.RefundPaymentUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefundPaymentPayload>;
+        };
+        aggregate: {
+          args: Prisma.RefundPaymentAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRefundPayment>;
+        };
+        groupBy: {
+          args: Prisma.RefundPaymentGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.RefundPaymentGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.RefundPaymentCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.RefundPaymentCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
     User: {
       payload: Prisma.$UserPayload<ExtArgs>;
       fields: Prisma.UserFieldRefs;
@@ -1303,6 +1537,7 @@ export const OrderScalarFieldEnum = {
   subtotal: "subtotal",
   taxTotal: "taxTotal",
   total: "total",
+  refundedTotal: "refundedTotal",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
   userId: "userId",
@@ -1368,6 +1603,41 @@ export const PaymentScalarFieldEnum = {
 
 export type PaymentScalarFieldEnum =
   (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum];
+
+export const RefundScalarFieldEnum = {
+  id: "id",
+  total: "total",
+  reason: "reason",
+  createdAt: "createdAt",
+  orderId: "orderId",
+  cashSessionId: "cashSessionId",
+  userId: "userId",
+} as const;
+
+export type RefundScalarFieldEnum =
+  (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum];
+
+export const RefundLineScalarFieldEnum = {
+  id: "id",
+  quantity: "quantity",
+  subtotal: "subtotal",
+  tax: "tax",
+  refundId: "refundId",
+  orderLineId: "orderLineId",
+} as const;
+
+export type RefundLineScalarFieldEnum =
+  (typeof RefundLineScalarFieldEnum)[keyof typeof RefundLineScalarFieldEnum];
+
+export const RefundPaymentScalarFieldEnum = {
+  id: "id",
+  method: "method",
+  amount: "amount",
+  refundId: "refundId",
+} as const;
+
+export type RefundPaymentScalarFieldEnum =
+  (typeof RefundPaymentScalarFieldEnum)[keyof typeof RefundPaymentScalarFieldEnum];
 
 export const UserScalarFieldEnum = {
   id: "id",
@@ -1758,6 +2028,9 @@ export type GlobalOmitConfig = {
   cashSession?: Prisma.CashSessionOmit;
   cashMovement?: Prisma.CashMovementOmit;
   payment?: Prisma.PaymentOmit;
+  refund?: Prisma.RefundOmit;
+  refundLine?: Prisma.RefundLineOmit;
+  refundPayment?: Prisma.RefundPaymentOmit;
   user?: Prisma.UserOmit;
   rolePermission?: Prisma.RolePermissionOmit;
   refreshToken?: Prisma.RefreshTokenOmit;

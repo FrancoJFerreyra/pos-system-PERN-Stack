@@ -15,11 +15,16 @@ import {
   NewOrderLineData,
 } from "./order.types.js";
 
+/** What the sale still amounts to after its refunds. */
+const withNetTotal = <T extends { total: number; refundedTotal: number }>(
+  order: T,
+) => ({ ...order, netTotal: order.total - order.refundedTotal });
+
 export const orderService = {
   async getAll(query: GetAllOrderQuery, role: Role) {
     const { items, total } = await orderRepository.findMany(query);
     return paginate(query, {
-      items: items.map((order) => applyBlindCount(order, role)),
+      items: items.map((order) => applyBlindCount(withNetTotal(order), role)),
       total,
     });
   },
@@ -29,7 +34,7 @@ export const orderService = {
     if (!order) {
       throw new ResourceNotFoundError("Order", { id });
     }
-    return applyBlindCount(order, role);
+    return applyBlindCount(withNetTotal(order), role);
   },
 
   /**
@@ -87,7 +92,7 @@ export const orderService = {
 
     return runInTransaction(async (tx) => {
       const session = await cashSessionService.lockOpenSession(tx);
-      return orderRepository.create(
+      const order = await orderRepository.create(
         {
           ...totals,
           userId,
@@ -99,6 +104,7 @@ export const orderService = {
         },
         tx,
       );
+      return withNetTotal(order);
     });
   },
 };

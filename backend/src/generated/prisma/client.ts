@@ -83,6 +83,21 @@ export type CashMovement = Prisma.CashMovementModel;
  */
 export type Payment = Prisma.PaymentModel;
 /**
+ * Model Refund
+ * Units of a sale given back. Never edited: a mistake is a new sale.
+ */
+export type Refund = Prisma.RefundModel;
+/**
+ * Model RefundLine
+ *
+ */
+export type RefundLine = Prisma.RefundLineModel;
+/**
+ * Model RefundPayment
+ *
+ */
+export type RefundPayment = Prisma.RefundPaymentModel;
+/**
  * Model User
  *
  */

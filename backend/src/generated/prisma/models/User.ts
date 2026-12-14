@@ -280,6 +280,7 @@ export type UserWhereInput = {
   openedSessions?: Prisma.CashSessionListRelationFilter;
   closedSessions?: Prisma.CashSessionListRelationFilter;
   cashMovements?: Prisma.CashMovementListRelationFilter;
+  refunds?: Prisma.RefundListRelationFilter;
 };
 
 export type UserOrderByWithRelationInput = {
@@ -300,6 +301,7 @@ export type UserOrderByWithRelationInput = {
   openedSessions?: Prisma.CashSessionOrderByRelationAggregateInput;
   closedSessions?: Prisma.CashSessionOrderByRelationAggregateInput;
   cashMovements?: Prisma.CashMovementOrderByRelationAggregateInput;
+  refunds?: Prisma.RefundOrderByRelationAggregateInput;
 };
 
 export type UserWhereUniqueInput = Prisma.AtLeast<
@@ -324,6 +326,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<
     openedSessions?: Prisma.CashSessionListRelationFilter;
     closedSessions?: Prisma.CashSessionListRelationFilter;
     cashMovements?: Prisma.CashMovementListRelationFilter;
+    refunds?: Prisma.RefundListRelationFilter;
   },
   "id" | "username" | "email" | "cardRefHash"
 >;
@@ -389,6 +392,7 @@ export type UserCreateInput = {
   openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateInput = {
@@ -409,6 +413,7 @@ export type UserUncheckedCreateInput = {
   openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserUpdateInput = {
@@ -429,6 +434,7 @@ export type UserUpdateInput = {
   openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateInput = {
@@ -450,6 +456,7 @@ export type UserUncheckedUpdateInput = {
   openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 export type UserCreateManyInput = {
@@ -671,6 +678,32 @@ export type UserUpdateOneRequiredWithoutCashMovementsNestedInput = {
   >;
 };
 
+export type UserCreateNestedOneWithoutRefundsInput = {
+  create?: Prisma.XOR<
+    Prisma.UserCreateWithoutRefundsInput,
+    Prisma.UserUncheckedCreateWithoutRefundsInput
+  >;
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefundsInput;
+  connect?: Prisma.UserWhereUniqueInput;
+};
+
+export type UserUpdateOneRequiredWithoutRefundsNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.UserCreateWithoutRefundsInput,
+    Prisma.UserUncheckedCreateWithoutRefundsInput
+  >;
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefundsInput;
+  upsert?: Prisma.UserUpsertWithoutRefundsInput;
+  connect?: Prisma.UserWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.UserUpdateToOneWithWhereWithoutRefundsInput,
+      Prisma.UserUpdateWithoutRefundsInput
+    >,
+    Prisma.UserUncheckedUpdateWithoutRefundsInput
+  >;
+};
+
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role;
 };
@@ -717,6 +750,7 @@ export type UserCreateWithoutOrdersInput = {
   openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -736,6 +770,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -783,6 +818,7 @@ export type UserUpdateWithoutOrdersInput = {
   openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -803,6 +839,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 export type UserCreateWithoutOpenedSessionsInput = {
@@ -821,6 +858,7 @@ export type UserCreateWithoutOpenedSessionsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput;
   closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateWithoutOpenedSessionsInput = {
@@ -840,6 +878,7 @@ export type UserUncheckedCreateWithoutOpenedSessionsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput;
   closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserCreateOrConnectWithoutOpenedSessionsInput = {
@@ -866,6 +905,7 @@ export type UserCreateWithoutClosedSessionsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput;
   openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
   cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateWithoutClosedSessionsInput = {
@@ -885,6 +925,7 @@ export type UserUncheckedCreateWithoutClosedSessionsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput;
   openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
   cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserCreateOrConnectWithoutClosedSessionsInput = {
@@ -932,6 +973,7 @@ export type UserUpdateWithoutOpenedSessionsInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput;
   closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutOpenedSessionsInput = {
@@ -952,6 +994,7 @@ export type UserUncheckedUpdateWithoutOpenedSessionsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput;
   closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUpsertWithoutClosedSessionsInput = {
@@ -991,6 +1034,7 @@ export type UserUpdateWithoutClosedSessionsInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput;
   openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
   cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutClosedSessionsInput = {
@@ -1011,6 +1055,7 @@ export type UserUncheckedUpdateWithoutClosedSessionsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput;
   openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
   cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 export type UserCreateWithoutCashMovementsInput = {
@@ -1029,6 +1074,7 @@ export type UserCreateWithoutCashMovementsInput = {
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput;
   openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateWithoutCashMovementsInput = {
@@ -1048,6 +1094,7 @@ export type UserUncheckedCreateWithoutCashMovementsInput = {
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput;
   openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserCreateOrConnectWithoutCashMovementsInput = {
@@ -1095,6 +1142,7 @@ export type UserUpdateWithoutCashMovementsInput = {
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput;
   openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutCashMovementsInput = {
@@ -1115,6 +1163,115 @@ export type UserUncheckedUpdateWithoutCashMovementsInput = {
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput;
   openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
+};
+
+export type UserCreateWithoutRefundsInput = {
+  username: string;
+  email: string;
+  passwordHash: string;
+  name: string;
+  lastname: string;
+  blocked?: boolean;
+  role?: $Enums.Role;
+  cardRefHash?: string | null;
+  deletedAt?: Date | string | null;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput;
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput;
+  openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
+  closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
+  cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+};
+
+export type UserUncheckedCreateWithoutRefundsInput = {
+  id?: number;
+  username: string;
+  email: string;
+  passwordHash: string;
+  name: string;
+  lastname: string;
+  blocked?: boolean;
+  role?: $Enums.Role;
+  cardRefHash?: string | null;
+  deletedAt?: Date | string | null;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput;
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput;
+  openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
+  closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
+  cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+};
+
+export type UserCreateOrConnectWithoutRefundsInput = {
+  where: Prisma.UserWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.UserCreateWithoutRefundsInput,
+    Prisma.UserUncheckedCreateWithoutRefundsInput
+  >;
+};
+
+export type UserUpsertWithoutRefundsInput = {
+  update: Prisma.XOR<
+    Prisma.UserUpdateWithoutRefundsInput,
+    Prisma.UserUncheckedUpdateWithoutRefundsInput
+  >;
+  create: Prisma.XOR<
+    Prisma.UserCreateWithoutRefundsInput,
+    Prisma.UserUncheckedCreateWithoutRefundsInput
+  >;
+  where?: Prisma.UserWhereInput;
+};
+
+export type UserUpdateToOneWithWhereWithoutRefundsInput = {
+  where?: Prisma.UserWhereInput;
+  data: Prisma.XOR<
+    Prisma.UserUpdateWithoutRefundsInput,
+    Prisma.UserUncheckedUpdateWithoutRefundsInput
+  >;
+};
+
+export type UserUpdateWithoutRefundsInput = {
+  username?: Prisma.StringFieldUpdateOperationsInput | string;
+  email?: Prisma.StringFieldUpdateOperationsInput | string;
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  lastname?: Prisma.StringFieldUpdateOperationsInput | string;
+  blocked?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+  cardRefHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput;
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput;
+  openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
+  closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
+  cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+};
+
+export type UserUncheckedUpdateWithoutRefundsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number;
+  username?: Prisma.StringFieldUpdateOperationsInput | string;
+  email?: Prisma.StringFieldUpdateOperationsInput | string;
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  lastname?: Prisma.StringFieldUpdateOperationsInput | string;
+  blocked?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role;
+  cardRefHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  deletedAt?:
+    Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput;
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput;
+  openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
+  closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
+  cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 export type UserCreateWithoutRefreshTokensInput = {
@@ -1133,6 +1290,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   openedSessions?: Prisma.CashSessionCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundCreateNestedManyWithoutUserInput;
 };
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -1152,6 +1310,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   openedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutOpenedByInput;
   closedSessions?: Prisma.CashSessionUncheckedCreateNestedManyWithoutClosedByInput;
   cashMovements?: Prisma.CashMovementUncheckedCreateNestedManyWithoutUserInput;
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutUserInput;
 };
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -1199,6 +1358,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   openedSessions?: Prisma.CashSessionUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUpdateManyWithoutUserNestedInput;
 };
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -1219,6 +1379,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   openedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutOpenedByNestedInput;
   closedSessions?: Prisma.CashSessionUncheckedUpdateManyWithoutClosedByNestedInput;
   cashMovements?: Prisma.CashMovementUncheckedUpdateManyWithoutUserNestedInput;
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutUserNestedInput;
 };
 
 /**
@@ -1231,6 +1392,7 @@ export type UserCountOutputType = {
   openedSessions: number;
   closedSessions: number;
   cashMovements: number;
+  refunds: number;
 };
 
 export type UserCountOutputTypeSelect<
@@ -1242,6 +1404,7 @@ export type UserCountOutputTypeSelect<
   openedSessions?: boolean | UserCountOutputTypeCountOpenedSessionsArgs;
   closedSessions?: boolean | UserCountOutputTypeCountClosedSessionsArgs;
   cashMovements?: boolean | UserCountOutputTypeCountCashMovementsArgs;
+  refunds?: boolean | UserCountOutputTypeCountRefundsArgs;
 };
 
 /**
@@ -1307,6 +1470,16 @@ export type UserCountOutputTypeCountCashMovementsArgs<
   where?: Prisma.CashMovementWhereInput;
 };
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRefundsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.RefundWhereInput;
+};
+
 export type UserSelect<
   ExtArgs extends runtime.Types.Extensions.InternalArgs =
     runtime.Types.Extensions.DefaultArgs,
@@ -1329,6 +1502,7 @@ export type UserSelect<
     openedSessions?: boolean | Prisma.User$openedSessionsArgs<ExtArgs>;
     closedSessions?: boolean | Prisma.User$closedSessionsArgs<ExtArgs>;
     cashMovements?: boolean | Prisma.User$cashMovementsArgs<ExtArgs>;
+    refunds?: boolean | Prisma.User$refundsArgs<ExtArgs>;
     _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs["result"]["user"]
@@ -1418,6 +1592,7 @@ export type UserInclude<
   openedSessions?: boolean | Prisma.User$openedSessionsArgs<ExtArgs>;
   closedSessions?: boolean | Prisma.User$closedSessionsArgs<ExtArgs>;
   cashMovements?: boolean | Prisma.User$cashMovementsArgs<ExtArgs>;
+  refunds?: boolean | Prisma.User$refundsArgs<ExtArgs>;
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type UserIncludeCreateManyAndReturn<
@@ -1440,6 +1615,7 @@ export type $UserPayload<
     openedSessions: Prisma.$CashSessionPayload<ExtArgs>[];
     closedSessions: Prisma.$CashSessionPayload<ExtArgs>[];
     cashMovements: Prisma.$CashMovementPayload<ExtArgs>[];
+    refunds: Prisma.$RefundPayload<ExtArgs>[];
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -2060,6 +2236,17 @@ export interface Prisma__UserClient<
   ): Prisma.PrismaPromise<
     | runtime.Types.Result.GetResult<
         Prisma.$CashMovementPayload<ExtArgs>,
+        T,
+        "findMany",
+        GlobalOmitOptions
+      >
+    | Null
+  >;
+  refunds<T extends Prisma.User$refundsArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.User$refundsArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$RefundPayload<ExtArgs>,
         T,
         "findMany",
         GlobalOmitOptions
@@ -2703,6 +2890,35 @@ export type User$cashMovementsArgs<
   skip?: number;
   distinct?:
     Prisma.CashMovementScalarFieldEnum | Prisma.CashMovementScalarFieldEnum[];
+};
+
+/**
+ * User.refunds
+ */
+export type User$refundsArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the Refund
+   */
+  select?: Prisma.RefundSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the Refund
+   */
+  omit?: Prisma.RefundOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundInclude<ExtArgs> | null;
+  where?: Prisma.RefundWhereInput;
+  orderBy?:
+    | Prisma.RefundOrderByWithRelationInput
+    | Prisma.RefundOrderByWithRelationInput[];
+  cursor?: Prisma.RefundWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[];
 };
 
 /**
