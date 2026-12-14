@@ -6,7 +6,7 @@ import { Button } from "@/shared/components/button/Button";
 import Modal from "@/shared/components/dialog/Modal";
 import Text from "@/shared/components/text/Text";
 import { formatDateTime } from "@/shared/utils/date.utils";
-import { actorName } from "../utils/actor.utils";
+import { actorName } from "@/shared/utils/actor.utils";
 
 type Props = {
   /** `null` keeps the modal closed. */

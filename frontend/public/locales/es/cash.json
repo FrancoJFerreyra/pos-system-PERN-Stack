@@ -57,5 +57,35 @@
     "shortage": "Faltante",
     "surplus": "Sobrante",
     "done": "Listo"
+  },
+  "movements": {
+    "title": "Movimientos de caja",
+    "fields": {
+      "type": "Tipo",
+      "amount": "Importe",
+      "reason": "Motivo"
+    },
+    "type": {
+      "IN": "Ingreso",
+      "OUT": "Retiro"
+    },
+    "record": "Registrar movimiento",
+    "empty": "Todavía no hay movimientos.",
+    "loadError": "No se pudieron cargar los movimientos",
+    "errors": {
+      "amount": {
+        "invalid": "Ingresa un importe válido",
+        "min": "El importe debe ser mayor que cero",
+        "max": "El importe es demasiado grande"
+      },
+      "reason": {
+        "required": "Indica el motivo",
+        "max": "Usa 200 caracteres como máximo"
+      }
+    },
+    "toast": {
+      "recorded": "Movimiento registrado",
+      "error": "No se pudo registrar el movimiento"
+    }
   }
 }

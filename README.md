@@ -33,7 +33,7 @@ Current modules:
 - **Auth:** Password and card login, rotating refresh tokens, session revocation.
 - **Users and permissions:** User administration and a per-role permission matrix.
 - **Orders:** Order creation with server-side pricing and tax.
-- **Cash sessions:** Opening the cash register and closing it with a blind drawer count.
+- **Cash sessions:** Opening the cash register, recording cash put in or taken out, and closing it with a blind drawer count.
 - **History:** Sales and cash sessions, filtered by status and date, with who sold, opened and closed.
 - **Shared:** Configuration, database, utilities.
 
@@ -214,7 +214,9 @@ Each line stores a snapshot of the product name, SKU, price and tax rate, so lat
 - `GET /api/cash-sessions/:id` — One session with its count (`expectedCash` and `difference` are empty while it is open). Needs `cash:view`; `?populate=openedBy,closedBy` adds the users.
 - `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one; `?from=&to=` keep the sessions opened in that range. Needs `cash:view`; `orders:manage` is also enough when asking for `?status=OPEN`, so a sale can find the session.
 - `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
-- `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. Every session records who opened it (`openedById`) and who closed it (`closedById`, empty while open); `?populate=openedBy,closedBy` on the list adds those users (`id`, `username`, `name`, `lastname` only). The response adds `expectedCash` (opening float plus cash payments) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
+- `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. Every session records who opened it (`openedById`) and who closed it (`closedById`, empty while open); `?populate=openedBy,closedBy` on the list adds those users (`id`, `username`, `name`, `lastname` only). The response adds `expectedCash` (opening float plus cash payments, plus cash put in, minus cash taken out) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
+- `POST /api/cash-sessions/:id/movements` — Record cash put into or taken out of the drawer with `{ "type": "IN" | "OUT", "amount", "reason" }` (cents; reason up to 200 characters). Needs `cash:manage` and an open session (409 once closed). Movements are never edited or deleted, and a withdrawal has no cap: refusing one would reveal the expected cash.
+- `GET /api/cash-sessions/:id/movements` — The movements of a session, newest first; `?populate=user` adds who recorded each. Needs `cash:view`.
 
 Closing is final and any difference is recorded. The count is blind: the expected cash is only revealed once the session is closed. See [ADR 0001](docs/adr/0001-single-open-cash-session.md) and [ADR 0003](docs/adr/0003-blind-cash-count.md).
 
@@ -297,7 +299,7 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Add an audit trail of sales, cash movements and user sessions.
-- Add manual cash movements and refunds.
+- Add refunds.
 - Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.

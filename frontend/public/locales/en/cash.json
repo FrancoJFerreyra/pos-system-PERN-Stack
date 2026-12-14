@@ -57,5 +57,35 @@
     "shortage": "Shortage",
     "surplus": "Surplus",
     "done": "Done"
+  },
+  "movements": {
+    "title": "Cash movements",
+    "fields": {
+      "type": "Type",
+      "amount": "Amount",
+      "reason": "Reason"
+    },
+    "type": {
+      "IN": "Cash in",
+      "OUT": "Cash out"
+    },
+    "record": "Record movement",
+    "empty": "No movements yet.",
+    "loadError": "Could not load the movements",
+    "errors": {
+      "amount": {
+        "invalid": "Enter a valid amount",
+        "min": "The amount must be above zero",
+        "max": "The amount is too large"
+      },
+      "reason": {
+        "required": "Say why",
+        "max": "Use 200 characters at most"
+      }
+    },
+    "toast": {
+      "recorded": "Movement recorded",
+      "error": "Could not record the movement"
+    }
   }
 }
