@@ -267,6 +267,14 @@ Example response (`404 Not Found`):
 
 ## Testing
 
+The frontend uses [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) on jsdom: pure logic, hooks and components, driven through what the user sees. No backend needed.
+
+```bash
+cd frontend
+yarn test        # once
+yarn test:watch  # on every change
+```
+
 The backend uses [Vitest](https://vitest.dev) with two levels:
 
 - **Unit** (`*.test.ts`): services with a mocked repository, schemas and error mapping. No database needed.

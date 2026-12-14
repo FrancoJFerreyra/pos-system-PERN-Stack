@@ -1,0 +1,25 @@
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import { afterEach } from "vitest";
+import common from "../../public/locales/en/common.json";
+import sales from "../../public/locales/en/sales.json";
+
+// The real English strings, loaded up front instead of over HTTP.
+await i18n.use(initReactI18next).init({
+  lng: "en",
+  defaultNS: "common",
+  resources: { en: { common, sales } },
+  interpolation: { escapeValue: false },
+});
+
+// jsdom has no layout, so it lacks these; Ark UI popovers call both.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+Element.prototype.scrollTo = () => {};
+
+afterEach(cleanup);
