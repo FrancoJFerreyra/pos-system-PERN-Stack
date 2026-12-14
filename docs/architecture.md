@@ -387,7 +387,13 @@ with `?populate=lines,payments`.
 
 React 19, Vite, Tailwind v4, React Query, Zustand, React Router. Server data goes
 through `shared/hooks/useResource.ts`, which calls `/api/<resource>`, expects the
-`{ data }` envelope and normalizes failures into `ApiError`.
+`{ data }` envelope and normalizes failures into `ApiError`. Lists are paginated
+([ADR 0008](adr/0008-lists-are-always-paginated.md)): `useList` reads the first
+page and `useInfiniteList` follows the pages, which the screens end with a
+`LoadMoreButton`. The cart is persisted, so on entering it (and after a rejected
+sale) `useCartRefresh` asks the API for the cart's own products with
+`?ids=`, tells the employee what changed price or is no longer available, and
+only then updates the cart.
 
 ### 8.1 Where the session lives
 

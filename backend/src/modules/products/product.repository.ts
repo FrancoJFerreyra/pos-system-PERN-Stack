@@ -23,6 +23,10 @@ function buildWhereQuery(query: GetAllProductQuery): ProductWhereInput {
     where.sku = query.sku;
   }
 
+  if (query.ids) {
+    where.id = { in: query.ids };
+  }
+
   if (query.isActive !== undefined) {
     where.isActive = query.isActive;
   }

@@ -4,6 +4,19 @@ export type EntityDefault = {
   updatedAt: string;
 };
 
+/** What a list answers besides its rows: where this page sits in the whole. */
+export type ListMeta = {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+};
+
+export type Page<T> = {
+  items: T[];
+  meta: ListMeta;
+};
+
 export const ErrorStatusCode = {
   BAD_REQUEST: 400,
   NOT_FOUND: 404,

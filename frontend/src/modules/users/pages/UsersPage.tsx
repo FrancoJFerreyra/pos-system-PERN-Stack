@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { Button } from "@/shared/components/button/Button";
+import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import Container from "@/shared/components/container/Container";
 import Modal from "@/shared/components/dialog/Modal";
 import PageTitle from "@/shared/components/page/PageTitle";
@@ -20,7 +21,7 @@ const UsersPage = () => {
   const navigate = useNavigate();
   const currentUserId = useAuthStore((state) => state.user?.id);
   const [userToRemove, setUserToRemove] = useState<User | null>(null);
-  const { useList, useRemove } = useUsers({
+  const { useInfiniteList, useRemove } = useUsers({
     onRemoveSuccess: () => {
       showSuccessToast(t("toast.success.remove"));
     },
@@ -28,7 +29,8 @@ const UsersPage = () => {
       showErrorToast(getUserErrorMessage(t, error));
     },
   });
-  const { data, isError } = useList();
+  const { items, isError, hasNextPage, isFetching, fetchNextPage } =
+    useInfiniteList();
   const { mutate: removeUser } = useRemove();
 
   const closeConfirmation = () => setUserToRemove(null);
@@ -55,7 +57,7 @@ const UsersPage = () => {
         </Text>
       )}
       <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {data?.map((user) => (
+        {items?.map((user) => (
           <li key={user.id}>
             <UserCard
               user={user}
@@ -66,6 +68,11 @@ const UsersPage = () => {
           </li>
         ))}
       </ul>
+      <LoadMoreButton
+        hasNextPage={hasNextPage}
+        isFetching={isFetching}
+        onClick={() => void fetchNextPage()}
+      />
       <Modal
         open={userToRemove !== null}
         title={t("remove.title")}

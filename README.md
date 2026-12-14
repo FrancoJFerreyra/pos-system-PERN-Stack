@@ -182,7 +182,7 @@ At least one active admin always remains, and nobody blocks, demotes or deletes 
 
 ### Products
 
-- `GET /api/products` — List all products.
+- `GET /api/products` — List products, paginated. Filters: `name`, `sku`, `categoryId`, `isActive`, `minPrice`, `maxPrice` and `ids` (`?ids=1,5,9`, up to 100: the products a client already holds, inactive ones included; unknown ids are skipped).
 - `GET /api/products/:id` — Get a product by ID.
 - `POST /api/products` — Create a new product.
 - `PUT /api/products/:id` — Update a product.

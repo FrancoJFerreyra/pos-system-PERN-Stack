@@ -1,4 +1,8 @@
-import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
+import {
+  MAX_AMOUNT_IN_CENTS,
+  MAX_ID,
+  MAX_IDS_PER_QUERY,
+} from "@/common/validations/limits.js";
 import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { z } from "zod";
@@ -20,6 +24,15 @@ const isActiveSchema = z.coerce.boolean().optional();
 const isActiveQuerySchema = z
   .enum(["true", "false"])
   .transform((value) => value === "true")
+  .optional();
+
+// `?ids=1,5,9`: the products a client already holds, to refresh them.
+const idsQuerySchema = z
+  .string()
+  .transform((value) => value.split(",").map((id) => id.trim()))
+  .pipe(z.array(z.string().regex(/^\d+$/)).min(1).max(MAX_IDS_PER_QUERY))
+  .transform((ids) => ids.map(Number))
+  .pipe(z.array(z.number().int().positive().max(MAX_ID)))
   .optional();
 
 export const createProductSchema = z.object({
@@ -45,6 +58,7 @@ export const updateProductSchema = z.object({
 export const getAllProductQuerySchema = z
   .object({
     categoryId: z.coerce.number().int().positive().optional(),
+    ids: idsQuerySchema,
     isActive: isActiveQuerySchema,
     maxPrice: priceSchema.optional(),
     minPrice: priceSchema.optional(),
