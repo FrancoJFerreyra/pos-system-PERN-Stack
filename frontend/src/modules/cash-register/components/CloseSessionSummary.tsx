@@ -3,15 +3,11 @@ import AmountRow from "@/shared/components/amount/AmountRow";
 import { Button } from "@/shared/components/button/Button";
 import Text from "@/shared/components/text/Text";
 import type { ClosedCashSession } from "../types/cash-session";
+import { differenceKey } from "../utils/difference.utils";
 
 type Props = {
   session: ClosedCashSession;
   onDone: () => void;
-};
-
-const differenceKey = (difference: number) => {
-  if (difference === 0) return "summary.balanced";
-  return difference < 0 ? "summary.shortage" : "summary.surplus";
 };
 
 const CloseSessionSummary = ({ session, onDone }: Props) => {

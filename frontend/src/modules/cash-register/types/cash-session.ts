@@ -1,3 +1,5 @@
+import type { Actor } from "@/shared/types/api";
+
 export type CashSessionStatus = "OPEN" | "CLOSED";
 
 export type CashSession = {
@@ -10,6 +12,9 @@ export type CashSession = {
   /** Only known once closed, so the drawer is counted blind. */
   expectedCash: number | null;
   difference: number | null;
+  /** With `?populate=openedBy,closedBy`; `null` when nobody was recorded. */
+  openedBy?: Actor | null;
+  closedBy?: Actor | null;
 };
 
 export type ClosedCashSession = CashSession & {

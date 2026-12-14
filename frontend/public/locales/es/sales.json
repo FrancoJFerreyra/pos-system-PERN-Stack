@@ -34,5 +34,23 @@
     "paymentsHidden": "El detalle de los pagos se oculta hasta que se cierre la caja.",
     "loadError": "No se pudo cargar la venta",
     "close": "Cerrar"
+  },
+  "cashHistory": {
+    "title": "Historial de caja",
+    "empty": "No se encontraron sesiones de caja.",
+    "loadError": "No se pudieron cargar las sesiones de caja",
+    "statusLabel": "Estado",
+    "status": {
+      "OPEN": "Abierta",
+      "CLOSED": "Cerrada"
+    },
+    "openedBy": "Apertura",
+    "closedBy": "Cierre",
+    "countPending": "El arqueo se muestra cuando se cierra la caja."
+  },
+  "cashSession": {
+    "title": "Sesión de caja #{{id}}",
+    "sales": "Ventas de esta sesión",
+    "loadError": "No se pudo cargar la sesión de caja"
   }
 }

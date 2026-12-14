@@ -34,5 +34,23 @@
     "paymentsHidden": "Payment details are hidden until the register is closed.",
     "loadError": "Could not load the sale",
     "close": "Close"
+  },
+  "cashHistory": {
+    "title": "Cash history",
+    "empty": "No cash sessions found.",
+    "loadError": "Could not load the cash sessions",
+    "statusLabel": "Status",
+    "status": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "openedBy": "Opened",
+    "closedBy": "Closed",
+    "countPending": "The count is shown once the register is closed."
+  },
+  "cashSession": {
+    "title": "Cash session #{{id}}",
+    "sales": "Sales of this session",
+    "loadError": "Could not load the cash session"
   }
 }

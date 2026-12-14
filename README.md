@@ -34,6 +34,7 @@ Current modules:
 - **Users and permissions:** User administration and a per-role permission matrix.
 - **Orders:** Order creation with server-side pricing and tax.
 - **Cash sessions:** Opening the cash register and closing it with a blind drawer count.
+- **History:** Sales and cash sessions, filtered by status and date, with who sold, opened and closed.
 - **Shared:** Configuration, database, utilities.
 
 Future modules will include:
@@ -49,6 +50,7 @@ Future modules will include:
 - User administration and role permissions, with screens filtered to match.
 - Product CRUD.
 - Category CRUD.
+- Sales history with sale detail, and cash session history with each drawer count.
 - Relations loaded on demand with `?populate=category`.
 - Navigation sidebar layout and i18n (English and Spanish).
 - Input validation with Zod.
@@ -135,6 +137,7 @@ pos-system/
         catalog/             # products and categories features
         cart/
         cash-register/
+        sales/               # sales and cash session history
         auth/
         users/
         permissions/
@@ -286,7 +289,7 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Add an audit trail of sales, cash movements and user sessions.
-- Add a cash session history, manual cash movements and refunds.
+- Add manual cash movements and refunds.
 - Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.

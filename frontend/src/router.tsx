@@ -16,6 +16,8 @@ import MainLayout from "./shared/components/layout/MainLayout";
 import CartPage from "./modules/cart/pages/CartPage";
 import CashRegisterPage from "./modules/cash-register/pages/CashRegisterPage";
 import SalesPage from "./modules/sales/pages/SalesPage";
+import CashHistoryPage from "./modules/sales/pages/CashHistoryPage";
+import CashSessionDetailPage from "./modules/sales/pages/CashSessionDetailPage";
 
 const router = createBrowserRouter([
   {
@@ -79,6 +81,21 @@ const router = createBrowserRouter([
               {
                 path: "sales",
                 element: <SalesPage />,
+              },
+            ],
+          },
+          {
+            element: (
+              <RequirePermission permissions={VIEW_PERMISSIONS.cashHistory} />
+            ),
+            children: [
+              {
+                path: "sales/cash-history",
+                element: <CashHistoryPage />,
+              },
+              {
+                path: "sales/cash-history/:id",
+                element: <CashSessionDetailPage />,
               },
             ],
           },
