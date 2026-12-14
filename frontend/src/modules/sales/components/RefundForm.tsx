@@ -27,8 +27,12 @@ const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
   const { t } = useTranslation("sales");
   const [units, setUnits] = useState<Units>({});
   const [reason, setReason] = useState("");
-  /** `null` until typed: cash then covers as much of the refund as it can. */
-  const [typedCash, setTypedCash] = useState<number | null>(null);
+  /**
+   * Euros as typed. `null` until then, so cash covers as much of the refund as
+   * it can; `""` while the field is empty, which must stay empty: writing a 0
+   * back into it would glue the next keystrokes to "0.00".
+   */
+  const [typedCash, setTypedCash] = useState<number | "" | null>(null);
 
   const { available } = refundable;
   const lines = refundable.lines.filter((line) => line.quantity > 0);
@@ -46,10 +50,13 @@ const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
         Number.isInteger(quantity) && quantity > 0 && quantity <= left,
     );
   const total = unitsAreValid ? refundTotal(lines, units) : 0;
-  const cash = typedCash ?? Math.min(total, available.CASH);
+  const autoCash = Math.min(total, available.CASH);
+  const cash =
+    typedCash === null ? autoCash : typedCash === "" ? 0 : toCents(typedCash);
   const card = total - cash;
   const canSubmit =
     unitsAreValid &&
+    typedCash !== "" &&
     reason.trim() !== "" &&
     cash >= 0 &&
     cash <= available.CASH &&
@@ -105,9 +112,9 @@ const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
         </span>
         <InputNumber
           formatOptions={{ style: "currency", currency: "EUR" }}
-          value={cash / 100}
-          onChange={(event) =>
-            setTypedCash(toCents(Number(event.target.value)))
+          value={typedCash === "" ? "" : cash / 100}
+          onChange={({ target: { value } }) =>
+            setTypedCash(value === "" ? "" : Number(value))
           }
         />
       </label>

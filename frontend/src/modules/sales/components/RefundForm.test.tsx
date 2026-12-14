@@ -67,6 +67,19 @@ describe("RefundForm", () => {
     ]);
   });
 
+  // Writing "0.00" back into a cleared field made the next keys append to it.
+  it("leaves a cleared cash field empty until an amount is typed", async () => {
+    const { user } = renderForm();
+    await user.type(units(), "1");
+    await user.type(reason(), "Stale");
+
+    await user.clear(cash());
+    await user.tab();
+
+    expect(cash()).toHaveValue("");
+    expect(submit()).toBeDisabled();
+  });
+
   it("cannot be sent with no units, no reason or too much cash", async () => {
     const { user } = renderForm();
     expect(submit()).toBeDisabled();
