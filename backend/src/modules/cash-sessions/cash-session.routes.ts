@@ -7,6 +7,14 @@ import {
 import { validateBody } from "@/middlewares/validate-body.js";
 import { validateQuery } from "@/middlewares/validate-query.js";
 import {
+  createCashMovement,
+  getCashMovements,
+} from "./cash-movement.controller.js";
+import {
+  createCashMovementSchema,
+  getAllCashMovementQuerySchema,
+} from "./cash-movement.schemas.js";
+import {
   closeCashSession,
   getAllCashSessions,
   getCashSessionById,
@@ -56,6 +64,19 @@ router.post(
   requirePermission("cash:manage"),
   validateBody(closeCashSessionSchema),
   closeCashSession,
+);
+
+router.get(
+  "/:id/movements",
+  requirePermission("cash:view"),
+  validateQuery(getAllCashMovementQuerySchema),
+  getCashMovements,
+);
+router.post(
+  "/:id/movements",
+  requirePermission("cash:manage"),
+  validateBody(createCashMovementSchema),
+  createCashMovement,
 );
 
 export default router;

@@ -432,6 +432,7 @@ export const ModelName = {
   Order: "Order",
   OrderLine: "OrderLine",
   CashSession: "CashSession",
+  CashMovement: "CashMovement",
   Payment: "Payment",
   User: "User",
   RolePermission: "RolePermission",
@@ -463,6 +464,7 @@ export type TypeMap<
       | "order"
       | "orderLine"
       | "cashSession"
+      | "cashMovement"
       | "payment"
       | "user"
       | "rolePermission"
@@ -846,6 +848,82 @@ export type TypeMap<
           args: Prisma.CashSessionCountArgs<ExtArgs>;
           result:
             | runtime.Types.Utils.Optional<Prisma.CashSessionCountAggregateOutputType>
+            | number;
+        };
+      };
+    };
+    CashMovement: {
+      payload: Prisma.$CashMovementPayload<ExtArgs>;
+      fields: Prisma.CashMovementFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.CashMovementFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.CashMovementFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        findFirst: {
+          args: Prisma.CashMovementFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.CashMovementFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        findMany: {
+          args: Prisma.CashMovementFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>[];
+        };
+        create: {
+          args: Prisma.CashMovementCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        createMany: {
+          args: Prisma.CashMovementCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.CashMovementCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>[];
+        };
+        delete: {
+          args: Prisma.CashMovementDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        update: {
+          args: Prisma.CashMovementUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        deleteMany: {
+          args: Prisma.CashMovementDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.CashMovementUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.CashMovementUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>[];
+        };
+        upsert: {
+          args: Prisma.CashMovementUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CashMovementPayload>;
+        };
+        aggregate: {
+          args: Prisma.CashMovementAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCashMovement>;
+        };
+        groupBy: {
+          args: Prisma.CashMovementGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.CashMovementGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.CashMovementCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.CashMovementCountAggregateOutputType>
             | number;
         };
       };
@@ -1265,6 +1343,19 @@ export const CashSessionScalarFieldEnum = {
 export type CashSessionScalarFieldEnum =
   (typeof CashSessionScalarFieldEnum)[keyof typeof CashSessionScalarFieldEnum];
 
+export const CashMovementScalarFieldEnum = {
+  id: "id",
+  type: "type",
+  amount: "amount",
+  reason: "reason",
+  createdAt: "createdAt",
+  cashSessionId: "cashSessionId",
+  userId: "userId",
+} as const;
+
+export type CashMovementScalarFieldEnum =
+  (typeof CashMovementScalarFieldEnum)[keyof typeof CashMovementScalarFieldEnum];
+
 export const PaymentScalarFieldEnum = {
   id: "id",
   method: "method",
@@ -1442,6 +1533,20 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<
   $PrismaModel,
   "BigInt[]"
 >;
+
+/**
+ * Reference to a field of type 'CashMovementType'
+ */
+export type EnumCashMovementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
+  $PrismaModel,
+  "CashMovementType"
+>;
+
+/**
+ * Reference to a field of type 'CashMovementType[]'
+ */
+export type ListEnumCashMovementTypeFieldRefInput<$PrismaModel> =
+  FieldRefInputType<$PrismaModel, "CashMovementType[]">;
 
 /**
  * Reference to a field of type 'PaymentMethod'
@@ -1651,6 +1756,7 @@ export type GlobalOmitConfig = {
   order?: Prisma.OrderOmit;
   orderLine?: Prisma.OrderLineOmit;
   cashSession?: Prisma.CashSessionOmit;
+  cashMovement?: Prisma.CashMovementOmit;
   payment?: Prisma.PaymentOmit;
   user?: Prisma.UserOmit;
   rolePermission?: Prisma.RolePermissionOmit;

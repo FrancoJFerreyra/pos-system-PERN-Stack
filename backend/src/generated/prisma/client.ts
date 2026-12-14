@@ -73,6 +73,11 @@ export type OrderLine = Prisma.OrderLineModel;
  */
 export type CashSession = Prisma.CashSessionModel;
 /**
+ * Model CashMovement
+ * Cash put into or taken out of the drawer outside a sale. Never edited.
+ */
+export type CashMovement = Prisma.CashMovementModel;
+/**
  * Model Payment
  *
  */

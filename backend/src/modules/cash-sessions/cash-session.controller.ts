@@ -3,9 +3,8 @@ import {
   GetByIdHandler,
   PostHandler,
 } from "@/common/http/route-handler-types.js";
-import { ValidationError } from "@/lib/errors.js";
 import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
-import { cashSessionIdSchema } from "./cash-session.schemas.js";
+import { parseCashSessionId } from "./cash-session.schemas.js";
 import { cashSessionService } from "./cash-session.service.js";
 import {
   CloseCashSessionData,
@@ -25,12 +24,8 @@ const getAllCashSessions: GetAllHandler<GetAllCashSessionQuery> = async (
 };
 
 const getCashSessionById: GetByIdHandler = async (req, res) => {
-  const id = cashSessionIdSchema.safeParse(req.params.id);
-  if (!id.success) {
-    throw new ValidationError("Invalid cash session id.");
-  }
   const session = await cashSessionService.getById(
-    id.data,
+    parseCashSessionId(req.params.id),
     req.validatedQuery as GetByIdCashSessionQuery,
   );
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
@@ -46,16 +41,9 @@ const closeCashSession: PostHandler<CloseCashSessionData> = async (
   req,
   res,
 ) => {
-  const id = cashSessionIdSchema.safeParse((req.params as { id: string }).id);
-  if (!id.success) {
-    throw new ValidationError("Invalid cash session id.");
-  }
+  const id = parseCashSessionId((req.params as { id: string }).id);
   const { data } = req.body;
-  const session = await cashSessionService.close(
-    id.data,
-    data,
-    req.auth!.user.id,
-  );
+  const session = await cashSessionService.close(id, data, req.auth!.user.id);
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 

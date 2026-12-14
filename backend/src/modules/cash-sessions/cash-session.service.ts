@@ -7,6 +7,7 @@ import {
 } from "@/lib/errors.js";
 import { runInTransaction } from "@/lib/prisma.js";
 import { paymentService } from "../orders/payment.service.js";
+import { cashMovementRepository } from "./cash-movement.repository.js";
 import { cashSessionRepository } from "./cash-session.repository.js";
 import {
   CloseCashSessionData,
@@ -14,6 +15,19 @@ import {
   GetByIdCashSessionQuery,
   OpenCashSessionData,
 } from "./cash-session.types.js";
+
+const assertOpen = <T extends { status: string }>(
+  session: T | null,
+  id: number,
+) => {
+  if (!session) {
+    throw new ResourceNotFoundError("CashSession", { id });
+  }
+  if (session.status !== "OPEN") {
+    throw new ConflictError("The cash session is already closed.");
+  }
+  return session;
+};
 
 export const cashSessionService = {
   async getAll(query: GetAllCashSessionQuery) {
@@ -35,6 +49,11 @@ export const cashSessionService = {
       throw new ConflictError("There is no open cash session.");
     }
     return session;
+  },
+
+  /** `lockOpenSession` for callers that name the session. */
+  async lockOpenSessionById(id: number, tx: Prisma.TransactionClient) {
+    return assertOpen(await cashSessionRepository.lockByIdShared(tx, id), id);
   },
 
   /**
@@ -59,16 +78,14 @@ export const cashSessionService = {
     userId: number,
   ) {
     return runInTransaction(async (tx) => {
-      const session = await cashSessionRepository.lockById(tx, id);
-      if (!session) {
-        throw new ResourceNotFoundError("CashSession", { id });
-      }
-      if (session.status !== "OPEN") {
-        throw new ConflictError("The cash session is already closed.");
-      }
+      const session = assertOpen(
+        await cashSessionRepository.lockById(tx, id),
+        id,
+      );
 
       const cashSales = await paymentService.getCashTotal(id, tx);
-      const expectedCash = session.openingFloat + cashSales;
+      const movements = await cashMovementRepository.sumNet(id, tx);
+      const expectedCash = session.openingFloat + cashSales + movements;
 
       return cashSessionRepository.close(
         tx,

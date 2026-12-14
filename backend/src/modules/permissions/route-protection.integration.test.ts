@@ -25,6 +25,8 @@ const protectedRoutes: [Verb, string, string][] = [
   ["post", "/api/orders", "orders:manage"],
   ["post", "/api/cash-sessions", "cash:manage"],
   ["post", "/api/cash-sessions/1/close", "cash:manage"],
+  ["get", "/api/cash-sessions/1/movements", "cash:view"],
+  ["post", "/api/cash-sessions/1/movements", "cash:manage"],
 ];
 
 const call = (verb: Verb, path: string, authorization?: string) => {
