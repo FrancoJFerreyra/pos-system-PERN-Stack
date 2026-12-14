@@ -30,7 +30,7 @@ export const orderService = {
    * Prices each line from the current product data, stores it as a snapshot and
    * settles the order against the open cash session, all or nothing.
    */
-  async create({ lines, payments }: CreateOrderData) {
+  async create({ lines, payments }: CreateOrderData, userId: number) {
     const products = await productService.getByIds(
       lines.map((line) => line.productId),
     );
@@ -84,6 +84,7 @@ export const orderService = {
       return orderRepository.create(
         {
           ...totals,
+          userId,
           lines: orderLines,
           payments: payments.map((payment) => ({
             ...payment,

@@ -34,17 +34,17 @@ describe("cashSessionService", () => {
     it("creates the session when none is open", async () => {
       repository.findOpen.mockResolvedValue(null);
 
-      await cashSessionService.open({ openingFloat: 500 });
+      await cashSessionService.open({ openingFloat: 500 }, 7);
 
       expect(repository.findOpen).toHaveBeenCalled();
-      expect(repository.create).toHaveBeenCalledWith({ openingFloat: 500 });
+      expect(repository.create).toHaveBeenCalledWith({ openingFloat: 500 }, 7);
     });
 
     it("throws UniqueConstraintError when a session is already open", async () => {
       repository.findOpen.mockResolvedValue({ id: 1 } as never);
 
       await expect(
-        cashSessionService.open({ openingFloat: 500 }),
+        cashSessionService.open({ openingFloat: 500 }, 7),
       ).rejects.toBeInstanceOf(UniqueConstraintError);
       expect(repository.create).not.toHaveBeenCalled();
     });
@@ -59,20 +59,21 @@ describe("cashSessionService", () => {
       });
       vi.mocked(paymentService.getCashTotal).mockResolvedValue(500);
 
-      await cashSessionService.close(1, { countedCash: 1400 });
+      await cashSessionService.close(1, { countedCash: 1400 }, 7);
 
-      expect(repository.close).toHaveBeenCalledWith({}, 1, {
-        countedCash: 1400,
-        expectedCash: 1500,
-        difference: -100,
-      });
+      expect(repository.close).toHaveBeenCalledWith(
+        {},
+        1,
+        { countedCash: 1400, expectedCash: 1500, difference: -100 },
+        7,
+      );
     });
 
     it("throws ResourceNotFoundError for an unknown session", async () => {
       repository.lockById.mockResolvedValue(null);
 
       await expect(
-        cashSessionService.close(1, { countedCash: 0 }),
+        cashSessionService.close(1, { countedCash: 0 }, 7),
       ).rejects.toBeInstanceOf(ResourceNotFoundError);
       expect(repository.close).not.toHaveBeenCalled();
     });
@@ -85,7 +86,7 @@ describe("cashSessionService", () => {
       });
 
       await expect(
-        cashSessionService.close(1, { countedCash: 0 }),
+        cashSessionService.close(1, { countedCash: 0 }, 7),
       ).rejects.toBeInstanceOf(ConflictError);
       expect(repository.close).not.toHaveBeenCalled();
     });

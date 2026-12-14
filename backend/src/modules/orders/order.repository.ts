@@ -3,6 +3,7 @@ import { toSkipTake } from "@/common/http/pagination.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
 import { OrderWhereInput } from "@/generated/prisma/models.js";
+import { ORDER_ACTOR_RELATIONS } from "./order.schemas.js";
 import {
   GetAllOrderQuery,
   GetByIdOrderQuery,
@@ -21,7 +22,7 @@ function buildWhereQuery(query: GetAllOrderQuery): OrderWhereInput {
 
 export const orderRepository = {
   async findMany(query: GetAllOrderQuery) {
-    const include = buildIncludeQuery(query.populate);
+    const include = buildIncludeQuery(query.populate, ORDER_ACTOR_RELATIONS);
     const where = buildWhereQuery(query);
     const [items, total] = await prisma.$transaction([
       prisma.order.findMany({
@@ -36,7 +37,7 @@ export const orderRepository = {
   },
 
   async findById(id: number, query: GetByIdOrderQuery) {
-    const include = buildIncludeQuery(query.populate);
+    const include = buildIncludeQuery(query.populate, ORDER_ACTOR_RELATIONS);
     return prisma.order.findUnique({ where: { id }, include });
   },
 

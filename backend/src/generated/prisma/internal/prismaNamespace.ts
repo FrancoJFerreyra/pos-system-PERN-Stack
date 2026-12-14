@@ -1227,6 +1227,7 @@ export const OrderScalarFieldEnum = {
   total: "total",
   createdAt: "createdAt",
   updatedAt: "updatedAt",
+  userId: "userId",
 } as const;
 
 export type OrderScalarFieldEnum =
@@ -1257,6 +1258,8 @@ export const CashSessionScalarFieldEnum = {
   countedCash: "countedCash",
   expectedCash: "expectedCash",
   difference: "difference",
+  openedById: "openedById",
+  closedById: "closedById",
 } as const;
 
 export type CashSessionScalarFieldEnum =

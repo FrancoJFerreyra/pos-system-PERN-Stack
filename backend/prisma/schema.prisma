@@ -58,9 +58,14 @@ model Order {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
+  /// Who made the sale; empty for orders from before sellers were recorded.
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+
   lines    OrderLine[]
   payments Payment[]
 
+  @@index([userId])
   @@map("orders")
 }
 
@@ -103,8 +108,17 @@ model CashSession {
   expectedCash BigInt?
   difference   BigInt?
 
+  /// Who opened and who closed the register; `closedById` is empty while open,
+  /// and both are empty for sessions from before users were recorded.
+  openedById Int?
+  openedBy   User? @relation("CashSessionOpenedBy", fields: [openedById], references: [id], onDelete: Restrict)
+  closedById Int?
+  closedBy   User? @relation("CashSessionClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+
   payments Payment[]
 
+  @@index([openedById])
+  @@index([closedById])
   @@map("cash_sessions")
 }
 
@@ -153,7 +167,10 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  refreshTokens RefreshToken[]
+  refreshTokens  RefreshToken[]
+  orders         Order[]
+  openedSessions CashSession[]  @relation("CashSessionOpenedBy")
+  closedSessions CashSession[]  @relation("CashSessionClosedBy")
 
   @@map("users")
 }

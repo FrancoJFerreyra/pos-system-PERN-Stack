@@ -24,7 +24,7 @@ const getAllCashSessions: GetAllHandler<GetAllCashSessionQuery> = async (
 
 const openCashSession: PostHandler<OpenCashSessionData> = async (req, res) => {
   const { data } = req.body;
-  const session = await cashSessionService.open(data);
+  const session = await cashSessionService.open(data, req.auth!.user.id);
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 
@@ -37,7 +37,11 @@ const closeCashSession: PostHandler<CloseCashSessionData> = async (
     throw new ValidationError("Invalid cash session id.");
   }
   const { data } = req.body;
-  const session = await cashSessionService.close(id.data, data);
+  const session = await cashSessionService.close(
+    id.data,
+    data,
+    req.auth!.user.id,
+  );
   res.status(SUCCESS_STATUS_CODES.GET).json({ data: session });
 };
 
