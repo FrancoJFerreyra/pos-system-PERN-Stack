@@ -1,4 +1,4 @@
-import type { EntityDefault } from "@/shared/types/api";
+import type { Actor, EntityDefault } from "@/shared/types/api";
 
 export type OrderStatus = "PENDING" | "PAID" | "CANCELLED";
 
@@ -19,10 +19,22 @@ export interface OrderLine {
   lineTax: number;
 }
 
+export type Payment = {
+  id: number;
+  method: PaymentRequest["method"];
+  amount: number;
+  /** Cash handed over; `null` for cards. */
+  tendered: number | null;
+};
+
 export interface Order extends EntityDefault {
   status: OrderStatus;
   subtotal: number;
   taxTotal: number;
   total: number;
   lines?: OrderLine[];
+  /** Left out while the register it was sold in is open, except for admins. */
+  payments?: Payment[];
+  /** `null` on sales from before sellers were recorded. */
+  user?: Actor | null;
 }

@@ -15,6 +15,7 @@ import {
   Banknote,
   Users,
   ShieldCheck,
+  Receipt,
 } from "lucide-react";
 
 const MainLayout = () => {
@@ -24,6 +25,7 @@ const MainLayout = () => {
   const isAdmin = useAuthStore((state) => state.user?.role === "ADMIN");
   const canSell = useCan(...VIEW_PERMISSIONS.cart);
   const canViewCash = useCan(...VIEW_PERMISSIONS.cashRegister);
+  const canViewSales = useCan(...VIEW_PERMISSIONS.sales);
   const canViewProducts = useCan(...VIEW_PERMISSIONS.products);
   const canViewCategories = useCan(...VIEW_PERMISSIONS.categories);
 
@@ -74,6 +76,20 @@ const MainLayout = () => {
                       {cartCount}
                     </span>
                   )}
+                </Button>
+              </NavLink>
+            )}
+            {canViewSales && (
+              <NavLink to="/sales">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="md"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Receipt className="size-5" />}
+                >
+                  {t("nav.sales")}
                 </Button>
               </NavLink>
             )}

@@ -8,6 +8,7 @@ import type { Permission } from "@/shared/types/auth";
 export const VIEW_PERMISSIONS = {
   cart: ["orders:manage", "products:view"],
   cashRegister: ["cash:view"],
+  sales: ["orders:view"],
   products: ["products:view"],
   // The form loads the categories to choose from.
   productForm: ["products:manage", "categories:view"],

@@ -1,0 +1,38 @@
+{
+  "noUser": "No user",
+  "filters": {
+    "status": "Status",
+    "allStatuses": "All",
+    "from": "From",
+    "to": "To",
+    "reversedRange": "The start date is after the end date."
+  },
+  "sales": {
+    "title": "Sales",
+    "empty": "No sales found.",
+    "loadError": "Could not load the sales",
+    "status": {
+      "PAID": "Paid",
+      "PENDING": "Pending",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "detail": {
+    "title": "Sale #{{id}}",
+    "seller": "Sold by: {{name}}",
+    "lines": "Products",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "payments": "Payments",
+    "method": {
+      "CARD": "Card",
+      "CASH": "Cash"
+    },
+    "tendered": "Tendered",
+    "change": "Change",
+    "paymentsHidden": "Payment details are hidden until the register is closed.",
+    "loadError": "Could not load the sale",
+    "close": "Close"
+  }
+}

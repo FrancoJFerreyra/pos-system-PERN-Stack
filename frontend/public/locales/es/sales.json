@@ -1,0 +1,38 @@
+{
+  "noUser": "Sin usuario",
+  "filters": {
+    "status": "Estado",
+    "allStatuses": "Todos",
+    "from": "Desde",
+    "to": "Hasta",
+    "reversedRange": "La fecha inicial es posterior a la final."
+  },
+  "sales": {
+    "title": "Ventas",
+    "empty": "No se encontraron ventas.",
+    "loadError": "No se pudieron cargar las ventas",
+    "status": {
+      "PAID": "Pagada",
+      "PENDING": "Pendiente",
+      "CANCELLED": "Cancelada"
+    }
+  },
+  "detail": {
+    "title": "Venta #{{id}}",
+    "seller": "Vendida por: {{name}}",
+    "lines": "Productos",
+    "subtotal": "Subtotal",
+    "tax": "Impuestos",
+    "total": "Total",
+    "payments": "Pagos",
+    "method": {
+      "CARD": "Tarjeta",
+      "CASH": "Efectivo"
+    },
+    "tendered": "Entregado",
+    "change": "Cambio",
+    "paymentsHidden": "El detalle de los pagos se oculta hasta que se cierre la caja.",
+    "loadError": "No se pudo cargar la venta",
+    "close": "Cerrar"
+  }
+}

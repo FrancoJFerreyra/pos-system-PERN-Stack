@@ -15,6 +15,7 @@ import { VIEW_PERMISSIONS } from "./modules/auth/viewPermissions";
 import MainLayout from "./shared/components/layout/MainLayout";
 import CartPage from "./modules/cart/pages/CartPage";
 import CashRegisterPage from "./modules/cash-register/pages/CashRegisterPage";
+import SalesPage from "./modules/sales/pages/SalesPage";
 
 const router = createBrowserRouter([
   {
@@ -69,6 +70,15 @@ const router = createBrowserRouter([
               {
                 path: "cash-register",
                 element: <CashRegisterPage />,
+              },
+            ],
+          },
+          {
+            element: <RequirePermission permissions={VIEW_PERMISSIONS.sales} />,
+            children: [
+              {
+                path: "sales",
+                element: <SalesPage />,
               },
             ],
           },

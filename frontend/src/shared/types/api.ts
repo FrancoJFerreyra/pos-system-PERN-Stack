@@ -4,6 +4,14 @@ export type EntityDefault = {
   updatedAt: string;
 };
 
+/** The user who did something, as `?populate=` returns it. */
+export type Actor = {
+  id: number;
+  username: string;
+  name: string;
+  lastname: string;
+};
+
 /** What a list answers besides its rows: where this page sits in the whole. */
 export type ListMeta = {
   page: number;
