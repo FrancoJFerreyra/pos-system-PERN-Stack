@@ -495,8 +495,8 @@ screen from a role does not protect the data behind it
 ### 8.8 History screens
 
 `modules/sales` holds the three read-only screens. `/sales` lists sales and
-opens one in a modal; its "Cash history" button leads to `/sales/cash-history`,
-and each session there to `/sales/cash-history/:id`, with the drawer count and
+opens one in a modal. `/sales/cash-history` is reached from the sidebar, or from
+the "Cash history" button of the sales screen, and each session there to `/sales/cash-history/:id`, with the drawer count and
 that session's sales (only for a role that also has `orders:view`). The filters
 live in the URL, so going back keeps them. Days are picked in the browser's time
 zone and sent as instants: `from` is that day's midnight and `to` the midnight
