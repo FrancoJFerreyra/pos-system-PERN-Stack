@@ -18,7 +18,7 @@ const SaleDetail = ({ sale }: { sale: Order }) => {
   const { t, i18n } = useTranslation("sales");
 
   return (
-    <div className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
+    <div className="flex flex-col gap-4 max-h-[calc(100vh-18rem)] overflow-y-auto">
       <div>
         <p>{formatDateTime(sale.createdAt, i18n.language)}</p>
         <p>

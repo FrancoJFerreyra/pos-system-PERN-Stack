@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { input } from "@/shared/components/form/fields/Input.variants";
 import Text from "@/shared/components/text/Text";
 import type { HistoryFilterKey } from "../hooks/useHistoryFilters";
+import DateInput from "./DateInput";
 
 type Props = {
   values: Record<HistoryFilterKey, string>;
@@ -42,12 +43,10 @@ const HistoryFilters = ({
         {(["from", "to"] as const).map((key) => (
           <div key={key} className="flex flex-col gap-1">
             <label htmlFor={`${id}-${key}`}>{t(`filters.${key}`)}</label>
-            <input
+            <DateInput
               id={`${id}-${key}`}
-              type="date"
-              className={input()}
               value={values[key]}
-              onChange={(event) => onChange(key, event.target.value)}
+              onChange={(value) => onChange(key, value)}
             />
           </div>
         ))}

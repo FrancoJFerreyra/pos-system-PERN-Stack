@@ -4,7 +4,8 @@ export const formatDateTime = (instant: string, language: string) =>
     timeStyle: "short",
   }).format(new Date(instant));
 
-const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+// Four-digit years only: while a year is typed it passes through "0002".
+const DAY_PATTERN = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 
 /** Local midnight of a `YYYY-MM-DD` day, or `null` if there is no such day. */
 const startOfDay = (day: string) => {

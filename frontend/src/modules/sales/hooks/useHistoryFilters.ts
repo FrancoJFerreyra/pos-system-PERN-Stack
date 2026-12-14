@@ -24,14 +24,17 @@ export const useHistoryFilters = <S extends string>(statuses: readonly S[]) => {
       { replace: true },
     );
 
+  const range = dayRangeToInstants(from, to);
+
   return {
     values: { status: status ?? "", from, to },
     setFilter,
-    isRangeReversed: Boolean(from && to && from > to),
+    // ISO instants in UTC sort as text.
+    isRangeReversed: Boolean(range.from && range.to && range.from >= range.to),
     /** Query params of the API. */
     params: {
       ...(status && { status }),
-      ...dayRangeToInstants(from, to),
+      ...range,
     },
   };
 };
