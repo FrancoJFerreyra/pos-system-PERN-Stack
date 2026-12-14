@@ -198,17 +198,18 @@ At least one active admin always remains, and nobody blocks, demotes or deletes 
 
 ### Orders
 
-- `GET /api/orders` — List orders, newest first. Filter with `?status=PENDING|PAID|CANCELLED`.
+- `GET /api/orders` — List orders, newest first. Filter with `?status=PENDING|PAID|CANCELLED`, `?from=&to=` (ISO 8601 instants, `from` inclusive, `to` exclusive; `from` after `to` answers 400, and a date with no time is rejected) and `?cashSessionId=`.
 - `GET /api/orders/:id` — Get an order by ID.
 - `POST /api/orders` — Register a paid sale from `{ "lines": [{ "productId", "quantity" }], "payments": [...] }`. A payment is `{ "method": "CARD", "amount" }` or `{ "method": "CASH", "amount", "tendered" }`, in cents.
 
 Orders are stored only once fully paid ([ADR 0002](docs/adr/0002-orders-are-created-paid.md)): payments must add up exactly to the total (otherwise 400) and a cash session must be open (otherwise 409). `PENDING` and `CANCELLED` are reserved for a future payment gateway.
 
-Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments,user` to include them in list and detail responses; `user` is the seller (`id`, `username`, `name`, `lastname` only), empty for orders from before sellers were recorded.
+Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments,user` to include them in list and detail responses; `user` is the seller (`id`, `username`, `name`, `lastname` only), empty for orders from before sellers were recorded. While a cash session is open, its orders come without `payments` for every role except ADMIN, even with `?populate=payments` ([ADR 0003](docs/adr/0003-blind-cash-count.md)).
 
 ### Cash sessions
 
-- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one. Needs `cash:view`; `orders:manage` is also enough when asking for `?status=OPEN`, so a sale can find the session.
+- `GET /api/cash-sessions/:id` — One session with its count (`expectedCash` and `difference` are empty while it is open). Needs `cash:view`; `?populate=openedBy,closedBy` adds the users.
+- `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one; `?from=&to=` keep the sessions opened in that range. Needs `cash:view`; `orders:manage` is also enough when asking for `?status=OPEN`, so a sale can find the session.
 - `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
 - `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. Every session records who opened it (`openedById`) and who closed it (`closedById`, empty while open); `?populate=openedBy,closedBy` on the list adds those users (`id`, `username`, `name`, `lastname` only). The response adds `expectedCash` (opening float plus cash payments) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
 

@@ -11,12 +11,21 @@ import { cashSessionRepository } from "./cash-session.repository.js";
 import {
   CloseCashSessionData,
   GetAllCashSessionQuery,
+  GetByIdCashSessionQuery,
   OpenCashSessionData,
 } from "./cash-session.types.js";
 
 export const cashSessionService = {
   async getAll(query: GetAllCashSessionQuery) {
     return paginate(query, await cashSessionRepository.findMany(query));
+  },
+
+  async getById(id: number, query: GetByIdCashSessionQuery) {
+    const session = await cashSessionRepository.findById(id, query);
+    if (!session) {
+      throw new ResourceNotFoundError("CashSession", { id });
+    }
+    return session;
   },
 
   /** Keeps the open session from being closed while `tx` is running. */

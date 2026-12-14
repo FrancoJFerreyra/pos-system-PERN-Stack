@@ -1,4 +1,7 @@
-import { buildIncludeQuery } from "@/common/http/api-queries.js";
+import {
+  buildDateRangeFilter,
+  buildIncludeQuery,
+} from "@/common/http/api-queries.js";
 import { toSkipTake } from "@/common/http/pagination.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
@@ -17,12 +20,39 @@ function buildWhereQuery(query: GetAllOrderQuery): OrderWhereInput {
     where.status = query.status;
   }
 
+  const createdAt = buildDateRangeFilter(query);
+  if (createdAt) {
+    where.createdAt = createdAt;
+  }
+
+  // An order belongs to the session its payments were taken in.
+  if (query.cashSessionId) {
+    where.payments = { some: { cashSessionId: query.cashSessionId } };
+  }
+
   return where;
+}
+
+/**
+ * Payments come with the status of their session, so the service can decide
+ * whether the caller may see them; the service removes it again.
+ */
+function buildOrderInclude(populate: string[]) {
+  const include = buildIncludeQuery(populate, ORDER_ACTOR_RELATIONS);
+  return populate.includes("payments")
+    ? {
+        ...include,
+        payments: {
+          orderBy: { id: "asc" },
+          include: { cashSession: { select: { status: true } } },
+        },
+      }
+    : include;
 }
 
 export const orderRepository = {
   async findMany(query: GetAllOrderQuery) {
-    const include = buildIncludeQuery(query.populate, ORDER_ACTOR_RELATIONS);
+    const include = buildOrderInclude(query.populate);
     const where = buildWhereQuery(query);
     const [items, total] = await prisma.$transaction([
       prisma.order.findMany({
@@ -37,7 +67,7 @@ export const orderRepository = {
   },
 
   async findById(id: number, query: GetByIdOrderQuery) {
-    const include = buildIncludeQuery(query.populate, ORDER_ACTOR_RELATIONS);
+    const include = buildOrderInclude(query.populate);
     return prisma.order.findUnique({ where: { id }, include });
   },
 
