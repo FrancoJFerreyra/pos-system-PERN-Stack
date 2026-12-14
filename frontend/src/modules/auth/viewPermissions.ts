@@ -9,7 +9,8 @@ export const VIEW_PERMISSIONS = {
   cart: ["orders:manage", "products:view"],
   cashRegister: ["cash:view"],
   sales: ["orders:view"],
-  cashHistory: ["cash:view"],
+  // A subpage of sales: it asks for that view too.
+  cashHistory: ["orders:view", "cash:view"],
   products: ["products:view"],
   // The form loads the categories to choose from.
   productForm: ["products:manage", "categories:view"],

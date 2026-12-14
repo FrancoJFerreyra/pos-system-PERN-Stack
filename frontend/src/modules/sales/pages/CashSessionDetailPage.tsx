@@ -1,7 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
-import { useCan } from "@/modules/auth/hooks/useCan";
-import { VIEW_PERMISSIONS } from "@/modules/auth/viewPermissions";
 import { useCashSessions } from "@/modules/cash-register/hooks/useCashSessions";
 import ButtonBackView from "@/shared/components/button/ButtonBackView";
 import Card from "@/shared/components/card/Card";
@@ -14,7 +12,6 @@ import SalesList from "../components/SalesList";
 const CashSessionDetailPage = () => {
   const { t } = useTranslation(["sales", "common"]);
   const { id } = useParams();
-  const canViewSales = useCan(...VIEW_PERMISSIONS.sales);
   const { useDetail } = useCashSessions({
     scope: "detail",
     params: { populate: "openedBy,closedBy" },
@@ -29,14 +26,12 @@ const CashSessionDetailPage = () => {
         <Card padding="lg">
           <CashCount session={session} />
         </Card>
-        {canViewSales && (
-          <div className="flex flex-col gap-4">
-            <Text as="h2" variant="heading4">
-              {t("cashSession.sales")}
-            </Text>
-            <SalesList params={{ cashSessionId: session.id }} />
-          </div>
-        )}
+        <div className="flex flex-col gap-4">
+          <Text as="h2" variant="heading4">
+            {t("cashSession.sales")}
+          </Text>
+          <SalesList params={{ cashSessionId: session.id }} />
+        </div>
       </>
     );
   };

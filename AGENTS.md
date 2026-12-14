@@ -21,7 +21,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Pre-existing failures — do not attribute these to your change
 
-- Frontend tests cover only the history filters, `DatePicker`, `Select` and `dayRangeToInstants`; a green run says nothing about the rest of the app.
+- Frontend tests cover only the history filters, `DatePicker`, `Select`, `dayRangeToInstants`, the cash history access and the sidebar order; a green run says nothing about the rest of the app.
 
 ## Frontend tests
 

@@ -16,7 +16,6 @@ import {
   Users,
   ShieldCheck,
   Receipt,
-  History,
 } from "lucide-react";
 
 const MainLayout = () => {
@@ -27,7 +26,6 @@ const MainLayout = () => {
   const canSell = useCan(...VIEW_PERMISSIONS.cart);
   const canViewCash = useCan(...VIEW_PERMISSIONS.cashRegister);
   const canViewSales = useCan(...VIEW_PERMISSIONS.sales);
-  const canViewCashHistory = useCan(...VIEW_PERMISSIONS.cashHistory);
   const canViewProducts = useCan(...VIEW_PERMISSIONS.products);
   const canViewCategories = useCan(...VIEW_PERMISSIONS.categories);
 
@@ -48,20 +46,6 @@ const MainLayout = () => {
                 {t("nav.dashboard")}
               </Button>
             </NavLink>
-            {canViewCash && (
-              <NavLink to="/cash-register">
-                <Button
-                  variant="navigation"
-                  color="primary"
-                  size="md"
-                  fullWidth
-                  className="justify-start"
-                  startIcon={<Banknote className="size-5" />}
-                >
-                  {t("nav.cashRegister")}
-                </Button>
-              </NavLink>
-            )}
             {canSell && (
               <NavLink to="/cart">
                 <Button
@@ -81,6 +65,20 @@ const MainLayout = () => {
                 </Button>
               </NavLink>
             )}
+            {canViewCash && (
+              <NavLink to="/cash-register">
+                <Button
+                  variant="navigation"
+                  color="primary"
+                  size="md"
+                  fullWidth
+                  className="justify-start"
+                  startIcon={<Banknote className="size-5" />}
+                >
+                  {t("nav.cashRegister")}
+                </Button>
+              </NavLink>
+            )}
             {canViewSales && (
               <NavLink to="/sales">
                 <Button
@@ -92,20 +90,6 @@ const MainLayout = () => {
                   startIcon={<Receipt className="size-5" />}
                 >
                   {t("nav.sales")}
-                </Button>
-              </NavLink>
-            )}
-            {canViewCashHistory && (
-              <NavLink to="/sales/cash-history">
-                <Button
-                  variant="navigation"
-                  color="primary"
-                  size="md"
-                  fullWidth
-                  className="justify-start"
-                  startIcon={<History className="size-5" />}
-                >
-                  {t("nav.cashHistory")}
                 </Button>
               </NavLink>
             )}
