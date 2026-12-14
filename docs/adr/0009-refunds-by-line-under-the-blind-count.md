@@ -30,7 +30,8 @@ work out the expected cash.
 
 - Whoever can refund can learn how each sale of the open session was paid, by
   asking sale by sale. Adding those up gives the expected cash, so the count is
-  not blind to them: the rule protects it from who cannot refund.
+  not blind to them: the rule protects it from who cannot refund. Accepted:
+  managers supervise the register, and the cashier who counts it cannot refund.
 - A role given `refunds:manage` gets that too, cashiers included.
 - The web app repeats the proration to split the total before sending it; the
   API rejects a split that does not match its own figure.
