@@ -41,17 +41,29 @@ describe("productService", () => {
   });
 
   it("delegates getAll, create, update and delete to the repository", async () => {
-    repository.findMany.mockResolvedValue([]);
+    repository.findMany.mockResolvedValue({ items: [], total: 0 });
     repository.create.mockResolvedValue({ id: 1 } as never);
     repository.update.mockResolvedValue({ id: 1 } as never);
     repository.delete.mockResolvedValue({ id: 1 } as never);
 
-    await productService.getAll({ populate: [] });
+    const list = await productService.getAll({
+      populate: [],
+      page: 1,
+      pageSize: 20,
+    });
     await productService.create({ name: "Tea" } as never);
     await productService.update(1, { name: "Green tea" });
     await productService.delete(1);
 
-    expect(repository.findMany).toHaveBeenCalledWith({ populate: [] });
+    expect(repository.findMany).toHaveBeenCalledWith({
+      populate: [],
+      page: 1,
+      pageSize: 20,
+    });
+    expect(list).toEqual({
+      data: [],
+      meta: { page: 1, pageSize: 20, pageCount: 0, total: 0 },
+    });
     expect(repository.create).toHaveBeenCalledWith({ name: "Tea" });
     expect(repository.update).toHaveBeenCalledWith(1, { name: "Green tea" });
     expect(repository.delete).toHaveBeenCalledWith(1);

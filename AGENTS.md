@@ -32,6 +32,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `module: NodeNext` → relative imports must keep the `.js` extension. `@/*` maps to `src/*` and is rewritten at build time by `tsc-alias`.
 - Prisma 7: the `datasource` block in `prisma/schema.prisma` has **no** `url` — it comes from `DATABASE_URL` via `prisma7.config.ts` (which dotenv-loads `backend/.env`). The client is generated to `backend/src/generated/prisma` (the `prisma-client` provider) and **is committed to git**: regenerate and commit it after any schema change, because the prod image copies the repo over the generated output and would otherwise ship a stale client.
 - Use the shared client from `src/lib/prisma.ts` (driver adapter `@prisma/adapter-pg`); never instantiate `PrismaClient` elsewhere.
+- Lists answer `{ data, meta: { page, pageSize, pageCount, total } }` (`?page`, `?pageSize`, default 20, max 100): extend `paginationQuerySchema`, return `{ items, total }` from the repository and wrap it with `paginate` in the service (`docs/adr/0008-lists-are-always-paginated.md`).
 - The update verb is **PUT** (`router.put("/:id")`). The code is the contract; keep the README in sync with it.
 - Status codes come from `src/utils/http.ts`: create → 200, update → 201, delete → 200.
 

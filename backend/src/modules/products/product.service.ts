@@ -1,3 +1,4 @@
+import { paginate } from "@/common/http/pagination.js";
 import { ResourceNotFoundError } from "@/lib/errors.js";
 import { productRepository } from "./product.repository.js";
 import {
@@ -9,7 +10,7 @@ import {
 
 export const productService = {
   async getAll(query: GetAllProductQuery) {
-    return productRepository.findMany(query);
+    return paginate(query, await productRepository.findMany(query));
   },
 
   async getById(id: number, query: GetByIdProductQuery) {

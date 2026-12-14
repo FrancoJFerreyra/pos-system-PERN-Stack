@@ -1,3 +1,4 @@
+import { paginate } from "@/common/http/pagination.js";
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
 import { runInTransaction } from "@/lib/prisma.js";
@@ -14,7 +15,7 @@ import {
 
 export const orderService = {
   async getAll(query: GetAllOrderQuery) {
-    return orderRepository.findMany(query);
+    return paginate(query, await orderRepository.findMany(query));
   },
 
   async getById(id: number, query: GetByIdOrderQuery) {

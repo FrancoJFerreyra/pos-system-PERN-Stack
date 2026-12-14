@@ -3,6 +3,7 @@ import {
   MAX_LINE_QUANTITY,
   MAX_PAYMENTS_PER_ORDER,
 } from "@/common/validations/limits.js";
+import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { OrderStatus } from "@/generated/prisma/enums.js";
 import { z } from "zod";
@@ -49,6 +50,7 @@ export const getAllOrderQuerySchema = z
   .object({
     status: z.enum(OrderStatus).optional(),
   })
-  .extend(populateQuerySchema.shape);
+  .extend(populateQuerySchema.shape)
+  .extend(paginationQuerySchema.shape);
 
 export const getByIdOrderQuerySchema = populateQuerySchema;

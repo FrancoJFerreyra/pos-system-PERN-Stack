@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginate } from "@/common/http/pagination.js";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { hashCardRef } from "@/lib/card-ref.js";
 import {
@@ -14,7 +15,11 @@ import { runInTransaction } from "@/lib/prisma.js";
 import { sessionService } from "../auth/session.service.js";
 import { userRepository } from "./user.repository.js";
 import { initialAdminSchema } from "./user.schemas.js";
-import { CreateUserData, UpdateUserData } from "./user.types.js";
+import {
+  CreateUserData,
+  GetAllUserQuery,
+  UpdateUserData,
+} from "./user.types.js";
 
 export class InvalidAdminConfigError extends Error {
   constructor(details: string) {
@@ -58,8 +63,9 @@ function assertAnAdminRemains(activeAdminIds: number[], leaving: User) {
 }
 
 export const userService = {
-  async getAll() {
-    return (await userRepository.findAll()).map(toUserView);
+  async getAll(query: GetAllUserQuery) {
+    const { items, total } = await userRepository.findMany(query);
+    return paginate(query, { items: items.map(toUserView), total });
   },
 
   async getById(id: number) {

@@ -1,5 +1,7 @@
+import { toSkipTake } from "@/common/http/pagination.js";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma.js";
+import { GetAllUserQuery } from "./user.types.js";
 
 /** Arbitrary number naming the advisory lock of user changes. */
 const USER_CHANGES_LOCK = 1_001;
@@ -49,11 +51,17 @@ export const userRepository = {
     return rows.length === 1;
   },
 
-  findAll() {
-    return prisma.user.findMany({
-      where: { deletedAt: null },
-      orderBy: { id: "asc" },
-    });
+  async findMany(query: GetAllUserQuery) {
+    const where = { deletedAt: null };
+    const [items, total] = await prisma.$transaction([
+      prisma.user.findMany({
+        where,
+        orderBy: { id: "asc" },
+        ...toSkipTake(query),
+      }),
+      prisma.user.count({ where }),
+    ]);
+    return { items, total };
   },
 
   /**

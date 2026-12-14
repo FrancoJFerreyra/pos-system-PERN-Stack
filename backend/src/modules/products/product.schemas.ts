@@ -1,4 +1,5 @@
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
+import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { createPopulateQuerySchema } from "@/common/validations/common.schemas.js";
 import { z } from "zod";
 
@@ -51,6 +52,7 @@ export const getAllProductQuerySchema = z
     sku: z.string().optional(),
   })
   .extend(populateQuerySchema.shape)
+  .extend(paginationQuerySchema.shape)
   .refine(
     (data) =>
       !data.minPrice || !data.maxPrice || data.maxPrice >= data.minPrice,

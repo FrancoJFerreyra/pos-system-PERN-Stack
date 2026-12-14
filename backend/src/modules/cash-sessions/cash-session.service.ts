@@ -1,3 +1,4 @@
+import { paginate } from "@/common/http/pagination.js";
 import { Prisma } from "@/generated/prisma/client.js";
 import {
   ConflictError,
@@ -15,7 +16,7 @@ import {
 
 export const cashSessionService = {
   async getAll(query: GetAllCashSessionQuery) {
-    return cashSessionRepository.findMany(query);
+    return paginate(query, await cashSessionRepository.findMany(query));
   },
 
   /** Keeps the open session from being closed while `tx` is running. */
@@ -32,9 +33,7 @@ export const cashSessionService = {
    * what actually guarantees a single open session when requests race.
    */
   async open(data: OpenCashSessionData) {
-    const [openSession] = await cashSessionRepository.findMany({
-      status: "OPEN",
-    });
+    const openSession = await cashSessionRepository.findOpen();
     if (openSession) {
       throw new UniqueConstraintError("status", "OPEN");
     }

@@ -10,7 +10,7 @@ import { cashSessionService } from "./cash-session.service.js";
 
 vi.mock("./cash-session.repository.js", () => ({
   cashSessionRepository: {
-    findMany: vi.fn(),
+    findOpen: vi.fn(),
     create: vi.fn(),
     lockById: vi.fn(),
     close: vi.fn(),
@@ -32,16 +32,16 @@ describe("cashSessionService", () => {
 
   describe("open", () => {
     it("creates the session when none is open", async () => {
-      repository.findMany.mockResolvedValue([]);
+      repository.findOpen.mockResolvedValue(null);
 
       await cashSessionService.open({ openingFloat: 500 });
 
-      expect(repository.findMany).toHaveBeenCalledWith({ status: "OPEN" });
+      expect(repository.findOpen).toHaveBeenCalled();
       expect(repository.create).toHaveBeenCalledWith({ openingFloat: 500 });
     });
 
     it("throws UniqueConstraintError when a session is already open", async () => {
-      repository.findMany.mockResolvedValue([{ id: 1 } as never]);
+      repository.findOpen.mockResolvedValue({ id: 1 } as never);
 
       await expect(
         cashSessionService.open({ openingFloat: 500 }),

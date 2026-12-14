@@ -19,9 +19,7 @@ const getAllProducts: GetAllHandler<GetAllProductQuery> = async (req, res) => {
   const products = await productService.getAll(
     req.validatedQuery as GetAllProductQuery,
   );
-  res.status(SUCCESS_STATUS_CODES.GET).json({
-    data: products,
-  });
+  res.status(SUCCESS_STATUS_CODES.GET).json(products);
 };
 
 const getProductById: GetByIdHandler = async (req, res) => {

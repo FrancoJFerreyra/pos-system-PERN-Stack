@@ -1,4 +1,5 @@
 import { buildIncludeQuery } from "@/common/http/api-queries.js";
+import { toSkipTake } from "@/common/http/pagination.js";
 import { prisma } from "../../lib/prisma.js";
 import {
   CreateProductData,
@@ -40,7 +41,16 @@ export const productRepository = {
   async findMany(query: GetAllProductQuery) {
     const include = buildIncludeQuery(query.populate);
     const where = buildWhereQuery(query);
-    return prisma.product.findMany({ include, where });
+    const [items, total] = await prisma.$transaction([
+      prisma.product.findMany({
+        include,
+        where,
+        orderBy: { id: "asc" },
+        ...toSkipTake(query),
+      }),
+      prisma.product.count({ where }),
+    ]);
+    return { items, total };
   },
 
   async findById(id: number, query: GetByIdProductQuery) {

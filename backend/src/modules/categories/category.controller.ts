@@ -22,9 +22,7 @@ const getAllCategories: GetAllHandler<GetAllCategoryQuery> = async (
   const categories = await categoryService.getAll(
     req.validatedQuery as GetAllCategoryQuery,
   );
-  res.status(SUCCESS_STATUS_CODES.GET).json({
-    data: categories,
-  });
+  res.status(SUCCESS_STATUS_CODES.GET).json(categories);
 };
 
 const getCategoryById: GetByIdHandler<

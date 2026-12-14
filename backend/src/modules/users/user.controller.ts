@@ -12,6 +12,7 @@ import { SUCCESS_STATUS_CODES } from "../../utils/http.js";
 import { userService } from "./user.service.js";
 import {
   CreateUserData,
+  GetAllUserQuery,
   ResetPasswordData,
   UpdateUserData,
 } from "./user.types.js";
@@ -25,9 +26,9 @@ function toUserId(param: string) {
   return id;
 }
 
-const getAllUsers: GetAllHandler = async (_req, res) => {
-  const users = await userService.getAll();
-  res.status(SUCCESS_STATUS_CODES.GET).json({ data: users });
+const getAllUsers: GetAllHandler<GetAllUserQuery> = async (req, res) => {
+  const users = await userService.getAll(req.validatedQuery as GetAllUserQuery);
+  res.status(SUCCESS_STATUS_CODES.GET).json(users);
 };
 
 const getUserById: GetByIdHandler<ApiDefaultParams> = async (req, res) => {
