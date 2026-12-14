@@ -15,13 +15,18 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - root: `yarn install` — installs the husky hooks (`.husky/pre-commit`).
 - backend: `yarn test` (Vitest: `test:unit` needs nothing, `test:integration` needs Postgres reachable via `DATABASE_URL`; it uses/creates database `<name>-test`) · `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check; ignores the generated Prisma client via `knip.json`).
 - backend/prisma: `npx prisma generate` · `npx prisma migrate dev` (run from `backend/`; config is `backend/prisma7.config.ts`).
-- frontend: `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`; passes, with a chunk-size warning).
+- frontend: `yarn test` (Vitest + Testing Library on jsdom, needs Node 22; `yarn test:watch`) · `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`; passes, with a chunk-size warning).
 - docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (nginx :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
 - Pre-commit runs **prettier only** (`lint-staged`) in `backend/` and `frontend/`. Nothing lints or typechecks in the hook, so format your own files or the hook will rewrite them.
 
 ## Pre-existing failures — do not attribute these to your change
 
-- The frontend has no test runner. The backend has Vitest (unit + integration); never claim frontend tests pass.
+- Frontend tests cover only the history filters, `DatePicker`, `Select` and `dayRangeToInstants`; a green run says nothing about the rest of the app.
+
+## Frontend tests
+
+- Tests sit next to their subject (`*.test.ts(x)`), query by role and accessible name, and drive the UI with `user-event`.
+- `src/test/setup.ts` loads the real English locales (add a namespace there when a test needs it) and stubs the browser APIs jsdom lacks.
 
 ## Backend conventions
 
@@ -68,7 +73,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 ## Known rough edges (verified in code — don't copy the pattern)
 
 - Shared form fields do not link labels to their inputs.
-- The frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
+- Most of the frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)
 
