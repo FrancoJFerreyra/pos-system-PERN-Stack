@@ -1,0 +1,56 @@
+{
+  "noUser": "Sin usuario",
+  "filters": {
+    "status": "Estado",
+    "allStatuses": "Todos",
+    "from": "Desde",
+    "to": "Hasta",
+    "reversedRange": "La fecha inicial es posterior a la final."
+  },
+  "sales": {
+    "title": "Ventas",
+    "empty": "No se encontraron ventas.",
+    "loadError": "No se pudieron cargar las ventas",
+    "status": {
+      "PAID": "Pagada",
+      "PENDING": "Pendiente",
+      "CANCELLED": "Cancelada"
+    }
+  },
+  "detail": {
+    "title": "Venta #{{id}}",
+    "seller": "Vendida por: {{name}}",
+    "lines": "Productos",
+    "subtotal": "Subtotal",
+    "tax": "Impuestos",
+    "total": "Total",
+    "payments": "Pagos",
+    "method": {
+      "CARD": "Tarjeta",
+      "CASH": "Efectivo"
+    },
+    "tendered": "Entregado",
+    "change": "Cambio",
+    "paymentsHidden": "El detalle de los pagos se oculta hasta que se cierre la caja.",
+    "loadError": "No se pudo cargar la venta",
+    "close": "Cerrar"
+  },
+  "cashHistory": {
+    "title": "Historial de caja",
+    "empty": "No se encontraron sesiones de caja.",
+    "loadError": "No se pudieron cargar las sesiones de caja",
+    "statusLabel": "Estado",
+    "status": {
+      "OPEN": "Abierta",
+      "CLOSED": "Cerrada"
+    },
+    "openedBy": "Apertura",
+    "closedBy": "Cierre",
+    "countPending": "El arqueo se muestra cuando se cierra la caja."
+  },
+  "cashSession": {
+    "title": "Sesión de caja #{{id}}",
+    "sales": "Ventas de esta sesión",
+    "loadError": "No se pudo cargar la sesión de caja"
+  }
+}

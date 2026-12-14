@@ -22,6 +22,7 @@ i18n
       "auth",
       "users",
       "permissions",
+      "sales",
     ],
     backend: {
       loadPath: "/locales/{{lng}}/{{ns}}.json",

@@ -381,7 +381,8 @@ no double-payment to guard against
 reserved for a future payment gateway.
 
 Reading: `GET /api/orders` and `/:id` need `orders:view`; relations are opt-in
-with `?populate=lines,payments`.
+with `?populate=lines,payments,user`; while the register of a sale is open, only
+ADMIN receives its `payments`.
 
 ## 8. Frontend
 
@@ -472,6 +473,8 @@ buttons that lead to a view through the `useCan` hook:
 | Product form          | `products:manage`, `categories:view` | -                   |
 | Cart                  | `orders:manage`, `products:view`     | -                   |
 | Cash register         | `cash:view`                          | `cash:manage`       |
+| Sales history         | `orders:view`                        | -                   |
+| Cash history          | `cash:view`                          | -                   |
 | Users, Permissions    | `ADMIN` role                         | `ADMIN` role        |
 
 This is a **usability** layer; the real authorization is the backend. Hiding a
@@ -488,6 +491,18 @@ screen from a role does not protect the data behind it
 - `modules/permissions`: one card per role with `view` / `manage` checkboxes,
   coupled the way the API normalizes them, saved with a button. `ADMIN` is
   read-only.
+
+### 8.8 History screens
+
+`modules/sales` holds the three read-only screens. `/sales` lists sales and
+opens one in a modal. `/sales/cash-history` is reached from the sidebar, or from
+the "Cash history" button of the sales screen, and each session there to `/sales/cash-history/:id`, with the drawer count and
+that session's sales (only for a role that also has `orders:view`). The filters
+live in the URL, so going back keeps them. Days are picked in the browser's time
+zone and sent as instants: `from` is that day's midnight and `to` the midnight
+after the last day. A sale of an open register comes without payments for every
+role except ADMIN, and the detail says so
+([ADR 0003](adr/0003-blind-cash-count.md)).
 
 ## 9. Known limitations
 

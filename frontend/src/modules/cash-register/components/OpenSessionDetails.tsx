@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import Text from "@/shared/components/text/Text";
 import { formatToCurrency } from "@/shared/utils/currency.utils";
+import { formatDateTime } from "@/shared/utils/date.utils";
 import type { CashSession } from "../types/cash-session";
 
 type Props = {
@@ -9,10 +10,7 @@ type Props = {
 
 const OpenSessionDetails = ({ session }: Props) => {
   const { t, i18n } = useTranslation("cash");
-  const openedAt = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(session.openedAt));
+  const openedAt = formatDateTime(session.openedAt, i18n.language);
 
   return (
     <div className="flex flex-col gap-4">
