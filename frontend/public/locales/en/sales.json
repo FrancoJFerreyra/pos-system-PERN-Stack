@@ -33,7 +33,11 @@
     "change": "Change",
     "paymentsHidden": "Payment details are hidden until the register is closed.",
     "loadError": "Could not load the sale",
-    "close": "Close"
+    "close": "Close",
+    "refunded": "Refunded",
+    "kept": "Kept",
+    "refunds": "Refunds",
+    "refundedBy": "Refunded by: {{name}}"
   },
   "cashHistory": {
     "title": "Cash history",
@@ -52,5 +56,24 @@
     "title": "Cash session #{{id}}",
     "sales": "Sales of this session",
     "loadError": "Could not load the cash session"
+  },
+  "refund": {
+    "start": "Refund",
+    "title": "Refund",
+    "units": "{{product}} (up to {{count}})",
+    "cash": "Cash (up to {{amount}})",
+    "card": "By card",
+    "reason": "Reason",
+    "submit": "Refund {{amount}}",
+    "cancel": "Cancel",
+    "loadError": "Could not load what can be refunded",
+    "toast": {
+      "done": "Refund recorded",
+      "noSession": "Open the register before refunding",
+      "error": "Could not record the refund"
+    }
+  },
+  "list": {
+    "refunded": "Refunded {{amount}} · kept {{kept}}"
   }
 }

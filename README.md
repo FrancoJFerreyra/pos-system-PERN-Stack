@@ -34,6 +34,7 @@ Current modules:
 - **Users and permissions:** User administration and a per-role permission matrix.
 - **Orders:** Order creation with server-side pricing and tax.
 - **Cash sessions:** Opening the cash register, recording cash put in or taken out, and closing it with a blind drawer count.
+- **Refunds:** Returning units of a sale in cash or card, recording who did it and how much was kept.
 - **History:** Sales and cash sessions, filtered by status and date, with who sold, opened and closed.
 - **Shared:** Configuration, database, utilities.
 
@@ -204,17 +205,19 @@ At least one active admin always remains, and nobody blocks, demotes or deletes 
 - `GET /api/orders` — List orders, newest first. Filter with `?status=PENDING|PAID|CANCELLED`, `?from=&to=` (ISO 8601 instants, `from` inclusive, `to` exclusive; `from` after `to` answers 400, and a date with no time is rejected) and `?cashSessionId=`.
 - `GET /api/orders/:id` — Get an order by ID.
 - `POST /api/orders` — Register a paid sale from `{ "lines": [{ "productId", "quantity" }], "payments": [...] }`. A payment is `{ "method": "CARD", "amount" }` or `{ "method": "CASH", "amount", "tendered" }`, in cents.
+- `GET /api/orders/:id/refundable` — What is left to refund: units by line, and the amount available by `CASH` and `CARD`. Needs `refunds:manage`.
+- `POST /api/orders/:id/refunds` — Refund units with `{ "lines": [{ "orderLineId", "quantity" }], "payments": [{ "method", "amount" }], "reason" }`. The payments must add up to the refund total, which the server computes, and no method can give back more than it received (400). Needs `refunds:manage` and an open cash session (409). The sale stays `PAID`: it carries `refundedTotal` and `netTotal` (what was kept), and `?populate=refunds` lists each refund with its user, reason and lines ([ADR 0009](docs/adr/0009-refunds-by-line-under-the-blind-count.md)).
 
 Orders are stored only once fully paid ([ADR 0002](docs/adr/0002-orders-are-created-paid.md)): payments must add up exactly to the total (otherwise 400) and a cash session must be open (otherwise 409). `PENDING` and `CANCELLED` are reserved for a future payment gateway.
 
-Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments,user` to include them in list and detail responses; `user` is the seller (`id`, `username`, `name`, `lastname` only), empty for orders from before sellers were recorded. While a cash session is open, its orders come without `payments` for every role except ADMIN, even with `?populate=payments` ([ADR 0003](docs/adr/0003-blind-cash-count.md)).
+Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments,refunds,user` to include them in list and detail responses; `user` is the seller (`id`, `username`, `name`, `lastname` only), empty for orders from before sellers were recorded. While a cash session is open, its orders come without `payments` for every role except ADMIN, even with `?populate=payments` ([ADR 0003](docs/adr/0003-blind-cash-count.md)).
 
 ### Cash sessions
 
 - `GET /api/cash-sessions/:id` — One session with its count (`expectedCash` and `difference` are empty while it is open). Needs `cash:view`; `?populate=openedBy,closedBy` adds the users.
 - `GET /api/cash-sessions` — List cash sessions, newest first. `?status=OPEN` returns the current one; `?from=&to=` keep the sessions opened in that range. Needs `cash:view`; `orders:manage` is also enough when asking for `?status=OPEN`, so a sale can find the session.
 - `POST /api/cash-sessions` — Open a session with `{ "openingFloat" }` in cents. Only one session can be open; a second one is rejected with 409.
-- `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. Every session records who opened it (`openedById`) and who closed it (`closedById`, empty while open); `?populate=openedBy,closedBy` on the list adds those users (`id`, `username`, `name`, `lastname` only). The response adds `expectedCash` (opening float plus cash payments, plus cash put in, minus cash taken out) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
+- `POST /api/cash-sessions/:id/close` — Close a session with `{ "countedCash" }` in cents. Every session records who opened it (`openedById`) and who closed it (`closedById`, empty while open); `?populate=openedBy,closedBy` on the list adds those users (`id`, `username`, `name`, `lastname` only). The response adds `expectedCash` (opening float plus cash payments, plus cash put in, minus cash taken out and cash refunded) and `difference` (counted minus expected). An unknown session answers 404 and an already closed one 409.
 - `POST /api/cash-sessions/:id/movements` — Record cash put into or taken out of the drawer with `{ "type": "IN" | "OUT", "amount", "reason" }` (cents; reason up to 200 characters). Needs `cash:manage` and an open session (409 once closed). Movements are never edited or deleted, and a withdrawal has no cap: refusing one would reveal the expected cash.
 - `GET /api/cash-sessions/:id/movements` — The movements of a session, newest first; `?populate=user` adds who recorded each. Needs `cash:view`.
 
@@ -299,7 +302,6 @@ yarn test:integration  # requires Postgres to be running
 ## Next Steps
 
 - Add an audit trail of sales, cash movements and user sessions.
-- Add refunds.
 - Add an inventory module.
 - Introduce reporting and analytics.
 - Add offline-first capabilities for POS terminals.
