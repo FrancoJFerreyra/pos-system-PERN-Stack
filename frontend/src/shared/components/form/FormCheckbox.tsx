@@ -1,4 +1,5 @@
 import { type Control, type FieldValues, type Path } from "react-hook-form";
+import Checkbox from "../checkbox/Checkbox";
 import FormController from "./FormController";
 
 type Props<
@@ -20,15 +21,7 @@ const FormCheckbox = <
 }: Props<TFieldValues, TTransformedValues>) => (
   <FormController control={control} name={name}>
     {({ onChange, value }) => (
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          className="size-4 accent-ui-primary"
-          checked={value}
-          onChange={onChange}
-        />
-        {label}
-      </label>
+      <Checkbox label={label} checked={!!value} onChange={onChange} />
     )}
   </FormController>
 );

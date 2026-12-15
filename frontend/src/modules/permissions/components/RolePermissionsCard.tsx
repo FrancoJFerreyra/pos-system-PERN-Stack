@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import Checkbox from "@/shared/components/checkbox/Checkbox";
 import { Button } from "@/shared/components/button/Button";
 import Card from "@/shared/components/card/Card";
 import Text from "@/shared/components/text/Text";
@@ -68,10 +69,8 @@ const RolePermissionsCard = ({ role, saved, readOnly = false }: Props) => {
                   return (
                     <td key={action} className="py-1 text-center">
                       {isPermission(permission) && (
-                        <input
-                          type="checkbox"
-                          className="size-4 accent-ui-primary"
-                          aria-label={`${t(`resources.${resource}`)}: ${t(`actions.${action}`)}`}
+                        <Checkbox
+                          ariaLabel={`${t(`resources.${resource}`)}: ${t(`actions.${action}`)}`}
                           checked={granted.includes(permission)}
                           disabled={readOnly || isPending}
                           onChange={() =>

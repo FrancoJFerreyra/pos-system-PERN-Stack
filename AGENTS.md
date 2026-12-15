@@ -74,7 +74,6 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Known rough edges (verified in code — don't copy the pattern)
 
-- Shared form fields do not link labels to their inputs.
 - Most of the frontend has no automated tests; its regressions are only caught by lint, typecheck and manual runs.
 
 ## Project skills (`.agents/skills/`)
@@ -85,6 +84,7 @@ Load the matching `SKILL.md` before the work it covers:
 - `api-contract-check` — anything crossing the HTTP boundary (Express ↔ `useResource`).
 - `code-quality-defaults` — implementation/refactor quality bar.
 - `create-react-component` — components, variants, form fields.
+- `ark-ui-components` — any UI: Ark UI based shared components, no raw HTML form tags.
 - `i18n` — locale keys and namespaces.
 - `reuse-by-composition` — before duplicating UI or helpers.
 - `server-side-filtering` — list filters, `populate`, query params.
