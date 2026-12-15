@@ -13,6 +13,9 @@ export const MAX_LINE_QUANTITY = 10_000;
 /** Generous cap for how many payments can settle a single order. */
 export const MAX_PAYMENTS_PER_ORDER = 10;
 
+/** Why cash was moved or a sale refunded. */
+export const MAX_REASON_LENGTH = 200;
+
 export const MAX_PERSON_NAME_LENGTH = 100;
 
 export const MIN_PASSWORD_LENGTH = 8;

@@ -311,6 +311,39 @@ export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBigIntNullableFilter<$PrismaModel>;
 };
 
+export type EnumCashMovementTypeFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashMovementType
+    | Prisma.EnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>
+    | $Enums.CashMovementType;
+};
+
+export type EnumCashMovementTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashMovementType
+    | Prisma.EnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashMovementTypeWithAggregatesFilter<$PrismaModel>
+    | $Enums.CashMovementType;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>;
+};
+
 export type EnumPaymentMethodFilter<$PrismaModel = never> = {
   equals?:
     $Enums.PaymentMethod | Prisma.EnumPaymentMethodFieldRefInput<$PrismaModel>;
@@ -697,6 +730,41 @@ export type NestedBigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedBigIntNullableFilter<$PrismaModel>;
   _min?: Prisma.NestedBigIntNullableFilter<$PrismaModel>;
   _max?: Prisma.NestedBigIntNullableFilter<$PrismaModel>;
+};
+
+export type NestedEnumCashMovementTypeFilter<$PrismaModel = never> = {
+  equals?:
+    | $Enums.CashMovementType
+    | Prisma.EnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>
+    | $Enums.CashMovementType;
+};
+
+export type NestedEnumCashMovementTypeWithAggregatesFilter<
+  $PrismaModel = never,
+> = {
+  equals?:
+    | $Enums.CashMovementType
+    | Prisma.EnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  in?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  notIn?:
+    | $Enums.CashMovementType[]
+    | Prisma.ListEnumCashMovementTypeFieldRefInput<$PrismaModel>;
+  not?:
+    | Prisma.NestedEnumCashMovementTypeWithAggregatesFilter<$PrismaModel>
+    | $Enums.CashMovementType;
+  _count?: Prisma.NestedIntFilter<$PrismaModel>;
+  _min?: Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>;
+  _max?: Prisma.NestedEnumCashMovementTypeFilter<$PrismaModel>;
 };
 
 export type NestedEnumPaymentMethodFilter<$PrismaModel = never> = {

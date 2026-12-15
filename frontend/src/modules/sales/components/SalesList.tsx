@@ -5,7 +5,7 @@ import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import Text from "@/shared/components/text/Text";
 import { formatToCurrency } from "@/shared/utils/currency.utils";
 import { formatDateTime } from "@/shared/utils/date.utils";
-import { actorName } from "../utils/actor.utils";
+import { actorName } from "@/shared/utils/actor.utils";
 import SaleDetailModal from "./SaleDetailModal";
 
 type Props = {

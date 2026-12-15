@@ -7,6 +7,7 @@ import {
 import { paginationQuerySchema } from "@/common/validations/pagination.schemas.js";
 import { MAX_AMOUNT_IN_CENTS, MAX_ID } from "@/common/validations/limits.js";
 import { CashSessionStatus } from "@/generated/prisma/enums.js";
+import { ValidationError } from "@/lib/errors.js";
 import { z } from "zod";
 
 export const openCashSessionSchema = z.object({
@@ -17,11 +18,15 @@ export const closeCashSessionSchema = z.object({
   countedCash: z.number().int().min(0).max(MAX_AMOUNT_IN_CENTS),
 });
 
-export const cashSessionIdSchema = z.coerce
-  .number()
-  .int()
-  .positive()
-  .max(MAX_ID);
+const cashSessionIdSchema = z.coerce.number().int().positive().max(MAX_ID);
+
+export const parseCashSessionId = (value: unknown) => {
+  const id = cashSessionIdSchema.safeParse(value);
+  if (!id.success) {
+    throw new ValidationError("Invalid cash session id.");
+  }
+  return id.data;
+};
 
 export const CASH_SESSION_ACTOR_RELATIONS = ["openedBy", "closedBy"] as const;
 

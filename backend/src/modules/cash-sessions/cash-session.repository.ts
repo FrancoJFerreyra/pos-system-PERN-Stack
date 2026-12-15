@@ -81,6 +81,14 @@ export const cashSessionRepository = {
     return session ?? null;
   },
 
+  /** `lockOpen` for a given session, whose status the caller checks. */
+  async lockByIdShared(tx: Prisma.TransactionClient, id: number) {
+    const [session] = await tx.$queryRaw<LockedCashSession[]>`
+      SELECT id, status, "openingFloat" FROM cash_sessions
+      WHERE id = ${id} FOR SHARE`;
+    return session ?? null;
+  },
+
   /** Takes the row exclusively, so no sale can join while it is being closed. */
   async lockById(tx: Prisma.TransactionClient, id: number) {
     const [session] = await tx.$queryRaw<LockedCashSession[]>`

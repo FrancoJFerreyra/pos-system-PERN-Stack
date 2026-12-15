@@ -115,11 +115,35 @@ model CashSession {
   closedById Int?
   closedBy   User? @relation("CashSessionClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
 
-  payments Payment[]
+  payments  Payment[]
+  movements CashMovement[]
 
   @@index([openedById])
   @@index([closedById])
   @@map("cash_sessions")
+}
+
+enum CashMovementType {
+  IN
+  OUT
+}
+
+/// Cash put into or taken out of the drawer outside a sale. Never edited.
+model CashMovement {
+  id        Int              @id @default(autoincrement())
+  type      CashMovementType
+  amount    Int
+  reason    String
+  createdAt DateTime         @default(now())
+
+  cashSessionId Int
+  cashSession   CashSession @relation(fields: [cashSessionId], references: [id], onDelete: Restrict)
+  userId        Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([cashSessionId])
+  @@index([userId])
+  @@map("cash_movements")
 }
 
 enum PaymentMethod {
@@ -171,6 +195,7 @@ model User {
   orders         Order[]
   openedSessions CashSession[]  @relation("CashSessionOpenedBy")
   closedSessions CashSession[]  @relation("CashSessionClosedBy")
+  cashMovements  CashMovement[]
 
   @@map("users")
 }

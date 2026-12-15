@@ -7,6 +7,7 @@ import PageTitle from "@/shared/components/page/PageTitle";
 import Text from "@/shared/components/text/Text";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
+import CashMovements from "../components/CashMovements";
 import CloseCashSession from "../components/CloseCashSession";
 import CloseSessionSummary from "../components/CloseSessionSummary";
 import OpenCashSessionForm from "../components/OpenCashSessionForm";
@@ -40,6 +41,8 @@ const CashRegisterPage = () => {
   const { data: openPage, isPending, isError } = useList();
   const { mutate: openSession, isPending: isOpening } = useCreate();
 
+  const openedSession = openPage?.items[0];
+
   const renderContent = () => {
     if (closedSession) {
       return (
@@ -63,7 +66,6 @@ const CashRegisterPage = () => {
         </Text>
       );
     }
-    const [openedSession] = openPage.items;
     if (openedSession) {
       return (
         <div className="flex flex-col gap-8">
@@ -92,6 +94,14 @@ const CashRegisterPage = () => {
       <PageTitle title={t("page.title")} />
       <Container size="4xl" className="mx-auto">
         <Card padding="lg">{renderContent()}</Card>
+        {openedSession && !closedSession && (
+          <Card padding="lg">
+            <CashMovements
+              key={openedSession.id}
+              sessionId={openedSession.id}
+            />
+          </Card>
+        )}
       </Container>
     </Container>
   );

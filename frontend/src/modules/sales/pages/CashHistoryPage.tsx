@@ -11,7 +11,7 @@ import { formatToCurrency } from "@/shared/utils/currency.utils";
 import { formatDateTime } from "@/shared/utils/date.utils";
 import HistoryFilters from "../components/HistoryFilters";
 import { useHistoryFilters } from "../hooks/useHistoryFilters";
-import { actorName } from "../utils/actor.utils";
+import { actorName } from "@/shared/utils/actor.utils";
 
 const SESSION_STATUSES: CashSessionStatus[] = ["OPEN", "CLOSED"];
 

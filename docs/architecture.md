@@ -71,6 +71,7 @@ the diagram is conceptual.)
 | `orders`, `order_lines`  | A completed sale                                  | Lines copy name, SKU, price and tax rate: later catalog edits do not rewrite history.                                           |
 | `payments`               | Money received for an order                       | Each payment points at the cash session that was open.                                                                          |
 | `cash_sessions`          | A drawer from opening to closing                  | Closing figures are empty while `OPEN`.                                                                                         |
+| `cash_movements`         | Cash put in or taken out outside a sale           | Append only, with who recorded it and why.                                                                                      |
 
 The partial unique index that allows only one `OPEN` cash session is written by
 hand in a migration because Prisma's schema language cannot express it
@@ -327,11 +328,14 @@ payments while open, and closes with a count.
 - **Opening** needs `cash:manage` and an `openingFloat` in cents.
 - **Blind close** ([ADR 0003](adr/0003-blind-cash-count.md)): the cashier sends
   only `countedCash`. In one transaction the server locks the session row
-  `FOR UPDATE`, sums the cash payments, computes
-  `expectedCash = openingFloat + cashSales` and
+  `FOR UPDATE`, sums the cash payments and movements, computes
+  `expectedCash = openingFloat + cashSales + cashIn - cashOut` and
   `difference = countedCash - expectedCash`, and stores all three. Expected
   cash and difference are empty while the session is open, so nobody can type
   back the expected figure instead of counting.
+- **Manual movements** need `cash:manage` and an open session, which they
+  share-lock like a sale does, so the close waits for them. A withdrawal has no
+  cap: an "insufficient cash" error would give away the expected figure.
 - Closing is final. A difference is recorded, never blocks the close.
 - Expected cash and difference are `BIGINT` (a float plus many sales can exceed
   32 bits); the repository converts them to numbers because JSON cannot carry
@@ -508,8 +512,9 @@ role except ADMIN, and the detail says so
 
 Open items, stated honestly:
 
-- **Frontend has no automated tests.** Its regressions are caught only by lint,
-  typecheck and manual runs. The backend has Vitest unit and integration tests.
+- **Most of the frontend has no automated tests.** Its regressions are caught
+  only by lint, typecheck and manual runs. The backend has Vitest unit and
+  integration tests.
 - **`navigator.locks` needs a secure context.** Over plain HTTP the tab
   coordination falls back to a per-tab guard, so two tabs can still stampede the
   refresh. Whether the target desktop runtime (Tauri) provides a secure context

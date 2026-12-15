@@ -5,6 +5,7 @@ import {
   UniqueConstraintError,
 } from "@/lib/errors.js";
 import { paymentService } from "../orders/payment.service.js";
+import { cashMovementRepository } from "./cash-movement.repository.js";
 import { cashSessionRepository } from "./cash-session.repository.js";
 import { cashSessionService } from "./cash-session.service.js";
 
@@ -18,6 +19,9 @@ vi.mock("./cash-session.repository.js", () => ({
 }));
 vi.mock("../orders/payment.service.js", () => ({
   paymentService: { getCashTotal: vi.fn() },
+}));
+vi.mock("./cash-movement.repository.js", () => ({
+  cashMovementRepository: { sumNet: vi.fn() },
 }));
 vi.mock("@/lib/prisma.js", () => ({
   runInTransaction: (work: (tx: object) => unknown) => work({}),
@@ -58,13 +62,14 @@ describe("cashSessionService", () => {
         openingFloat: 1000,
       });
       vi.mocked(paymentService.getCashTotal).mockResolvedValue(500);
+      vi.mocked(cashMovementRepository.sumNet).mockResolvedValue(-200);
 
       await cashSessionService.close(1, { countedCash: 1400 }, 7);
 
       expect(repository.close).toHaveBeenCalledWith(
         {},
         1,
-        { countedCash: 1400, expectedCash: 1500, difference: -100 },
+        { countedCash: 1400, expectedCash: 1300, difference: 100 },
         7,
       );
     });

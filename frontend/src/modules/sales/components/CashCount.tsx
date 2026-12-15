@@ -3,7 +3,7 @@ import type { CashSession } from "@/modules/cash-register/types/cash-session";
 import { differenceKey } from "@/modules/cash-register/utils/difference.utils";
 import AmountRow from "@/shared/components/amount/AmountRow";
 import { formatDateTime } from "@/shared/utils/date.utils";
-import { actorName } from "../utils/actor.utils";
+import { actorName } from "@/shared/utils/actor.utils";
 
 /** The drawer of one session; the result only exists once it is closed. */
 const CashCount = ({ session }: { session: CashSession }) => {

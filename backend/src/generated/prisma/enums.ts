@@ -24,6 +24,14 @@ export const CashSessionStatus = {
 export type CashSessionStatus =
   (typeof CashSessionStatus)[keyof typeof CashSessionStatus];
 
+export const CashMovementType = {
+  IN: "IN",
+  OUT: "OUT",
+} as const;
+
+export type CashMovementType =
+  (typeof CashMovementType)[keyof typeof CashMovementType];
+
 export const PaymentMethod = {
   CASH: "CASH",
   CARD: "CARD",
