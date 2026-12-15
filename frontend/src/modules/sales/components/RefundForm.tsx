@@ -1,12 +1,24 @@
-import { useState, type FormEvent } from "react";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { Refundable } from "@/modules/cart/types/order";
 import AmountRow from "@/shared/components/amount/AmountRow";
 import { Button } from "@/shared/components/button/Button";
-import InputNumber from "@/shared/components/form/fields/InputNumber";
-import { input } from "@/shared/components/form/fields/Input.variants";
+import { FormInput, FormInputCurrency } from "@/shared/components/form";
 import { formatToCurrency, toCents } from "@/shared/utils/currency.utils";
 import { refundTotal, type Units } from "../utils/refund.utils";
+
+type RefundFormValues = {
+  /** Units typed per order line, as the number field writes them. */
+  units: Record<string, string>;
+  /**
+   * Euros as typed. `null` until then, so cash covers as much of the refund as
+   * it can; `""` while the field is empty, which must stay empty: writing a 0
+   * back into it would glue the next keystrokes to "0.00".
+   */
+  cash: number | "" | null;
+  reason: string;
+};
 
 export type RefundRequest = {
   lines: { orderLineId: number; quantity: number }[];
@@ -20,26 +32,27 @@ type Props = {
   onConfirm: (refund: RefundRequest) => void;
 };
 
-/** Longest reason the API stores. */
-const MAX_REASON_LENGTH = 200;
-
 const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
   const { t } = useTranslation("sales");
-  const [units, setUnits] = useState<Units>({});
-  const [reason, setReason] = useState("");
-  /**
-   * Euros as typed. `null` until then, so cash covers as much of the refund as
-   * it can; `""` while the field is empty, which must stay empty: writing a 0
-   * back into it would glue the next keystrokes to "0.00".
-   */
-  const [typedCash, setTypedCash] = useState<number | "" | null>(null);
+  const { control, handleSubmit, setValue, formState } =
+    useForm<RefundFormValues>({
+      defaultValues: { units: {}, cash: null, reason: "" },
+    });
+  const typed = useWatch({ control });
+  const cashWasTyped = !!formState.dirtyFields.cash;
 
   const { available } = refundable;
   const lines = refundable.lines.filter((line) => line.quantity > 0);
+  const units: Units = Object.fromEntries(
+    lines.map(({ orderLineId }) => [
+      orderLineId,
+      Number(typed.units?.[orderLineId] ?? 0),
+    ]),
+  );
   const chosen = lines
     .map(({ orderLineId, quantity }) => ({
       orderLineId,
-      quantity: units[orderLineId] ?? 0,
+      quantity: units[orderLineId],
       left: quantity,
     }))
     .filter((line) => line.quantity !== 0);
@@ -51,20 +64,29 @@ const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
     );
   const total = unitsAreValid ? refundTotal(lines, units) : 0;
   const autoCash = Math.min(total, available.CASH);
-  const cash =
-    typedCash === null ? autoCash : typedCash === "" ? 0 : toCents(typedCash);
+  const cashIsEmpty = cashWasTyped && typed.cash === "";
+  const cash = !cashWasTyped
+    ? autoCash
+    : cashIsEmpty
+      ? 0
+      : toCents(Number(typed.cash));
   const card = total - cash;
+  const reason = typed.reason ?? "";
   const canSubmit =
     unitsAreValid &&
-    typedCash !== "" &&
+    !cashIsEmpty &&
     reason.trim() !== "" &&
     cash >= 0 &&
     cash <= available.CASH &&
     card >= 0 &&
     card <= available.CARD;
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  // Until the cash is typed, the field shows what cash covers of the refund.
+  useEffect(() => {
+    if (!cashWasTyped) setValue("cash", autoCash / 100);
+  }, [autoCash, cashWasTyped, setValue]);
+
+  const submit = () => {
     if (!canSubmit) return;
     onConfirm({
       lines: chosen.map(({ orderLineId, quantity }) => ({
@@ -80,55 +102,30 @@ const RefundForm = ({ refundable, isPending, onConfirm }: Props) => {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(submit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       {lines.map((line) => (
-        <label
+        <FormInput
           key={line.orderLineId}
-          className="flex items-center justify-between gap-4"
-        >
-          <span>
-            {t("refund.units", {
-              product: line.productName,
-              count: line.quantity,
-            })}
-          </span>
-          <input
-            type="number"
-            min={0}
-            max={line.quantity}
-            className={input({ className: "w-24", textAlign: "right" })}
-            onChange={(event) =>
-              setUnits({
-                ...units,
-                [line.orderLineId]: Number(event.target.value),
-              })
-            }
-          />
-        </label>
+          control={control}
+          name={`units.${line.orderLineId}`}
+          type="number"
+          label={t("refund.units", {
+            product: line.productName,
+            count: line.quantity,
+          })}
+        />
       ))}
-      <label className="flex flex-col gap-1">
-        <span>
-          {t("refund.cash", { amount: formatToCurrency(available.CASH) })}
-        </span>
-        <InputNumber
-          formatOptions={{ style: "currency", currency: "EUR" }}
-          value={typedCash === "" ? "" : cash / 100}
-          onChange={({ target: { value } }) =>
-            setTypedCash(value === "" ? "" : Number(value))
-          }
-        />
-      </label>
+      <FormInputCurrency
+        control={control}
+        name="cash"
+        label={t("refund.cash", { amount: formatToCurrency(available.CASH) })}
+      />
       <AmountRow label={t("refund.card")} amount={Math.max(card, 0)} />
-      <label className="flex flex-col gap-1">
-        <span>{t("refund.reason")}</span>
-        <input
-          type="text"
-          maxLength={MAX_REASON_LENGTH}
-          className={input()}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </label>
+      <FormInput control={control} name="reason" label={t("refund.reason")} />
       <Button disabled={!canSubmit || isPending}>
         {t("refund.submit", { amount: formatToCurrency(total) })}
       </Button>

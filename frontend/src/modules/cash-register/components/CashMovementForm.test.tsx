@@ -10,7 +10,6 @@ const renderForm = () => {
 };
 
 const amountField = () => screen.getByRole("spinbutton");
-// Shared form fields do not link their labels, so fields are found by role.
 const reasonField = () => screen.getByRole("textbox");
 const submit = () => screen.getByRole("button", { name: "Record movement" });
 
