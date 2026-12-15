@@ -50,16 +50,17 @@ enum OrderStatus {
 }
 
 model Order {
-  id        Int         @id @default(autoincrement())
-  status    OrderStatus @default(PENDING)
-  subtotal  Int
-  taxTotal  Int
-  total     Int
+  id            Int         @id @default(autoincrement())
+  status        OrderStatus @default(PENDING)
+  subtotal      Int
+  taxTotal      Int
+  total         Int
   /// What has been given back; `total` never changes. A CHECK constraint,
   /// written by hand in the migration, keeps it between 0 and `total`.
-  refundedTotal Int     @default(0)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  refundedTotal Int         @default(0)
+  requestHash   String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   /// Who made the sale; empty for orders from before sellers were recorded.
   userId Int?
@@ -68,6 +69,8 @@ model Order {
   lines    OrderLine[]
   payments Payment[]
   refunds  Refund[]
+
+  clientId String? @unique @db.Uuid
 
   @@index([userId])
   @@map("orders")

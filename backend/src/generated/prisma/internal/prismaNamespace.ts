@@ -1463,9 +1463,11 @@ export const OrderScalarFieldEnum = {
   taxTotal: 'taxTotal',
   total: 'total',
   refundedTotal: 'refundedTotal',
+  requestHash: 'requestHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  userId: 'userId'
+  userId: 'userId',
+  clientId: 'clientId'
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
