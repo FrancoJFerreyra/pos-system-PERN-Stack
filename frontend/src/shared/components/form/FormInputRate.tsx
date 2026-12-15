@@ -1,7 +1,7 @@
 import { type Control, type FieldValues, type Path } from "react-hook-form";
 import * as styles from "./fields/Input.variants";
 import type { ReactNode } from "react";
-import FormErrorMessage from "./FormErrorMessage";
+import FormErrorMessage, { errorTextId } from "./FormErrorMessage";
 import FormController from "./FormController";
 import FormField from "./FormField";
 import InputNumber from "./fields/InputNumber";
@@ -58,12 +58,13 @@ const FormInputRate = <
                 }}
                 min={0}
                 max={100}
+                aria-errormessage={error ? errorTextId(name) : undefined}
                 name={name}
                 onChange={onChange}
                 placeholder={placeholder}
                 step={1}
                 value={value}
-                variant={variant}
+                variant={error ? "error" : variant}
               />
             </div>
             {error && <FormErrorMessage error={error} />}

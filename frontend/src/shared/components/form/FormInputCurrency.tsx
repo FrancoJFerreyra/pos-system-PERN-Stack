@@ -1,7 +1,7 @@
 import { type Control, type FieldValues, type Path } from "react-hook-form";
 import * as styles from "./fields/Input.variants";
 import type { ReactNode } from "react";
-import FormErrorMessage from "./FormErrorMessage";
+import FormErrorMessage, { errorTextId } from "./FormErrorMessage";
 import FormController from "./FormController";
 import FormField from "./FormField";
 import InputNumber from "./fields/InputNumber";
@@ -59,6 +59,7 @@ const FormInputCurrency = <
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 }}
+                aria-errormessage={error ? errorTextId(name) : undefined}
                 name={name}
                 onChange={onChange}
                 placeholder={placeholder}

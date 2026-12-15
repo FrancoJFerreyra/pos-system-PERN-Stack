@@ -16,8 +16,10 @@ export type SelectOption = {
 type Props = {
   /** Id of the trigger, for a label that lives outside. */
   id?: string;
-  /** Leave it out inside a `FormField`, which already labels its field. */
+  /** Visible label. Leave it out inside a `FormField`, and give `ariaLabel`. */
   label?: string;
+  /** Names the trigger when no visible `label` does. */
+  ariaLabel?: string;
   options: SelectOption[];
   /** The value of one of the options. */
   value: string;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** A short, fixed list of options, opened in a popover with a listbox. */
-const Select = ({ id, label, options, value, onChange }: Props) => {
+const Select = ({ id, label, ariaLabel, options, value, onChange }: Props) => {
   const styles = select();
   const collection = useMemo(
     () => createListCollection({ items: options }),
@@ -43,6 +45,7 @@ const Select = ({ id, label, options, value, onChange }: Props) => {
       {label && <ArkSelect.Label>{label}</ArkSelect.Label>}
       <ArkSelect.Control>
         <ArkSelect.Trigger
+          aria-label={ariaLabel}
           className={inputStyles.input({ className: styles.trigger() })}
         >
           <ArkSelect.ValueText />

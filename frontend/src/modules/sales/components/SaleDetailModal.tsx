@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCan } from "@/modules/auth/hooks/useCan";
 import { useOrders } from "@/modules/cart/hooks/useOrders";
-import type { Order } from "@/modules/cart/types/order";
 import AmountRow from "@/shared/components/amount/AmountRow";
 import { Button } from "@/shared/components/button/Button";
 import Modal from "@/shared/components/dialog/Modal";
@@ -18,85 +17,8 @@ type Props = {
   onClose: () => void;
 };
 
-const SaleDetail = ({ sale }: { sale: Order }) => {
-  const { t, i18n } = useTranslation("sales");
-
-  return (
-    <div className="flex flex-col gap-4 max-h-[calc(100vh-18rem)] overflow-y-auto">
-      <div>
-        <p>{formatDateTime(sale.createdAt, i18n.language)}</p>
-        <p>
-          {t("detail.seller", { name: actorName(sale.user) ?? t("noUser") })}
-        </p>
-      </div>
-      <div className="flex flex-col gap-1">
-        <Text as="h3" variant="heading5">
-          {t("detail.lines")}
-        </Text>
-        {sale.lines?.map((line) => (
-          <AmountRow
-            key={line.id}
-            label={`${line.quantity} × ${line.productName}`}
-            amount={line.lineSubtotal}
-          />
-        ))}
-      </div>
-      <div className="flex flex-col gap-1">
-        <AmountRow label={t("detail.subtotal")} amount={sale.subtotal} />
-        <AmountRow label={t("detail.tax")} amount={sale.taxTotal} />
-        <AmountRow label={t("detail.total")} amount={sale.total} emphasized />
-        {sale.refundedTotal > 0 && (
-          <>
-            <AmountRow
-              label={t("detail.refunded")}
-              amount={sale.refundedTotal}
-            />
-            <AmountRow
-              label={t("detail.kept")}
-              amount={sale.netTotal}
-              emphasized
-            />
-          </>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <Text as="h3" variant="heading5">
-          {t("detail.payments")}
-        </Text>
-        {sale.payments ? (
-          sale.payments.map((payment) => (
-            <div key={payment.id}>
-              <AmountRow
-                label={t(`detail.method.${payment.method}`)}
-                amount={payment.amount}
-              />
-              {payment.tendered !== null && (
-                <div className="pl-4 text-sm">
-                  <AmountRow
-                    label={t("detail.tendered")}
-                    amount={payment.tendered}
-                  />
-                  <AmountRow
-                    label={t("detail.change")}
-                    amount={payment.tendered - payment.amount}
-                  />
-                </div>
-              )}
-            </div>
-          ))
-        ) : (
-          <p>{t("detail.paymentsHidden")}</p>
-        )}
-      </div>
-      {sale.refunds && sale.refunds.length > 0 && (
-        <RefundHistory refunds={sale.refunds} />
-      )}
-    </div>
-  );
-};
-
 const SaleDetailModal = ({ saleId, onClose }: Props) => {
-  const { t } = useTranslation(["sales", "common"]);
+  const { t, i18n } = useTranslation(["sales", "common"]);
   const { useDetail } = useOrders({
     scope: "detail",
     params: { populate: "lines,payments,refunds,user" },
@@ -122,7 +44,78 @@ const SaleDetailModal = ({ saleId, onClose }: Props) => {
     }
     if (isError) return <p>{t("detail.loadError")}</p>;
     if (!sale) return <p>{t("common:loading")}</p>;
-    return <SaleDetail sale={sale} />;
+    return (
+      <div className="flex flex-col gap-4 max-h-[calc(100vh-18rem)] overflow-y-auto">
+        <div>
+          <p>{formatDateTime(sale.createdAt, i18n.language)}</p>
+          <p>
+            {t("detail.seller", { name: actorName(sale.user) ?? t("noUser") })}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <Text as="h3" variant="heading5">
+            {t("detail.lines")}
+          </Text>
+          {sale.lines?.map((line) => (
+            <AmountRow
+              key={line.id}
+              label={`${line.quantity} × ${line.productName}`}
+              amount={line.lineSubtotal}
+            />
+          ))}
+        </div>
+        <div className="flex flex-col gap-1">
+          <AmountRow label={t("detail.subtotal")} amount={sale.subtotal} />
+          <AmountRow label={t("detail.tax")} amount={sale.taxTotal} />
+          <AmountRow label={t("detail.total")} amount={sale.total} emphasized />
+          {sale.refundedTotal > 0 && (
+            <>
+              <AmountRow
+                label={t("detail.refunded")}
+                amount={sale.refundedTotal}
+              />
+              <AmountRow
+                label={t("detail.kept")}
+                amount={sale.netTotal}
+                emphasized
+              />
+            </>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <Text as="h3" variant="heading5">
+            {t("detail.payments")}
+          </Text>
+          {sale.payments ? (
+            sale.payments.map((payment) => (
+              <div key={payment.id}>
+                <AmountRow
+                  label={t(`detail.method.${payment.method}`)}
+                  amount={payment.amount}
+                />
+                {payment.tendered !== null && (
+                  <div className="pl-4 text-sm">
+                    <AmountRow
+                      label={t("detail.tendered")}
+                      amount={payment.tendered}
+                    />
+                    <AmountRow
+                      label={t("detail.change")}
+                      amount={payment.tendered - payment.amount}
+                    />
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <p>{t("detail.paymentsHidden")}</p>
+          )}
+        </div>
+        {sale.refunds && sale.refunds.length > 0 && (
+          <RefundHistory refunds={sale.refunds} />
+        )}
+      </div>
+    );
   };
 
   return (
@@ -137,9 +130,11 @@ const SaleDetailModal = ({ saleId, onClose }: Props) => {
           {t("refund.start")}
         </Button>
       )}
-      <Button variant="outlined" onClick={close}>
-        {t("detail.close")}
-      </Button>
+      {!isRefunding && (
+        <Button variant="outlined" onClick={close}>
+          {t("detail.close")}
+        </Button>
+      )}
     </Modal>
   );
 };

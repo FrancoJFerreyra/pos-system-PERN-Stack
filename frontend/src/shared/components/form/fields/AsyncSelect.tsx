@@ -2,6 +2,7 @@ import { Combobox, Portal, createListCollection } from "@ark-ui/react";
 import { useAsyncList } from "@ark-ui/react/collection";
 import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { errorTextId } from "../FormErrorMessage";
 import * as styles from "./Input.variants";
 
 export type AsyncSelectOption = {
@@ -100,6 +101,8 @@ const AsyncSelect = ({
       <Combobox.Control className="relative w-full">
         <Combobox.Input
           id={name}
+          aria-errormessage={error ? errorTextId(name) : undefined}
+          aria-label={label}
           className={styles.input({
             className: "pr-16",
             variant: error ? "error" : "default",
