@@ -8,6 +8,7 @@ import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import { usePermissions } from "../hooks/usePermissions";
 import {
   ACTIONS,
+  isPermission,
   RESOURCES,
   samePermissions,
   togglePermission,
@@ -62,20 +63,27 @@ const RolePermissionsCard = ({ role, saved, readOnly = false }: Props) => {
                 <th scope="row" className="py-1 font-semibold">
                   {t(`resources.${resource}`)}
                 </th>
-                {ACTIONS.map((action) => (
-                  <td key={action} className="py-1 text-center">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-ui-primary"
-                      aria-label={`${t(`resources.${resource}`)}: ${t(`actions.${action}`)}`}
-                      checked={granted.includes(`${resource}:${action}`)}
-                      disabled={readOnly || isPending}
-                      onChange={() =>
-                        setDraft(togglePermission(granted, resource, action))
-                      }
-                    />
-                  </td>
-                ))}
+                {ACTIONS.map((action) => {
+                  const permission = `${resource}:${action}`;
+                  return (
+                    <td key={action} className="py-1 text-center">
+                      {isPermission(permission) && (
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-ui-primary"
+                          aria-label={`${t(`resources.${resource}`)}: ${t(`actions.${action}`)}`}
+                          checked={granted.includes(permission)}
+                          disabled={readOnly || isPending}
+                          onChange={() =>
+                            setDraft(
+                              togglePermission(granted, resource, action),
+                            )
+                          }
+                        />
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

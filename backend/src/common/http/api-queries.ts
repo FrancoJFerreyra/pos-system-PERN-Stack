@@ -1,7 +1,7 @@
 import type { DateRangeQuery } from "./api-types.js";
 
 /** What a record may reveal about the user who acted on it: never hashes. */
-const ACTOR_SELECT = {
+export const ACTOR_SELECT = {
   id: true,
   username: true,
   name: true,

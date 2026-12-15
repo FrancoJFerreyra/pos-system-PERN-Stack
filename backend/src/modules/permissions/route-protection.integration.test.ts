@@ -23,6 +23,8 @@ const protectedRoutes: [Verb, string, string][] = [
   ["get", "/api/orders", "orders:view"],
   ["get", "/api/orders/1", "orders:view"],
   ["post", "/api/orders", "orders:manage"],
+  ["get", "/api/orders/1/refundable", "refunds:manage"],
+  ["post", "/api/orders/1/refunds", "refunds:manage"],
   ["post", "/api/cash-sessions", "cash:manage"],
   ["post", "/api/cash-sessions/1/close", "cash:manage"],
   ["get", "/api/cash-sessions/1/movements", "cash:view"],

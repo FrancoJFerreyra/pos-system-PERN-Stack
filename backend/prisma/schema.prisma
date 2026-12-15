@@ -55,6 +55,9 @@ model Order {
   subtotal  Int
   taxTotal  Int
   total     Int
+  /// What has been given back; `total` never changes. A CHECK constraint,
+  /// written by hand in the migration, keeps it between 0 and `total`.
+  refundedTotal Int     @default(0)
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
@@ -64,6 +67,7 @@ model Order {
 
   lines    OrderLine[]
   payments Payment[]
+  refunds  Refund[]
 
   @@index([userId])
   @@map("orders")
@@ -83,6 +87,8 @@ model OrderLine {
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId Int?
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  refundLines RefundLine[]
 
   @@index([orderId])
   @@index([productId])
@@ -117,6 +123,7 @@ model CashSession {
 
   payments  Payment[]
   movements CashMovement[]
+  refunds   Refund[]
 
   @@index([openedById])
   @@index([closedById])
@@ -169,6 +176,58 @@ model Payment {
   @@map("payments")
 }
 
+/// Units of a sale given back. Never edited: a mistake is a new sale.
+model Refund {
+  id        Int      @id @default(autoincrement())
+  total     Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  orderId       Int
+  order         Order       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// Where the money left from, which may not be where the sale was made.
+  cashSessionId Int
+  cashSession   CashSession @relation(fields: [cashSessionId], references: [id], onDelete: Restrict)
+  userId        Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  lines    RefundLine[]
+  payments RefundPayment[]
+
+  @@index([orderId])
+  @@index([cashSessionId])
+  @@index([userId])
+  @@map("refunds")
+}
+
+model RefundLine {
+  id       Int @id @default(autoincrement())
+  quantity Int
+  subtotal Int
+  tax      Int
+
+  refundId    Int
+  refund      Refund    @relation(fields: [refundId], references: [id], onDelete: Cascade)
+  orderLineId Int
+  orderLine   OrderLine @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
+
+  @@index([refundId])
+  @@index([orderLineId])
+  @@map("refund_lines")
+}
+
+model RefundPayment {
+  id     Int           @id @default(autoincrement())
+  method PaymentMethod
+  amount Int
+
+  refundId Int
+  refund   Refund @relation(fields: [refundId], references: [id], onDelete: Cascade)
+
+  @@index([refundId])
+  @@map("refund_payments")
+}
+
 enum Role {
   CASHIER
   MANAGER
@@ -196,6 +255,7 @@ model User {
   openedSessions CashSession[]  @relation("CashSessionOpenedBy")
   closedSessions CashSession[]  @relation("CashSessionClosedBy")
   cashMovements  CashMovement[]
+  refunds        Refund[]
 
   @@map("users")
 }

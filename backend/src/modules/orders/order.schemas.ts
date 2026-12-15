@@ -16,7 +16,12 @@ import { z } from "zod";
 
 export const ORDER_ACTOR_RELATIONS = ["user"] as const;
 
-const ORDER_POPULATE_ENTITIES = ["lines", "payments", "user"] as const;
+const ORDER_POPULATE_ENTITIES = [
+  "lines",
+  "payments",
+  "refunds",
+  "user",
+] as const;
 
 const populateQuerySchema = createPopulateQuerySchema(ORDER_POPULATE_ENTITIES);
 

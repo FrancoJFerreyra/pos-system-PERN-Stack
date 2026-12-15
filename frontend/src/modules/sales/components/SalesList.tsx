@@ -40,9 +40,19 @@ const SalesList = ({ params }: Props) => {
               <span>{formatDateTime(sale.createdAt, i18n.language)}</span>
               <span>{actorName(sale.user) ?? t("noUser")}</span>
               <span>{t(`sales.status.${sale.status}`)}</span>
-              <Text as="span" variant="heading5" className="text-right">
-                {formatToCurrency(sale.total)}
-              </Text>
+              <span className="flex flex-col text-right">
+                <Text as="span" variant="heading5">
+                  {formatToCurrency(sale.total)}
+                </Text>
+                {sale.refundedTotal > 0 && (
+                  <Text as="span" variant="muted">
+                    {t("list.refunded", {
+                      amount: formatToCurrency(sale.refundedTotal),
+                      kept: formatToCurrency(sale.netTotal),
+                    })}
+                  </Text>
+                )}
+              </span>
             </button>
           </li>
         ))}

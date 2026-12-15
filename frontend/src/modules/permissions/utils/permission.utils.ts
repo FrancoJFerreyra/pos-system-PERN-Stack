@@ -5,11 +5,16 @@ export const RESOURCES: PermissionResource[] = [
   "categories",
   "orders",
   "cash",
+  "refunds",
 ];
 
 export const ACTIONS = ["view", "manage"] as const;
 
 export type Action = (typeof ACTIONS)[number];
+
+/** Whether the API has this permission at all: `refunds` cannot be viewed. */
+export const isPermission = (value: string): value is Permission =>
+  value !== "refunds:view";
 
 /** Grants or takes one permission, keeping `manage` implying `view`. */
 export const togglePermission = (
@@ -17,15 +22,14 @@ export const togglePermission = (
   resource: PermissionResource,
   action: Action,
 ): Permission[] => {
-  const permission: Permission = `${resource}:${action}`;
-  const view: Permission = `${resource}:view`;
-  const manage: Permission = `${resource}:manage`;
+  const only = (...names: string[]) => names.filter(isPermission);
+  const [view, manage] = [`${resource}:view`, `${resource}:manage`];
 
-  if (granted.includes(permission)) {
-    const taken = action === "view" ? [view, manage] : [manage];
+  if (only(`${resource}:${action}`).some((name) => granted.includes(name))) {
+    const taken = only(...(action === "view" ? [view, manage] : [manage]));
     return granted.filter((item) => !taken.includes(item));
   }
-  const added = action === "manage" ? [view, manage] : [view];
+  const added = only(...(action === "manage" ? [view, manage] : [view]));
   return [...new Set([...granted, ...added])];
 };
 

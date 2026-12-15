@@ -21,7 +21,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Pre-existing failures — do not attribute these to your change
 
-- Frontend tests cover only the history filters, `DatePicker`, `Select`, `dayRangeToInstants`, the cash history access and the sidebar order; a green run says nothing about the rest of the app.
+- Frontend tests cover only the history filters, `DatePicker`, `Select`, `dayRangeToInstants`, the cash history access, the sidebar order, the cash movement form and the refund form; a green run says nothing about the rest of the app.
 
 ## Frontend tests
 
@@ -35,7 +35,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Relations are opt-in per resource via `?populate=category` (comma-separated). Allowed names are declared per module (`createPopulateQuerySchema`) and converted to a Prisma `include` by `buildIncludeQuery`.
 - Errors: throw `DomainError` subclasses from `src/lib/errors.ts`; Prisma codes are translated in `src/lib/prisma-errors.ts` (P2002→409, P2003→400, P2025→404); `src/middlewares/error-handler.ts` must remain the last middleware.
 - `module: NodeNext` → relative imports must keep the `.js` extension. `@/*` maps to `src/*` and is rewritten at build time by `tsc-alias`.
-- Prisma 7: the `datasource` block in `prisma/schema.prisma` has **no** `url` — it comes from `DATABASE_URL` via `prisma7.config.ts` (which dotenv-loads `backend/.env`). The client is generated to `backend/src/generated/prisma` (the `prisma-client` provider) and **is committed to git**: regenerate and commit it after any schema change, because the prod image copies the repo over the generated output and would otherwise ship a stale client.
+- Prisma 7: the `datasource` block in `prisma/schema.prisma` has **no** `url` — it comes from `DATABASE_URL` via `prisma7.config.ts` (which dotenv-loads `backend/.env`). The client is generated to `backend/src/generated/prisma` (the `prisma-client` provider) and **is committed to git**: regenerate and commit it after any schema change (prettier ignores it, so commit the generator output as is), because the prod image copies the repo over the generated output and would otherwise ship a stale client.
 - Use the shared client from `src/lib/prisma.ts` (driver adapter `@prisma/adapter-pg`); never instantiate `PrismaClient` elsewhere.
 - Lists answer `{ data, meta: { page, pageSize, pageCount, total } }` (`?page`, `?pageSize`, default 20, max 100): extend `paginationQuerySchema`, return `{ items, total }` from the repository and wrap it with `paginate` in the service (`docs/adr/0008-lists-are-always-paginated.md`).
 - The update verb is **PUT** (`router.put("/:id")`). The code is the contract; keep the README in sync with it.
@@ -66,7 +66,9 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - Changing a user locks rows `FOR NO KEY UPDATE`, revokes sessions, then writes, in that order; a plain `FOR UPDATE` deadlocks with token rotation. Updates and deletes first take one advisory lock, so they run one at a time; "one active admin remains" depends on it, so anything that can remove an admin must take it. Other modules end sessions through `modules/auth/session.service.ts`.
 
-- Role permissions (`<resource>:view|manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected.
+- Refunds live in the orders module (`docs/adr/0009-refunds-by-line-under-the-blind-count.md`): `total` never changes, `refundedTotal` adds up under a check constraint, and `frontend/src/modules/sales/utils/refund.utils.ts` mirrors the server proration.
+
+- Role permissions (`<resource>:view|manage`, `refunds` has only `manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 

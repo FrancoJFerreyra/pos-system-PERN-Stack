@@ -1,4 +1,5 @@
 import {
+  ACTOR_SELECT,
   buildDateRangeFilter,
   buildIncludeQuery,
 } from "@/common/http/api-queries.js";
@@ -34,20 +35,33 @@ function buildWhereQuery(query: GetAllOrderQuery): OrderWhereInput {
 }
 
 /**
- * Payments come with the status of their session, so the service can decide
- * whether the caller may see them; the service removes it again.
+ * Payments and refunds come with the status of their session, so the service
+ * can decide whether the caller may see their methods; it removes it again.
  */
 function buildOrderInclude(populate: string[]) {
-  const include = buildIncludeQuery(populate, ORDER_ACTOR_RELATIONS);
-  return populate.includes("payments")
-    ? {
-        ...include,
-        payments: {
+  const include: Record<string, unknown> = buildIncludeQuery(
+    populate,
+    ORDER_ACTOR_RELATIONS,
+  );
+  const cashSession = { select: { status: true } };
+  if (populate.includes("payments")) {
+    include.payments = { orderBy: { id: "asc" }, include: { cashSession } };
+  }
+  if (populate.includes("refunds")) {
+    include.refunds = {
+      orderBy: { id: "asc" },
+      include: {
+        cashSession,
+        payments: { orderBy: { id: "asc" } },
+        lines: {
           orderBy: { id: "asc" },
-          include: { cashSession: { select: { status: true } } },
+          include: { orderLine: { select: { productName: true } } },
         },
-      }
-    : include;
+        user: { select: ACTOR_SELECT },
+      },
+    };
+  }
+  return include;
 }
 
 export const orderRepository = {

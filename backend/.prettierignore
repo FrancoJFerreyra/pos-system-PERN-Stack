@@ -1,3 +1,5 @@
 # Ignore artifacts:
 build
 coverage
+# Committed exactly as `prisma generate` writes it, so regenerating leaves no diff.
+src/generated

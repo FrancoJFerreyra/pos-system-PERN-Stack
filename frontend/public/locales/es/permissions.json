@@ -16,7 +16,8 @@
     "products": "Productos",
     "categories": "Categorías",
     "orders": "Ventas",
-    "cash": "Caja"
+    "cash": "Caja",
+    "refunds": "Reembolsos"
   },
   "actions": {
     "view": "Ver",

@@ -20,6 +20,7 @@ const managerDefaults = [
   "orders:manage",
   "cash:view",
   "cash:manage",
+  "refunds:manage",
 ];
 
 let admin: string;

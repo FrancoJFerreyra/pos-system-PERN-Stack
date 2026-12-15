@@ -27,12 +27,45 @@ export type Payment = {
   tendered: number | null;
 };
 
+export type Refund = {
+  id: number;
+  total: number;
+  reason: string;
+  createdAt: string;
+  user: Actor;
+  lines: {
+    id: number;
+    quantity: number;
+    orderLine: { productName: string };
+  }[];
+  /** Left out while the register it was paid back from is open. */
+  payments?: { id: number; method: PaymentRequest["method"]; amount: number }[];
+};
+
+/** What can still be refunded of one sale. */
+export type Refundable = {
+  lines: {
+    orderLineId: number;
+    productName: string;
+    /** Units left to refund. */
+    quantity: number;
+    refundedQuantity: number;
+    lineSubtotal: number;
+    lineTax: number;
+  }[];
+  available: Record<PaymentRequest["method"], number>;
+};
+
 export interface Order extends EntityDefault {
   status: OrderStatus;
   subtotal: number;
   taxTotal: number;
   total: number;
+  refundedTotal: number;
+  /** `total` less `refundedTotal`. */
+  netTotal: number;
   lines?: OrderLine[];
+  refunds?: Refund[];
   /** Left out while the register it was sold in is open, except for admins. */
   payments?: Payment[];
   /** `null` on sales from before sellers were recorded. */

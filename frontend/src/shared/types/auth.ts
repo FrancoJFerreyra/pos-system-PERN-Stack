@@ -1,8 +1,12 @@
 export type Role = "CASHIER" | "MANAGER" | "ADMIN";
 
-export type PermissionResource = "products" | "categories" | "orders" | "cash";
+export type PermissionResource =
+  "products" | "categories" | "orders" | "cash" | "refunds";
 
-export type Permission = `${PermissionResource}:${"view" | "manage"}`;
+/** Refunds are seen with the sale, so only making them is granted. */
+export type Permission =
+  | `${Exclude<PermissionResource, "refunds">}:${"view" | "manage"}`
+  | "refunds:manage";
 
 export interface AuthUser {
   id: number;

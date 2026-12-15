@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCan } from "@/modules/auth/hooks/useCan";
 import { useOrders } from "@/modules/cart/hooks/useOrders";
 import type { Order } from "@/modules/cart/types/order";
 import AmountRow from "@/shared/components/amount/AmountRow";
@@ -7,6 +9,8 @@ import Modal from "@/shared/components/dialog/Modal";
 import Text from "@/shared/components/text/Text";
 import { formatDateTime } from "@/shared/utils/date.utils";
 import { actorName } from "@/shared/utils/actor.utils";
+import RefundHistory from "./RefundHistory";
+import RefundSale from "./RefundSale";
 
 type Props = {
   /** `null` keeps the modal closed. */
@@ -41,6 +45,19 @@ const SaleDetail = ({ sale }: { sale: Order }) => {
         <AmountRow label={t("detail.subtotal")} amount={sale.subtotal} />
         <AmountRow label={t("detail.tax")} amount={sale.taxTotal} />
         <AmountRow label={t("detail.total")} amount={sale.total} emphasized />
+        {sale.refundedTotal > 0 && (
+          <>
+            <AmountRow
+              label={t("detail.refunded")}
+              amount={sale.refundedTotal}
+            />
+            <AmountRow
+              label={t("detail.kept")}
+              amount={sale.netTotal}
+              emphasized
+            />
+          </>
+        )}
       </div>
       <div className="flex flex-col gap-1">
         <Text as="h3" variant="heading5">
@@ -71,6 +88,9 @@ const SaleDetail = ({ sale }: { sale: Order }) => {
           <p>{t("detail.paymentsHidden")}</p>
         )}
       </div>
+      {sale.refunds && sale.refunds.length > 0 && (
+        <RefundHistory refunds={sale.refunds} />
+      )}
     </div>
   );
 };
@@ -79,11 +99,27 @@ const SaleDetailModal = ({ saleId, onClose }: Props) => {
   const { t } = useTranslation(["sales", "common"]);
   const { useDetail } = useOrders({
     scope: "detail",
-    params: { populate: "lines,payments,user" },
+    params: { populate: "lines,payments,refunds,user" },
   });
   const { data: sale, isError } = useDetail(saleId ?? undefined);
 
+  const canRefund = useCan("refunds:manage");
+  // The sale being refunded, so another one opens on its detail.
+  const [refundingId, setRefundingId] = useState<number | null>(null);
+  const isRefunding = saleId !== null && refundingId === saleId;
+  const close = () => {
+    setRefundingId(null);
+    onClose();
+  };
+
   const renderContent = () => {
+    if (isRefunding) {
+      return (
+        <div className="max-h-[calc(100vh-18rem)] overflow-y-auto">
+          <RefundSale saleId={saleId} onDone={() => setRefundingId(null)} />
+        </div>
+      );
+    }
     if (isError) return <p>{t("detail.loadError")}</p>;
     if (!sale) return <p>{t("common:loading")}</p>;
     return <SaleDetail sale={sale} />;
@@ -93,10 +129,15 @@ const SaleDetailModal = ({ saleId, onClose }: Props) => {
     <Modal
       open={saleId !== null}
       title={t("detail.title", { id: saleId })}
-      onClose={onClose}
+      onClose={close}
     >
       {renderContent()}
-      <Button variant="outlined" onClick={onClose}>
+      {!isRefunding && canRefund && sale && sale.refundedTotal < sale.total && (
+        <Button onClick={() => setRefundingId(saleId)}>
+          {t("refund.start")}
+        </Button>
+      )}
+      <Button variant="outlined" onClick={close}>
         {t("detail.close")}
       </Button>
     </Modal>

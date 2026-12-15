@@ -62,16 +62,17 @@ erDiagram
 (`RolePermission` is keyed by the `Role` enum, not by a foreign key; the link in
 the diagram is conceptual.)
 
-| Table                    | What it holds                                     | Worth knowing                                                                                                                   |
-| ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `users`                  | Account, role, hashes                             | `role` is an enum (`CASHIER`, `MANAGER`, `ADMIN`). Soft deleted through `deletedAt`. The card number is stored only as an HMAC. |
-| `refresh_tokens`         | One row per issued refresh token                  | Only the SHA-256 hash is stored. Rows of one login share a `sessionId`.                                                         |
-| `role_permissions`       | Permissions of a role after an admin changed them | No row means the defaults in code apply. ADMIN never has a row.                                                                 |
-| `products`, `categories` | Catalog                                           | Deleting a category sets `categoryId` to null.                                                                                  |
-| `orders`, `order_lines`  | A completed sale                                  | Lines copy name, SKU, price and tax rate: later catalog edits do not rewrite history.                                           |
-| `payments`               | Money received for an order                       | Each payment points at the cash session that was open.                                                                          |
-| `cash_sessions`          | A drawer from opening to closing                  | Closing figures are empty while `OPEN`.                                                                                         |
-| `cash_movements`         | Cash put in or taken out outside a sale           | Append only, with who recorded it and why.                                                                                      |
+| Table                                        | What it holds                                     | Worth knowing                                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                                      | Account, role, hashes                             | `role` is an enum (`CASHIER`, `MANAGER`, `ADMIN`). Soft deleted through `deletedAt`. The card number is stored only as an HMAC. |
+| `refresh_tokens`                             | One row per issued refresh token                  | Only the SHA-256 hash is stored. Rows of one login share a `sessionId`.                                                         |
+| `role_permissions`                           | Permissions of a role after an admin changed them | No row means the defaults in code apply. ADMIN never has a row.                                                                 |
+| `products`, `categories`                     | Catalog                                           | Deleting a category sets `categoryId` to null.                                                                                  |
+| `orders`, `order_lines`                      | A completed sale                                  | Lines copy name, SKU, price and tax rate: later catalog edits do not rewrite history.                                           |
+| `payments`                                   | Money received for an order                       | Each payment points at the cash session that was open.                                                                          |
+| `refunds`, `refund_lines`, `refund_payments` | Units of a sale given back and how                | Append only. `orders.refundedTotal` adds them up, within a check constraint.                                                    |
+| `cash_sessions`                              | A drawer from opening to closing                  | Closing figures are empty while `OPEN`.                                                                                         |
+| `cash_movements`                             | Cash put in or taken out outside a sale           | Append only, with who recorded it and why.                                                                                      |
 
 The partial unique index that allows only one `OPEN` cash session is written by
 hand in a migration because Prisma's schema language cannot express it
@@ -268,13 +269,14 @@ Roles are a fixed enum, not a table
 ([ADR 0006](adr/0006-roles-enum-and-default-permissions-in-code.md)).
 Permissions have the form `<resource>:<action>` with resources `products`,
 `categories`, `orders`, `cash` and actions `view`, `manage`. `manage` implies
-`view` (normalized on write and on read).
+`view` (normalized on write and on read). `refunds` only has `manage`: refunds
+are seen with the sale.
 
 | Role      | Default permissions                                                |
 | --------- | ------------------------------------------------------------------ |
 | `CASHIER` | `products:view`, `categories:view`, `orders:view`, `orders:manage` |
-| `MANAGER` | all eight                                                          |
-| `ADMIN`   | all eight, not configurable                                        |
+| `MANAGER` | all nine                                                           |
+| `ADMIN`   | all nine, not configurable                                         |
 
 An admin can change `CASHIER` and `MANAGER` through `PUT /api/permissions/:role`.
 That writes a `role_permissions` row; until then the defaults in code apply.
@@ -329,7 +331,7 @@ payments while open, and closes with a count.
 - **Blind close** ([ADR 0003](adr/0003-blind-cash-count.md)): the cashier sends
   only `countedCash`. In one transaction the server locks the session row
   `FOR UPDATE`, sums the cash payments and movements, computes
-  `expectedCash = openingFloat + cashSales + cashIn - cashOut` and
+  `expectedCash = openingFloat + cashSales + cashIn - cashOut - cashRefunds` and
   `difference = countedCash - expectedCash`, and stores all three. Expected
   cash and difference are empty while the session is open, so nobody can type
   back the expected figure instead of counting.
@@ -387,6 +389,15 @@ reserved for a future payment gateway.
 Reading: `GET /api/orders` and `/:id` need `orders:view`; relations are opt-in
 with `?populate=lines,payments,user`; while the register of a sale is open, only
 ADMIN receives its `payments`.
+
+### 7.1 Refunds
+
+`POST /api/orders/:id/refunds` takes units and a split between cash and card
+([ADR 0009](adr/0009-refunds-by-line-under-the-blind-count.md)). In one
+transaction it share-locks the open session, locks the order row
+`FOR NO KEY UPDATE`, checks units and per-method limits against what was already
+refunded, and writes the refund while raising `refundedTotal`. Line amounts are
+prorated cumulatively, so partial refunds add up to what was sold.
 
 ## 8. Frontend
 
@@ -477,7 +488,7 @@ buttons that lead to a view through the `useCan` hook:
 | Product form          | `products:manage`, `categories:view` | -                   |
 | Cart                  | `orders:manage`, `products:view`     | -                   |
 | Cash register         | `cash:view`                          | `cash:manage`       |
-| Sales history         | `orders:view`                        | -                   |
+| Sales history         | `orders:view`                        | `refunds:manage`    |
 | Cash history          | `orders:view`, `cash:view`           | -                   |
 | Users, Permissions    | `ADMIN` role                         | `ADMIN` role        |
 
@@ -498,8 +509,8 @@ screen from a role does not protect the data behind it
 
 ### 8.8 History screens
 
-`modules/sales` holds the three read-only screens. `/sales` lists sales and
-opens one in a modal. `/sales/cash-history` is a subpage of sales, reached from
+`modules/sales` holds the history screens. `/sales` lists sales and
+opens one in a modal, where a sale can be refunded. `/sales/cash-history` is a subpage of sales, reached from
 its "Cash history" button, and each session there to `/sales/cash-history/:id`,
 with the drawer count and that session's sales. The filters
 live in the URL, so going back keeps them. Days are picked in the browser's time

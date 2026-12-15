@@ -35,5 +35,6 @@ instead of counting.
 - Accepted limit: an ADMIN can also close a register, so an admin can work out
   the expected cash. Refunds are not built; when they are, they need either a
   supervisor who sees payments or a rule scoped to a single sale.
+  [ADR 0009](0009-refunds-by-line-under-the-blind-count.md) settles it.
 - The repository converts the `bigint` values to numbers, because JSON cannot
   carry them.

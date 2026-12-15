@@ -33,7 +33,11 @@
     "change": "Cambio",
     "paymentsHidden": "El detalle de los pagos se oculta hasta que se cierre la caja.",
     "loadError": "No se pudo cargar la venta",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "refunded": "Reembolsado",
+    "kept": "Conservado",
+    "refunds": "Reembolsos",
+    "refundedBy": "Reembolsado por: {{name}}"
   },
   "cashHistory": {
     "title": "Historial de caja",
@@ -52,5 +56,24 @@
     "title": "Sesión de caja #{{id}}",
     "sales": "Ventas de esta sesión",
     "loadError": "No se pudo cargar la sesión de caja"
+  },
+  "refund": {
+    "start": "Reembolsar",
+    "title": "Reembolso",
+    "units": "{{product}} (hasta {{count}})",
+    "cash": "Efectivo (hasta {{amount}})",
+    "card": "En tarjeta",
+    "reason": "Motivo",
+    "submit": "Reembolsar {{amount}}",
+    "cancel": "Cancelar",
+    "loadError": "No se pudo cargar lo que se puede reembolsar",
+    "toast": {
+      "done": "Reembolso registrado",
+      "noSession": "Abre la caja antes de reembolsar",
+      "error": "No se pudo registrar el reembolso"
+    }
+  },
+  "list": {
+    "refunded": "Reembolsado {{amount}} · conservado {{kept}}"
   }
 }
