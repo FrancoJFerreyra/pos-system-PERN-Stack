@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { errorTextId } from "./FormErrorMessage";
 import FormLabel from "./FormLabel";
 import { Field } from "@ark-ui/react";
 
@@ -24,10 +25,13 @@ const FormField = ({
   children,
 }: FormFieldProps) => {
   return (
-    <Field.Root className={fullWidth ? "w-full" : ""} invalid={invalid}>
-      <FormLabel htmlFor={name} required={required}>
-        {label}
-      </FormLabel>
+    <Field.Root
+      className={fullWidth ? "w-full" : ""}
+      ids={{ errorText: errorTextId(name) }}
+      invalid={invalid}
+      required={required}
+    >
+      <FormLabel required={required}>{label}</FormLabel>
       <div className="flex items-center gap-2">
         {startAddon}
         {children}

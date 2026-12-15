@@ -26,7 +26,13 @@ const FormSelect = <
   <FormController control={control} name={name}>
     {({ onChange, value }) => (
       <FormField name={name} label={label} fullWidth>
-        <Select id={name} options={options} value={value} onChange={onChange} />
+        <Select
+          id={name}
+          ariaLabel={label}
+          options={options}
+          value={value}
+          onChange={onChange}
+        />
       </FormField>
     )}
   </FormController>

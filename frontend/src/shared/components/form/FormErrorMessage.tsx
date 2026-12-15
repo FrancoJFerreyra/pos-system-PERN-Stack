@@ -1,5 +1,8 @@
 import { Field } from "@ark-ui/react";
 
+/** Id of a field's error text, so inputs Ark does not wire can point to it. */
+export const errorTextId = (name: string) => `${name}-error`;
+
 type Props = {
   error?: string;
 };
