@@ -2,7 +2,7 @@ import { paginate } from "@/common/http/pagination.js";
 import type { Role } from "@/generated/prisma/enums.js";
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import {
-  ConflictError,
+  DuplicateSaleError,
   ResourceNotFoundError,
   ValidationError,
 } from "@/lib/errors.js";
@@ -36,7 +36,7 @@ const findReplay = async (clientId: string, requestHash: string) => {
   }
   const { requestHash: storedHash, ...order } = existing;
   if (storedHash !== requestHash) {
-    throw new ConflictError("This clientId was already used for another sale.");
+    throw new DuplicateSaleError();
   }
   return withNetTotal(order);
 };

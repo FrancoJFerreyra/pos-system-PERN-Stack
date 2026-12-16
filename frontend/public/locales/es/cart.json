@@ -20,6 +20,7 @@
   "toast": {
     "success": "Venta registrada",
     "registerClosed": "La caja está cerrada",
+    "alreadyCharged": "Esta venta ya se cobró. Revisa el historial de ventas y vacía el carrito",
     "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
     "refreshFailed": "No se pudo comprobar el carrito con los precios actuales"
   },

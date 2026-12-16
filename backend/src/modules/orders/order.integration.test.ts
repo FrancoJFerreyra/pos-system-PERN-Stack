@@ -78,6 +78,7 @@ describe("/api/orders", () => {
       });
 
       expect(response.status).toBe(409);
+      expect(response.body.name).toBe("DuplicateSaleError");
       expect(await prisma.order.count()).toBe(1);
     });
 
