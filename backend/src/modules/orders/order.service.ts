@@ -34,7 +34,7 @@ const findReplay = async (clientId: string, requestHash: string) => {
   if (!existing) {
     return null;
   }
-  const { requestHash: storedHash, ...order } = existing;
+  const { clientId: _, requestHash: storedHash, ...order } = existing;
   if (storedHash !== requestHash) {
     throw new DuplicateSaleError();
   }

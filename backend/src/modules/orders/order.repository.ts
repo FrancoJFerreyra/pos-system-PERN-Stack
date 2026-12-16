@@ -14,8 +14,10 @@ import {
   NewOrderData,
 } from "./order.types.js";
 
-// The hash covers the payments, which stay hidden while the register is open.
-const omit = { requestHash: true } as const;
+// Neither leaves the server. The hash covers the payments, and whoever knows a
+// sale's `clientId` can send it again and be answered with them: both would
+// break the blind count.
+const omit = { clientId: true, requestHash: true } as const;
 
 function buildWhereQuery(query: GetAllOrderQuery): OrderWhereInput {
   const where: OrderWhereInput = {};

@@ -82,7 +82,8 @@ describe("/api/orders", () => {
       expect(await prisma.order.count()).toBe(1);
     });
 
-    it("never exposes the request hash", async () => {
+    // With another sale's clientId, sending it again reveals its payments.
+    it("never exposes the clientId or the request hash", async () => {
       const body = sale();
       const created = await send(body);
       const replayed = await send(body);
@@ -96,6 +97,7 @@ describe("/api/orders", () => {
         list.body.data[0],
       ]) {
         expect(order).not.toHaveProperty("requestHash");
+        expect(order).not.toHaveProperty("clientId");
       }
     });
   });
