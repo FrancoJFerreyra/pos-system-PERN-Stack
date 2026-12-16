@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma, runInTransaction } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
@@ -302,6 +303,7 @@ describe("/api/cash-sessions", () => {
       await close(session.id, { countedCash: 0 });
 
       const sale = await api.post("/api/orders").send({
+        clientId: randomUUID(),
         lines: [{ productId: product.id, quantity: 1 }],
         payments: [{ method: "CARD", amount: 100 }],
       });

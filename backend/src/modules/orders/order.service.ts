@@ -1,12 +1,17 @@
 import { paginate } from "@/common/http/pagination.js";
 import type { Role } from "@/generated/prisma/enums.js";
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
-import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
+import {
+  ConflictError,
+  ResourceNotFoundError,
+  ValidationError,
+} from "@/lib/errors.js";
 import { runInTransaction } from "@/lib/prisma.js";
 import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
 import { calculateLinePricing, calculateOrderTotals } from "./order.pricing.js";
 import { orderRepository } from "./order.repository.js";
+import { hashOrderRequest } from "./order.request-hash.js";
 import { applyBlindCount } from "./order.visibility.js";
 import {
   CreateOrderData,
@@ -19,6 +24,22 @@ import {
 const withNetTotal = <T extends { total: number; refundedTotal: number }>(
   order: T,
 ) => ({ ...order, netTotal: order.total - order.refundedTotal });
+
+/**
+ * The sale already stored under this `clientId`, if any. Asking for something
+ * else under the same id is a client bug, never a retry.
+ */
+const findReplay = async (clientId: string, requestHash: string) => {
+  const existing = await orderRepository.findByClientId(clientId);
+  if (!existing) {
+    return null;
+  }
+  const { requestHash: storedHash, ...order } = existing;
+  if (storedHash !== requestHash) {
+    throw new ConflictError("This clientId was already used for another sale.");
+  }
+  return withNetTotal(order);
+};
 
 export const orderService = {
   async getAll(query: GetAllOrderQuery, role: Role) {
@@ -41,7 +62,14 @@ export const orderService = {
    * Prices each line from the current product data, stores it as a snapshot and
    * settles the order against the open cash session, all or nothing.
    */
-  async create({ lines, payments }: CreateOrderData, userId: number) {
+  async create({ clientId, lines, payments }: CreateOrderData, userId: number) {
+    // Before pricing: a retry must succeed even if prices or the register changed.
+    const requestHash = hashOrderRequest({ lines, payments });
+    const replay = await findReplay(clientId, requestHash);
+    if (replay) {
+      return replay;
+    }
+
     const products = await productService.getByIds(
       lines.map((line) => line.productId),
     );
@@ -90,21 +118,32 @@ export const orderService = {
       );
     }
 
-    return runInTransaction(async (tx) => {
-      const session = await cashSessionService.lockOpenSession(tx);
-      const order = await orderRepository.create(
-        {
-          ...totals,
-          userId,
-          lines: orderLines,
-          payments: payments.map((payment) => ({
-            ...payment,
-            cashSessionId: session.id,
-          })),
-        },
-        tx,
-      );
-      return withNetTotal(order);
-    });
+    try {
+      return await runInTransaction(async (tx) => {
+        const session = await cashSessionService.lockOpenSession(tx);
+        const order = await orderRepository.create(
+          {
+            ...totals,
+            userId,
+            clientId,
+            requestHash,
+            lines: orderLines,
+            payments: payments.map((payment) => ({
+              ...payment,
+              cashSessionId: session.id,
+            })),
+          },
+          tx,
+        );
+        return withNetTotal(order);
+      });
+    } catch (error) {
+      // Two retries at once: the unique index let only one of them insert.
+      const winner = await findReplay(clientId, requestHash);
+      if (winner) {
+        return winner;
+      }
+      throw error;
+    }
   },
 };

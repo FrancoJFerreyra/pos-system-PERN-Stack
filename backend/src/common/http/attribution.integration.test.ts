@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "@/app.js";
@@ -33,6 +34,7 @@ describe("who made a sale and who opened or closed a register", () => {
 
   const sell = (api: typeof ana.api) =>
     api.post("/api/orders").send({
+      clientId: randomUUID(),
       lines: [{ productId, quantity: 1 }],
       payments: [{ method: "CARD", amount: 250 }],
     });

@@ -10,6 +10,7 @@ vi.mock("./order.repository.js", () => ({
     findMany: vi.fn(),
     findById: vi.fn(),
     create: vi.fn(),
+    findByClientId: vi.fn(),
   },
 }));
 vi.mock("@/lib/prisma.js", () => ({
@@ -61,6 +62,7 @@ describe("orderService", () => {
       products.getByIds.mockResolvedValue([coffee] as never);
 
       await orderService.create({
+        clientId: "c-1",
         lines: [{ productId: 1, quantity: 2 }],
         payments: [{ method: "CARD", amount: 605 }],
       });
@@ -70,6 +72,8 @@ describe("orderService", () => {
       expect(repository.create).toHaveBeenCalledWith(
         {
           payments: [{ method: "CARD", amount: 605, cashSessionId: 7 }],
+          clientId: "c-1",
+          requestHash: expect.any(String),
           subtotal: 500,
           taxTotal: 105,
           total: 605,
@@ -96,6 +100,7 @@ describe("orderService", () => {
       ] as never);
 
       await orderService.create({
+        clientId: "c-1",
         lines: [{ productId: 1, quantity: 1 }],
         payments: [{ method: "CARD", amount: 250 }],
       });
@@ -111,6 +116,7 @@ describe("orderService", () => {
 
       await expect(
         orderService.create({
+          clientId: "c-1",
           lines: [{ productId: 1, quantity: 1 }],
           payments: [{ method: "CARD", amount: 1 }],
         }),
@@ -123,6 +129,7 @@ describe("orderService", () => {
 
       await expect(
         orderService.create({
+          clientId: "c-1",
           lines: [{ productId: 1, quantity: 1 }],
           payments: [{ method: "CARD", amount: 303 }],
         }),
@@ -137,6 +144,7 @@ describe("orderService", () => {
 
       await expect(
         orderService.create({
+          clientId: "c-1",
           lines: [{ productId: 1, quantity: 1 }],
           payments: [{ method: "CARD", amount: 303 }],
         }),

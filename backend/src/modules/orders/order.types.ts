@@ -10,6 +10,7 @@ type PaymentData = {
 };
 
 export type CreateOrderData = {
+  clientId: string;
   lines: { productId: number; quantity: number }[];
   payments: PaymentData[];
 };
@@ -25,6 +26,8 @@ export type NewOrderLineData = LinePricing & {
 
 export type NewOrderData = OrderTotals & {
   userId: number;
+  clientId: string;
+  requestHash: string;
   lines: NewOrderLineData[];
   payments: (PaymentData & { cashSessionId: number })[];
 };
