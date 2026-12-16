@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
@@ -14,7 +15,7 @@ const cash = (amount: number, tendered = amount) => ({
 });
 
 const sell = (lines: object[], payments: object[]) =>
-  api.post("/api/orders").send({ lines, payments });
+  api.post("/api/orders").send({ clientId: randomUUID(), lines, payments });
 
 let api: Awaited<ReturnType<typeof adminAgent>>;
 
@@ -30,6 +31,75 @@ describe("/api/orders", () => {
     breadId = (await prisma.product.create({ data: bread })).id;
     sessionId = (await prisma.cashSession.create({ data: { openingFloat: 0 } }))
       .id;
+  });
+
+  describe("POST / sent again", () => {
+    const sale = () => ({
+      clientId: randomUUID(),
+      lines: [{ productId: coffeeId, quantity: 1 }],
+      payments: [card(303)],
+    });
+    const send = (body: object) => api.post("/api/orders").send(body);
+
+    it("returns the stored sale, even once the register is closed", async () => {
+      const body = sale();
+      const first = await send(body);
+      await prisma.cashSession.update({
+        where: { id: sessionId },
+        data: { status: "CLOSED" },
+      });
+
+      const second = await send(body);
+
+      expect(second.status).toBe(200);
+      expect(second.body.data.id).toBe(first.body.data.id);
+      expect(await prisma.order.count()).toBe(1);
+    });
+
+    it("stores one sale when both copies arrive at once", async () => {
+      const body = sale();
+
+      const responses = await Promise.all([send(body), send(body)]);
+
+      expect(responses.map((response) => response.status)).toEqual([200, 200]);
+      expect(responses[0].body.data.id).toBe(responses[1].body.data.id);
+      expect(await prisma.order.count()).toBe(1);
+      expect(await prisma.payment.count()).toBe(1);
+    });
+
+    it("rejects another sale under the same clientId", async () => {
+      const body = sale();
+      await send(body);
+
+      const response = await send({
+        ...body,
+        lines: [{ productId: coffeeId, quantity: 2 }],
+        payments: [card(605)],
+      });
+
+      expect(response.status).toBe(409);
+      expect(response.body.name).toBe("DuplicateSaleError");
+      expect(await prisma.order.count()).toBe(1);
+    });
+
+    // With another sale's clientId, sending it again reveals its payments.
+    it("never exposes the clientId or the request hash", async () => {
+      const body = sale();
+      const created = await send(body);
+      const replayed = await send(body);
+      const read = await api.get(`/api/orders/${created.body.data.id}`);
+      const list = await api.get("/api/orders");
+
+      for (const order of [
+        created.body.data,
+        replayed.body.data,
+        read.body.data,
+        list.body.data[0],
+      ]) {
+        expect(order).not.toHaveProperty("requestHash");
+        expect(order).not.toHaveProperty("clientId");
+      }
+    });
   });
 
   describe("POST /", () => {
@@ -90,9 +160,10 @@ describe("/api/orders", () => {
           data: { price },
         });
 
-        const response = await api
-          .post("/api/orders")
-          .send({ lines: [{ productId: coffeeId, quantity }] });
+        const response = await api.post("/api/orders").send({
+          clientId: randomUUID(),
+          lines: [{ productId: coffeeId, quantity }],
+        });
 
         expect(response.status).toBe(400);
         expect(await prisma.order.count()).toBe(0);
@@ -112,7 +183,7 @@ describe("/api/orders", () => {
     it("rejects an empty order with 400 and persists nothing", async () => {
       const response = await api
         .post("/api/orders")
-        .send({ lines: [], payments: [card(100)] });
+        .send({ clientId: randomUUID(), lines: [], payments: [card(100)] });
 
       expect(response.status).toBe(400);
       expect(await prisma.order.count()).toBe(0);

@@ -14,6 +14,11 @@ import {
   NewOrderData,
 } from "./order.types.js";
 
+// Neither leaves the server. The hash covers the payments, and whoever knows a
+// sale's `clientId` can send it again and be answered with them: both would
+// break the blind count.
+const omit = { clientId: true, requestHash: true } as const;
+
 function buildWhereQuery(query: GetAllOrderQuery): OrderWhereInput {
   const where: OrderWhereInput = {};
 
@@ -71,6 +76,7 @@ export const orderRepository = {
     const [items, total] = await prisma.$transaction([
       prisma.order.findMany({
         include,
+        omit,
         where,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         ...toSkipTake(query),
@@ -82,7 +88,15 @@ export const orderRepository = {
 
   async findById(id: number, query: GetByIdOrderQuery) {
     const include = buildOrderInclude(query.populate);
-    return prisma.order.findUnique({ where: { id }, include });
+    return prisma.order.findUnique({ where: { id }, include, omit });
+  },
+
+  /** The sale a device already sent, with the hash of what it asked for. */
+  async findByClientId(clientId: string) {
+    return prisma.order.findUnique({
+      where: { clientId },
+      include: { lines: true, payments: { orderBy: { id: "asc" } } },
+    });
   },
 
   /** Orders are only stored once fully paid, so they are born `PAID`. */
@@ -98,6 +112,7 @@ export const orderRepository = {
         payments: { create: payments },
       },
       include: { lines: true, payments: { orderBy: { id: "asc" } } },
+      omit,
     });
   },
 };

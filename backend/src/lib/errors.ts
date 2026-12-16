@@ -101,6 +101,16 @@ export class ConflictError extends DomainError {
 }
 
 /**
+ * Thrown when a `clientId` comes back asking for a different sale.
+ * HTTP mapping: 409 Conflict
+ */
+export class DuplicateSaleError extends ConflictError {
+  constructor() {
+    super("This clientId was already used for another sale.");
+  }
+}
+
+/**
  * Thrown when a foreign key constraint is violated.
  * HTTP mapping: 400 Bad Request or 409 Conflict
  */

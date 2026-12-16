@@ -20,6 +20,7 @@
   "toast": {
     "success": "Sale registered",
     "registerClosed": "The cash register is closed",
+    "alreadyCharged": "This sale was already charged. Check the sales history, then empty the cart",
     "rejected": "The sale was not registered. Review the amounts and try again",
     "refreshFailed": "The cart could not be checked against the current prices"
   },

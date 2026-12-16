@@ -26,7 +26,8 @@ import { calculateCartTotals } from "../utils/cart-totals";
 
 const CartPage = () => {
   const { t } = useTranslation("cart");
-  const { items, addItem, setQuantity, removeItem, clear } = useCartStore();
+  const { items, saleId, addItem, setQuantity, removeItem, clear } =
+    useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const { useInfiniteList, invalidateList: reloadProducts } = useProducts({
@@ -58,6 +59,12 @@ const CartPage = () => {
       showSuccessToast(t("toast.success"));
     },
     onError: (error: ApiError) => {
+      // An earlier attempt did get through, and the cart changed since.
+      if (error.name === "DuplicateSaleError") {
+        setIsCheckingOut(false);
+        showErrorToast(t("toast.alreadyCharged"));
+        return;
+      }
       // Either the register was closed or prices moved: reload both.
       if (error.httpStatus === 409) setIsCheckingOut(false);
       reloadSession();
@@ -79,6 +86,7 @@ const CartPage = () => {
 
   const onConfirm = (payments: PaymentRequest[]) =>
     createOrder({
+      clientId: saleId,
       lines: items.map(({ product, quantity }) => ({
         productId: product.id,
         quantity,

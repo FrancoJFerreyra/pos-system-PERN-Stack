@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
@@ -20,6 +21,7 @@ const sell = async (): Promise<Sale> => {
   const response = await api
     .post("/api/orders")
     .send({
+      clientId: randomUUID(),
       lines: [{ productId: product.id, quantity: 3 }],
       payments: [
         { method: "CARD", amount: 200 },

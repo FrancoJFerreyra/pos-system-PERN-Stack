@@ -48,6 +48,8 @@ const paymentSchema = z.discriminatedUnion("method", [
 ]);
 
 export const createOrderSchema = z.object({
+  // Chosen by the device, so a sale sent twice is stored once.
+  clientId: z.uuid(),
   payments: z.array(paymentSchema).min(1).max(MAX_PAYMENTS_PER_ORDER),
   lines: z
     .array(orderLineSchema)
