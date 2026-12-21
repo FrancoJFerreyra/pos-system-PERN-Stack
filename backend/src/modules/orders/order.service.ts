@@ -27,15 +27,20 @@ const withNetTotal = <T extends { total: number; refundedTotal: number }>(
 
 /**
  * The sale already stored under this `clientId`, if any. Asking for something
- * else under the same id is a client bug, never a retry.
+ * else under the same id is a client bug, never a retry. A sale of another user
+ * answers the same way, so the id never reveals whose it is or what it holds.
  */
-const findReplay = async (clientId: string, requestHash: string) => {
+const findReplay = async (
+  clientId: string,
+  requestHash: string,
+  userId: number,
+) => {
   const existing = await orderRepository.findByClientId(clientId);
   if (!existing) {
     return null;
   }
   const { clientId: _, requestHash: storedHash, ...order } = existing;
-  if (storedHash !== requestHash) {
+  if (existing.userId !== userId || storedHash !== requestHash) {
     throw new DuplicateSaleError();
   }
   return withNetTotal(order);
@@ -65,7 +70,7 @@ export const orderService = {
   async create({ clientId, lines, payments }: CreateOrderData, userId: number) {
     // Before pricing: a retry must succeed even if prices or the register changed.
     const requestHash = hashOrderRequest({ lines, payments });
-    const replay = await findReplay(clientId, requestHash);
+    const replay = await findReplay(clientId, requestHash, userId);
     if (replay) {
       return replay;
     }
@@ -139,7 +144,7 @@ export const orderService = {
       });
     } catch (error) {
       // Two retries at once: the unique index let only one of them insert.
-      const winner = await findReplay(clientId, requestHash);
+      const winner = await findReplay(clientId, requestHash, userId);
       if (winner) {
         return winner;
       }
