@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
-import { adminAgent } from "../../../tests/users.js";
+import request from "supertest";
+import { app } from "@/app.js";
+import { adminAgent, createUser, logIn } from "../../../tests/users.js";
 
 const coffee = { name: "Coffee", sku: "COF-1", price: 250, taxRate: 21 };
 const bread = { name: "Bread", sku: "BRD-1", price: 100, taxRate: 0 };
@@ -79,6 +81,23 @@ describe("/api/orders", () => {
 
       expect(response.status).toBe(409);
       expect(response.body.name).toBe("DuplicateSaleError");
+      expect(await prisma.order.count()).toBe(1);
+    });
+
+    // Sending another user's clientId again would reveal their payments.
+    it("rejects a clientId stored for another user without revealing the sale", async () => {
+      const body = sale();
+      await send(body);
+      await createUser("other", { role: "ADMIN" });
+      const other = request
+        .agent(app)
+        .set("Authorization", await logIn("other"));
+
+      const response = await other.post("/api/orders").send(body);
+
+      expect(response.status).toBe(409);
+      expect(response.body.name).toBe("DuplicateSaleError");
+      expect(JSON.stringify(response.body)).not.toContain("payments");
       expect(await prisma.order.count()).toBe(1);
     });
 
