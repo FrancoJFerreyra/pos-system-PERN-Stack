@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "@/shared/components/card/Card";
 import Modal from "@/shared/components/dialog/Modal";
@@ -9,6 +9,7 @@ import {
   OPEN_SESSION_QUERY,
   useCashSessions,
 } from "@/modules/cash-register/hooks/useCashSessions";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useProducts } from "@/modules/catalog/products/hooks/useProducts";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
@@ -18,6 +19,8 @@ import CashRegisterNotice from "../components/CashRegisterNotice";
 import CheckoutForm from "../components/CheckoutForm";
 import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
+import { enqueueSale } from "../offline/sale-queue";
+import type { QueuedSale } from "../offline/sale-queue.types";
 import { useCartRefresh } from "../hooks/useCartRefresh";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
@@ -29,6 +32,9 @@ const CartPage = () => {
   const { items, saleId, addItem, setQuantity, removeItem, clear } =
     useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const userId = useAuthStore((state) => state.user?.id);
+  // What the last charge sent, kept to queue it if the server cannot be reached.
+  const chargeAttempt = useRef<QueuedSale | null>(null);
 
   const { useInfiniteList, invalidateList: reloadProducts } = useProducts({
     scope: "active",
@@ -52,13 +58,32 @@ const CartPage = () => {
   const openSessions = useOpenSessions();
   const hasOpenSession = Boolean(openSessions.data?.items.length);
 
+  const finishCharge = (message: string) => {
+    setIsCheckingOut(false);
+    clear();
+    showSuccessToast(message);
+  };
+
+  const queueSale = async (sale: QueuedSale) => {
+    try {
+      await enqueueSale(sale);
+    } catch {
+      // Not even saved here: the cart stays so the charge can be tried again.
+      showErrorToast(t("toast.rejected"));
+      return;
+    }
+    finishCharge(t("toast.savedOffline"));
+  };
+
   const { useCreate } = useOrders({
-    onCreateSuccess: () => {
-      setIsCheckingOut(false);
-      clear();
-      showSuccessToast(t("toast.success"));
-    },
+    onCreateSuccess: () => finishCharge(t("toast.success")),
     onError: (error: ApiError) => {
+      // No answer at all: the sale may or may not have arrived. The queue sends
+      // it later under the same clientId, which the server stores once.
+      if (error.httpStatus === undefined && chargeAttempt.current) {
+        void queueSale(chargeAttempt.current);
+        return;
+      }
       // An earlier attempt did get through, and the cart changed since.
       if (error.name === "DuplicateSaleError") {
         setIsCheckingOut(false);
@@ -84,15 +109,25 @@ const CartPage = () => {
 
   const totals = calculateCartTotals(items);
 
-  const onConfirm = (payments: PaymentRequest[]) =>
-    createOrder({
-      clientId: saleId,
-      lines: items.map(({ product, quantity }) => ({
-        productId: product.id,
-        quantity,
-      })),
-      payments,
-    });
+  const onConfirm = (payments: PaymentRequest[]) => {
+    const lines = items.map(({ product, quantity }) => ({
+      productId: product.id,
+      quantity,
+    }));
+    const [openSession] = openSessions.data?.items ?? [];
+    chargeAttempt.current =
+      saleId && userId !== undefined && openSession
+        ? {
+            clientId: saleId,
+            userId,
+            cashSessionId: openSession.id,
+            chargedAt: new Date().toISOString(),
+            lines,
+            payments,
+          }
+        : null;
+    createOrder({ clientId: saleId, lines, payments });
+  };
 
   return (
     <Container className="h-full min-h-0 gap-8">

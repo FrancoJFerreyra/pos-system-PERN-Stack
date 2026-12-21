@@ -19,6 +19,7 @@
   },
   "toast": {
     "success": "Venta registrada",
+    "savedOffline": "Venta guardada. Se enviará cuando vuelva la conexión",
     "registerClosed": "La caja está cerrada",
     "alreadyCharged": "Esta venta ya se cobró. Revisa el historial de ventas y vacía el carrito",
     "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
