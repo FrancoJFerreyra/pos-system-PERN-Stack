@@ -48,3 +48,14 @@ export const listQueuedSales = () =>
 
 export const removeQueuedSale = (clientId: string) =>
   withDb((db) => db.delete(SALES_STORE, clientId));
+
+/** Marks a queued sale as refused by the server; a sale not queued is ignored. */
+export const rejectQueuedSale = (clientId: string, rejection: string) =>
+  withDb(async (db) => {
+    const transaction = db.transaction(SALES_STORE, "readwrite");
+    const sale = await transaction.store.get(clientId);
+    if (sale) {
+      await transaction.store.put({ ...sale, rejection });
+    }
+    await transaction.done;
+  });

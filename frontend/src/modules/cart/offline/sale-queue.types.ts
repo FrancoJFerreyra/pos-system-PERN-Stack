@@ -12,4 +12,9 @@ export type QueuedSale = {
   chargedAt: string;
   lines: { productId: number; quantity: number }[];
   payments: PaymentRequest[];
+  /**
+   * Why the server refused it. A refused sale is kept for someone to resolve
+   * and is never sent again by itself.
+   */
+  rejection?: string;
 };

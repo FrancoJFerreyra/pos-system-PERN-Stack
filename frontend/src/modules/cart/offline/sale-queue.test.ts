@@ -1,7 +1,12 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it } from "vitest";
-import { enqueueSale, listQueuedSales, removeQueuedSale } from "./sale-queue";
+import {
+  enqueueSale,
+  listQueuedSales,
+  rejectQueuedSale,
+  removeQueuedSale,
+} from "./sale-queue";
 import type { QueuedSale } from "./sale-queue.types";
 
 const buildSale = (overrides: Partial<QueuedSale> = {}): QueuedSale => ({
@@ -72,5 +77,22 @@ describe("sale queue", () => {
     await removeQueuedSale("unknown");
 
     expect(await listQueuedSales()).toHaveLength(1);
+  });
+
+  it("marks a sale as rejected and keeps everything else in it", async () => {
+    const sale = buildSale();
+    await enqueueSale(sale);
+
+    await rejectQueuedSale(sale.clientId, "DuplicateSaleError");
+
+    expect(await listQueuedSales()).toEqual([
+      { ...sale, rejection: "DuplicateSaleError" },
+    ]);
+  });
+
+  it("ignores rejecting a sale that is not queued", async () => {
+    await rejectQueuedSale("unknown", "ValidationError");
+
+    expect(await listQueuedSales()).toEqual([]);
   });
 });
