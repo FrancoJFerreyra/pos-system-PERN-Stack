@@ -25,6 +25,16 @@
     "rejected": "The sale was not registered. Review the amounts and try again",
     "refreshFailed": "The cart could not be checked against the current prices"
   },
+  "sync": {
+    "pending_one": "{{count}} sale is waiting to be sent",
+    "pending_other": "{{count}} sales are waiting to be sent",
+    "rejected_one": "{{count}} sale was refused by the server and is kept on this device",
+    "rejected_other": "{{count}} sales were refused by the server and are kept on this device",
+    "others_one": "{{count}} sale from another cashier is waiting for them to sign in",
+    "others_other": "{{count}} sales from other cashiers are waiting for them to sign in",
+    "send": "Send now",
+    "sending": "Sending..."
+  },
   "checkout": {
     "title": "Checkout",
     "card": "Card",

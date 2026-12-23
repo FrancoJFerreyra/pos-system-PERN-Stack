@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Card from "@/shared/components/card/Card";
 import Modal from "@/shared/components/dialog/Modal";
@@ -21,6 +22,7 @@ import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
 import { enqueueSale } from "../offline/sale-queue";
 import type { QueuedSale } from "../offline/sale-queue.types";
+import { SALE_QUEUE_KEY } from "../hooks/useSaleSync";
 import { useCartRefresh } from "../hooks/useCartRefresh";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
@@ -32,6 +34,7 @@ const CartPage = () => {
   const { items, saleId, addItem, setQuantity, removeItem, clear } =
     useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   // What the last charge sent, kept to queue it if the server cannot be reached.
   const chargeAttempt = useRef<QueuedSale | null>(null);
@@ -72,6 +75,7 @@ const CartPage = () => {
       showErrorToast(t("toast.rejected"));
       return;
     }
+    void queryClient.invalidateQueries({ queryKey: SALE_QUEUE_KEY });
     finishCharge(t("toast.savedOffline"));
   };
 
