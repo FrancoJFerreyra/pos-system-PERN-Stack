@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 import { Button } from "@/shared/components/button/Button";
 import { useTranslation } from "react-i18next";
+import SaleSyncNotice from "@/modules/cart/components/SaleSyncNotice";
 import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useCan } from "@/modules/auth/hooks/useCan";
@@ -171,9 +172,12 @@ const MainLayout = () => {
           {t("nav.logout")}
         </Button>
       </aside>
-      <main className="flex-1 overflow-auto">
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <SaleSyncNotice />
+        <main className="flex-1 overflow-auto">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };
