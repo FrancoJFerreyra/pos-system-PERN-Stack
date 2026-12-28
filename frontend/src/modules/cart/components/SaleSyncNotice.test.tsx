@@ -127,6 +127,44 @@ describe("SaleSyncNotice", () => {
     ]);
   });
 
+  describe("a refused sale", () => {
+    const refuse = async () => {
+      await enqueueSale(buildSale({ rejection: "ConflictError" }));
+      const user = userEvent.setup();
+      renderNotice();
+      await user.click(await screen.findByRole("button", { name: "Review" }));
+      return user;
+    };
+
+    it("lists why it was refused", async () => {
+      await refuse();
+
+      expect(await screen.findByText("Refused: ConflictError")).toBeVisible();
+    });
+
+    it("is sent again, and goes away once the server takes it", async () => {
+      vi.mocked(apiClient.post).mockResolvedValue({});
+      const user = await refuse();
+
+      await user.click(screen.getByRole("button", { name: "Send again" }));
+
+      await vi.waitFor(async () => expect(await listQueuedSales()).toEqual([]));
+      expect(apiClient.post).toHaveBeenCalledTimes(1);
+    });
+
+    it("is kept until the discard is confirmed", async () => {
+      const user = await refuse();
+
+      await user.click(screen.getByRole("button", { name: "Discard" }));
+      expect(await listQueuedSales()).toHaveLength(1);
+
+      await user.click(screen.getByRole("button", { name: "Confirm discard" }));
+
+      await vi.waitFor(async () => expect(await listQueuedSales()).toEqual([]));
+      expect(apiClient.post).not.toHaveBeenCalled();
+    });
+  });
+
   it("does not send another cashier's sale but says it waits", async () => {
     await enqueueSale(buildSale({ userId: 99 }));
 

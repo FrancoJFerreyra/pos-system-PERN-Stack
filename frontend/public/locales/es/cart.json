@@ -33,7 +33,8 @@
     "others_one": "{{count}} venta de otro cajero espera a que inicie sesión",
     "others_other": "{{count}} ventas de otros cajeros esperan a que inicien sesión",
     "send": "Enviar ahora",
-    "sending": "Enviando..."
+    "sending": "Enviando...",
+    "review": "Revisar"
   },
   "checkout": {
     "title": "Cobro",
@@ -58,5 +59,14 @@
     "priceChanged": "Los siguientes productos cambiaron de precio:",
     "unavailable": "Ya no están disponibles (se quitaron del carrito):",
     "confirm": "Entendido"
+  },
+  "rejectedSales": {
+    "title": "Ventas rechazadas",
+    "empty": "No quedan ventas rechazadas",
+    "reason": "Rechazada: {{reason}}",
+    "retry": "Enviar de nuevo",
+    "discard": "Descartar",
+    "confirmDiscard": "Confirmar descarte",
+    "close": "Cerrar"
   }
 }

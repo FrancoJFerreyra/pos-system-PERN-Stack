@@ -59,3 +59,16 @@ export const rejectQueuedSale = (clientId: string, rejection: string) =>
     }
     await transaction.done;
   });
+
+/** Lets the sync send a refused sale again; a sale not queued is ignored. */
+export const clearQueuedSaleRejection = (clientId: string) =>
+  withDb(async (db) => {
+    const transaction = db.transaction(SALES_STORE, "readwrite");
+    const sale = await transaction.store.get(clientId);
+    if (sale) {
+      const retried = { ...sale };
+      delete retried.rejection;
+      await transaction.store.put(retried);
+    }
+    await transaction.done;
+  });
