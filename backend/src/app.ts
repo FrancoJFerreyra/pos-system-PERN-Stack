@@ -9,6 +9,7 @@ import productRouter from "@/modules/products/product.routes.js";
 import categoryRouter from "@/modules/categories/category.routes.js";
 import orderRouter from "@/modules/orders/order.routes.js";
 import cashSessionRouter from "@/modules/cash-sessions/cash-session.routes.js";
+import cardPaymentRouter from "@/modules/card-payments/card-payment.routes.js";
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/cash-sessions", cashSessionRouter);
+app.use("/api/card-payments", cardPaymentRouter);
 
 //middlewares
 app.use(errorHandler);
