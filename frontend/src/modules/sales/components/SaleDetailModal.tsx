@@ -48,6 +48,13 @@ const SaleDetailModal = ({ saleId, onClose }: Props) => {
       <div className="flex flex-col gap-4 max-h-[calc(100vh-18rem)] overflow-y-auto">
         <div>
           <p>{formatDateTime(sale.createdAt, i18n.language)}</p>
+          {sale.syncedLateAt && (
+            <Text as="p" variant="muted">
+              {t("detail.syncedLate", {
+                date: formatDateTime(sale.syncedLateAt, i18n.language),
+              })}
+            </Text>
+          )}
           <p>
             {t("detail.seller", { name: actorName(sale.user) ?? t("noUser") })}
           </p>

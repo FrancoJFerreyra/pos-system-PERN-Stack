@@ -44,6 +44,11 @@ const SalesList = ({ params }: Props) => {
                 <Text as="span" variant="heading5">
                   {formatToCurrency(sale.total)}
                 </Text>
+                {sale.syncedLateAt && (
+                  <Text as="span" variant="muted">
+                    {t("list.syncedLate")}
+                  </Text>
+                )}
                 {sale.refundedTotal > 0 && (
                   <Text as="span" variant="muted">
                     {t("list.refunded", {

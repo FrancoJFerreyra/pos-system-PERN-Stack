@@ -64,6 +64,8 @@ export interface Order extends EntityDefault {
   refundedTotal: number;
   /** `total` less `refundedTotal`. */
   netTotal: number;
+  /** When it reached the server after its register had closed; else `null`. */
+  syncedLateAt: string | null;
   lines?: OrderLine[];
   refunds?: Refund[];
   /** Left out while the register it was sold in is open, except for admins. */

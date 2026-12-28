@@ -18,6 +18,7 @@
     }
   },
   "detail": {
+    "syncedLate": "Charged offline; it reached the server on {{date}}, after the register had closed.",
     "title": "Sale #{{id}}",
     "seller": "Sold by: {{name}}",
     "lines": "Products",
@@ -74,6 +75,7 @@
     }
   },
   "list": {
+    "syncedLate": "Synced late",
     "refunded": "Refunded {{amount}} · kept {{kept}}"
   }
 }
