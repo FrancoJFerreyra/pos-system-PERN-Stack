@@ -74,7 +74,11 @@ export const useCartRefresh = () => {
         // The tiles may still show the old prices.
         await queryClient.invalidateQueries({ queryKey: ["products"] });
       })()
-        .catch(() => showErrorToast(t("toast.refreshFailed")))
+        .catch((error: { response?: unknown }) => {
+          // No answer at all: offline, so the cart keeps the prices it shows
+          // and a sale is queued with them. Only a real error is worth a toast.
+          if (error.response) showErrorToast(t("toast.refreshFailed"));
+        })
         .finally(() => {
           refreshing = null;
           beforeAlert = undefined;
