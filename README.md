@@ -98,6 +98,8 @@ While no active administrator exists, the backend creates one on startup from `A
 
 `JWT_SECRET` (at least 32 characters) signs access tokens and the backend refuses to start without it. The refresh cookie is `Secure` unless `COOKIE_SECURE=false`. `CARD_REF_SECRET` (at least 32 characters) keys the stored card hashes and is also required; changing it invalidates every registered card. Development has defaults for all three; production needs its own secrets.
 
+Card payments go through Stripe in **test mode** only: set `STRIPE_SECRET_KEY` (an `sk_test_…` key from the Stripe dashboard) for the backend and `VITE_STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) for the frontend. The backend refuses any other kind of key, and a card sale is stored only once Stripe reports its payment intent as paid; use Stripe's test card `4242 4242 4242 4242`.
+
 `CORS_ORIGINS` lists, comma separated, the origins of the web app that may call the API and send the refresh cookie (`http://localhost:5173` in development, `http://localhost` in the production compose file). Unset, no cross-origin caller is accepted.
 
 ### Database Migrations

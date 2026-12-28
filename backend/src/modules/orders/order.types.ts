@@ -7,6 +7,8 @@ type PaymentData = {
   method: PaymentMethod;
   amount: number;
   tendered?: number;
+  /** Stripe PaymentIntent that paid a card payment. */
+  paymentIntentId?: string;
 };
 
 export type CreateOrderData = {
@@ -36,7 +38,10 @@ export type NewOrderData = OrderTotals & {
   /** Set when the sale reached a session that had already closed. */
   syncedLateAt?: Date;
   lines: NewOrderLineData[];
-  payments: (PaymentData & { cashSessionId: number })[];
+  payments: (Omit<PaymentData, "paymentIntentId"> & {
+    stripePaymentIntentId?: string;
+    cashSessionId: number;
+  })[];
 };
 
 export type GetAllOrderQuery = {

@@ -26,10 +26,11 @@ export const hashOrderRequest = ({
         quantity,
         unitPrice,
       })),
-    payments: payments.map(({ method, amount, tendered }) => ({
+    payments: payments.map(({ method, amount, tendered, paymentIntentId }) => ({
       method,
       amount,
       tendered,
+      paymentIntentId,
     })),
   };
 

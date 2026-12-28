@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ResourceNotFoundError, ValidationError } from "@/lib/errors.js";
 import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
+import { cardPaymentService } from "../card-payments/card-payment.service.js";
 import { orderRepository } from "./order.repository.js";
 import { orderService } from "./order.service.js";
 
@@ -19,6 +20,9 @@ vi.mock("@/lib/prisma.js", () => ({
 vi.mock("../cash-sessions/cash-session.service.js", () => ({
   cashSessionService: { lockOpenSession: vi.fn() },
 }));
+vi.mock("../card-payments/card-payment.service.js", () => ({
+  cardPaymentService: { assertPaid: vi.fn() },
+}));
 vi.mock("../products/product.service.js", () => ({
   productService: { getByIds: vi.fn() },
 }));
@@ -27,6 +31,7 @@ const transaction = vi.hoisted(() => ({}));
 const repository = vi.mocked(orderRepository);
 const sessions = vi.mocked(cashSessionService);
 const products = vi.mocked(productService);
+const cards = vi.mocked(cardPaymentService);
 
 const coffee = {
   id: 1,
@@ -58,6 +63,45 @@ describe("orderService", () => {
   });
 
   describe("create", () => {
+    it("checks a card payment with Stripe and stores its intent", async () => {
+      products.getByIds.mockResolvedValue([coffee] as never);
+
+      await orderService.create({
+        clientId: "c-card",
+        lines: [{ productId: 1, quantity: 1 }],
+        payments: [{ method: "CARD", amount: 303, paymentIntentId: "pi_1" }],
+      });
+
+      expect(cards.assertPaid).toHaveBeenCalledWith("pi_1", 303);
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payments: [
+            {
+              method: "CARD",
+              amount: 303,
+              stripePaymentIntentId: "pi_1",
+              cashSessionId: 7,
+            },
+          ],
+        }),
+        transaction,
+      );
+    });
+
+    it("stores nothing when Stripe does not confirm the card payment", async () => {
+      products.getByIds.mockResolvedValue([coffee] as never);
+      cards.assertPaid.mockRejectedValue(new ValidationError("not paid"));
+
+      await expect(
+        orderService.create({
+          clientId: "c-unpaid",
+          lines: [{ productId: 1, quantity: 1 }],
+          payments: [{ method: "CARD", amount: 303, paymentIntentId: "pi_1" }],
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
     it("snapshots product data and persists priced lines with totals", async () => {
       products.getByIds.mockResolvedValue([coffee] as never);
 

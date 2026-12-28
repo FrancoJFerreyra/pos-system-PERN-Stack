@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import { adminAgent, createUser, logIn } from "../../../tests/users.js";
+import { paidCard } from "../../../tests/fake-stripe.js";
+
+vi.mock(
+  "@/lib/stripe.js",
+  async () => (await import("../../../tests/fake-stripe.js")).fakeStripeModule,
+);
 
 let api: Awaited<ReturnType<typeof adminAgent>>;
 
@@ -23,10 +29,7 @@ const sell = async (): Promise<Sale> => {
     .send({
       clientId: randomUUID(),
       lines: [{ productId: product.id, quantity: 3 }],
-      payments: [
-        { method: "CARD", amount: 200 },
-        { method: "CASH", amount: 163, tendered: 200 },
-      ],
+      payments: [paidCard(200), { method: "CASH", amount: 163, tendered: 200 }],
     })
     .expect(200);
   return {

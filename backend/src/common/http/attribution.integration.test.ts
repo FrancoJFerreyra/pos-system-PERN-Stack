@@ -1,10 +1,16 @@
 import { randomUUID } from "node:crypto";
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "@/app.js";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import { createUser, logIn } from "../../../tests/users.js";
+import { paidCard } from "../../../tests/fake-stripe.js";
+
+vi.mock(
+  "@/lib/stripe.js",
+  async () => (await import("../../../tests/fake-stripe.js")).fakeStripeModule,
+);
 
 const ACTOR_KEYS = ["id", "lastname", "name", "username"];
 
@@ -36,7 +42,7 @@ describe("who made a sale and who opened or closed a register", () => {
     api.post("/api/orders").send({
       clientId: randomUUID(),
       lines: [{ productId, quantity: 1 }],
-      payments: [{ method: "CARD", amount: 250 }],
+      payments: [paidCard(250)],
     });
 
   describe("orders", () => {

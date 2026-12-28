@@ -1,8 +1,10 @@
+import { ValidationError } from "@/lib/errors.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const create = vi.fn();
+const retrieve = vi.fn();
 vi.mock("@/lib/stripe.js", () => ({
-  getStripe: () => ({ paymentIntents: { create } }),
+  getStripe: () => ({ paymentIntents: { create, retrieve } }),
 }));
 
 const { cardPaymentService } = await import("./card-payment.service.js");
@@ -25,5 +27,32 @@ describe("cardPaymentService.createIntent", () => {
       paymentIntentId: "pi_1",
       clientSecret: "pi_1_secret",
     });
+  });
+});
+
+describe("cardPaymentService.assertPaid", () => {
+  const paid = { status: "succeeded", amount_received: 500, currency: "eur" };
+
+  beforeEach(() => retrieve.mockReset());
+
+  it("accepts an intent paid in full in euros", async () => {
+    retrieve.mockResolvedValue(paid);
+
+    await expect(
+      cardPaymentService.assertPaid("pi_1", 500),
+    ).resolves.toBeUndefined();
+    expect(retrieve).toHaveBeenCalledWith("pi_1");
+  });
+
+  it.each([
+    ["unconfirmed", { status: "requires_payment_method" }],
+    ["for another amount", { amount_received: 499 }],
+    ["in another currency", { currency: "usd" }],
+  ])("rejects an intent that is %s", async (_name, change) => {
+    retrieve.mockResolvedValue({ ...paid, ...change });
+
+    await expect(
+      cardPaymentService.assertPaid("pi_1", 500),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 });

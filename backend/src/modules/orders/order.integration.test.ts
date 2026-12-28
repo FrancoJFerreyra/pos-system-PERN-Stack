@@ -1,15 +1,21 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import request from "supertest";
 import { app } from "@/app.js";
 import { adminAgent, createUser, logIn } from "../../../tests/users.js";
+import { paidCard } from "../../../tests/fake-stripe.js";
+
+vi.mock(
+  "@/lib/stripe.js",
+  async () => (await import("../../../tests/fake-stripe.js")).fakeStripeModule,
+);
 
 const coffee = { name: "Coffee", sku: "COF-1", price: 250, taxRate: 21 };
 const bread = { name: "Bread", sku: "BRD-1", price: 100, taxRate: 0 };
 
-const card = (amount: number) => ({ method: "CARD", amount });
+const card = paidCard;
 const cash = (amount: number, tendered = amount) => ({
   method: "CASH",
   amount,
@@ -33,6 +39,51 @@ describe("/api/orders", () => {
     breadId = (await prisma.product.create({ data: bread })).id;
     sessionId = (await prisma.cashSession.create({ data: { openingFloat: 0 } }))
       .id;
+  });
+
+  describe("POST / with a card payment", () => {
+    const oneCoffee = () => [{ productId: coffeeId, quantity: 1 }];
+
+    it("stores the Stripe intent that paid it", async () => {
+      const payment = card(303);
+
+      const response = await sell(oneCoffee(), [payment]).expect(200);
+
+      expect(response.body.data.payments).toEqual([
+        expect.objectContaining({
+          method: "CARD",
+          stripePaymentIntentId: payment.paymentIntentId,
+        }),
+      ]);
+    });
+
+    it.each([
+      ["an intent Stripe never saw paid", { paymentIntentId: "pi_unpaid" }],
+      ["an intent paid for another amount", card(200)],
+    ])("rejects %s and stores nothing", async (_name, change) => {
+      const response = await sell(oneCoffee(), [{ ...card(303), ...change }]);
+
+      expect(response.status).toBe(400);
+      expect(await prisma.order.count()).toBe(0);
+    });
+
+    it("rejects a card payment without an intent", async () => {
+      const response = await sell(oneCoffee(), [
+        { method: "CARD", amount: 303 },
+      ]);
+
+      expect(response.status).toBe(400);
+    });
+
+    it("does not let one intent pay two sales", async () => {
+      const payment = card(303);
+      await sell(oneCoffee(), [payment]).expect(200);
+
+      const second = await sell(oneCoffee(), [payment]);
+
+      expect(second.status).toBe(409);
+      expect(await prisma.order.count()).toBe(1);
+    });
   });
 
   describe("POST / sent again", () => {

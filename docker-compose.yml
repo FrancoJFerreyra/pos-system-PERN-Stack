@@ -38,6 +38,7 @@ services:
       # Keys the card number hashes; at least 32 characters. Changing it
       # invalidates every registered card.
       CARD_REF_SECRET: ${CARD_REF_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     ports:
       - "3000:3000"
     depends_on:

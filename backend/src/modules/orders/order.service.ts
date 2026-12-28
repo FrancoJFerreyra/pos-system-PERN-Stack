@@ -8,6 +8,7 @@ import {
   ValidationError,
 } from "@/lib/errors.js";
 import { runInTransaction } from "@/lib/prisma.js";
+import { cardPaymentService } from "../card-payments/card-payment.service.js";
 import { cashSessionService } from "../cash-sessions/cash-session.service.js";
 import { productService } from "../products/product.service.js";
 import { calculateLinePricing, calculateOrderTotals } from "./order.pricing.js";
@@ -156,6 +157,15 @@ export const orderService = {
       );
     }
 
+    // Stripe is asked outside the transaction: no lock is held during the call.
+    await Promise.all(
+      payments.map(({ paymentIntentId, amount }) =>
+        paymentIntentId
+          ? cardPaymentService.assertPaid(paymentIntentId, amount)
+          : undefined,
+      ),
+    );
+
     try {
       return await runInTransaction(async (tx) => {
         const { session, isLate } = await lockSession(
@@ -171,8 +181,9 @@ export const orderService = {
             createdAt: chargedAt,
             syncedLateAt: isLate ? new Date() : undefined,
             lines: orderLines,
-            payments: payments.map((payment) => ({
+            payments: payments.map(({ paymentIntentId, ...payment }) => ({
               ...payment,
+              stripePaymentIntentId: paymentIntentId,
               cashSessionId: session.id,
             })),
           },

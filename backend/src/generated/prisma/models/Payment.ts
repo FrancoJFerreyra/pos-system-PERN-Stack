@@ -47,6 +47,7 @@ export type PaymentMinAggregateOutputType = {
   method: $Enums.PaymentMethod | null
   amount: number | null
   tendered: number | null
+  stripePaymentIntentId: string | null
   createdAt: Date | null
   orderId: number | null
   cashSessionId: number | null
@@ -57,6 +58,7 @@ export type PaymentMaxAggregateOutputType = {
   method: $Enums.PaymentMethod | null
   amount: number | null
   tendered: number | null
+  stripePaymentIntentId: string | null
   createdAt: Date | null
   orderId: number | null
   cashSessionId: number | null
@@ -67,6 +69,7 @@ export type PaymentCountAggregateOutputType = {
   method: number
   amount: number
   tendered: number
+  stripePaymentIntentId: number
   createdAt: number
   orderId: number
   cashSessionId: number
@@ -95,6 +98,7 @@ export type PaymentMinAggregateInputType = {
   method?: true
   amount?: true
   tendered?: true
+  stripePaymentIntentId?: true
   createdAt?: true
   orderId?: true
   cashSessionId?: true
@@ -105,6 +109,7 @@ export type PaymentMaxAggregateInputType = {
   method?: true
   amount?: true
   tendered?: true
+  stripePaymentIntentId?: true
   createdAt?: true
   orderId?: true
   cashSessionId?: true
@@ -115,6 +120,7 @@ export type PaymentCountAggregateInputType = {
   method?: true
   amount?: true
   tendered?: true
+  stripePaymentIntentId?: true
   createdAt?: true
   orderId?: true
   cashSessionId?: true
@@ -212,6 +218,7 @@ export type PaymentGroupByOutputType = {
   method: $Enums.PaymentMethod
   amount: number
   tendered: number | null
+  stripePaymentIntentId: string | null
   createdAt: Date
   orderId: number
   cashSessionId: number
@@ -245,6 +252,7 @@ export type PaymentWhereInput = {
   method?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   amount?: Prisma.IntFilter<"Payment"> | number
   tendered?: Prisma.IntNullableFilter<"Payment"> | number | null
+  stripePaymentIntentId?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   orderId?: Prisma.IntFilter<"Payment"> | number
   cashSessionId?: Prisma.IntFilter<"Payment"> | number
@@ -257,6 +265,7 @@ export type PaymentOrderByWithRelationInput = {
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   tendered?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   cashSessionId?: Prisma.SortOrder
@@ -266,6 +275,7 @@ export type PaymentOrderByWithRelationInput = {
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  stripePaymentIntentId?: string
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
@@ -277,13 +287,14 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   cashSessionId?: Prisma.IntFilter<"Payment"> | number
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   cashSession?: Prisma.XOR<Prisma.CashSessionScalarRelationFilter, Prisma.CashSessionWhereInput>
-}, "id">
+}, "id" | "stripePaymentIntentId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   tendered?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   cashSessionId?: Prisma.SortOrder
@@ -302,6 +313,7 @@ export type PaymentScalarWhereWithAggregatesInput = {
   method?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Payment"> | $Enums.PaymentMethod
   amount?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   tendered?: Prisma.IntNullableWithAggregatesFilter<"Payment"> | number | null
+  stripePaymentIntentId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   orderId?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   cashSessionId?: Prisma.IntWithAggregatesFilter<"Payment"> | number
@@ -311,6 +323,7 @@ export type PaymentCreateInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutPaymentsInput
   cashSession: Prisma.CashSessionCreateNestedOneWithoutPaymentsInput
@@ -321,6 +334,7 @@ export type PaymentUncheckedCreateInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   orderId: number
   cashSessionId: number
@@ -330,6 +344,7 @@ export type PaymentUpdateInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutPaymentsNestedInput
   cashSession?: Prisma.CashSessionUpdateOneRequiredWithoutPaymentsNestedInput
@@ -340,6 +355,7 @@ export type PaymentUncheckedUpdateInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   cashSessionId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -350,6 +366,7 @@ export type PaymentCreateManyInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   orderId: number
   cashSessionId: number
@@ -359,6 +376,7 @@ export type PaymentUpdateManyMutationInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -367,6 +385,7 @@ export type PaymentUncheckedUpdateManyInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   cashSessionId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -387,6 +406,7 @@ export type PaymentCountOrderByAggregateInput = {
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   tendered?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   cashSessionId?: Prisma.SortOrder
@@ -405,6 +425,7 @@ export type PaymentMaxOrderByAggregateInput = {
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   tendered?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   cashSessionId?: Prisma.SortOrder
@@ -415,6 +436,7 @@ export type PaymentMinOrderByAggregateInput = {
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   tendered?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   cashSessionId?: Prisma.SortOrder
@@ -520,6 +542,7 @@ export type PaymentCreateWithoutOrderInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   cashSession: Prisma.CashSessionCreateNestedOneWithoutPaymentsInput
 }
@@ -529,6 +552,7 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   cashSessionId: number
 }
@@ -567,6 +591,7 @@ export type PaymentScalarWhereInput = {
   method?: Prisma.EnumPaymentMethodFilter<"Payment"> | $Enums.PaymentMethod
   amount?: Prisma.IntFilter<"Payment"> | number
   tendered?: Prisma.IntNullableFilter<"Payment"> | number | null
+  stripePaymentIntentId?: Prisma.StringNullableFilter<"Payment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   orderId?: Prisma.IntFilter<"Payment"> | number
   cashSessionId?: Prisma.IntFilter<"Payment"> | number
@@ -576,6 +601,7 @@ export type PaymentCreateWithoutCashSessionInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutPaymentsInput
 }
@@ -585,6 +611,7 @@ export type PaymentUncheckedCreateWithoutCashSessionInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   orderId: number
 }
@@ -620,6 +647,7 @@ export type PaymentCreateManyOrderInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   cashSessionId: number
 }
@@ -628,6 +656,7 @@ export type PaymentUpdateWithoutOrderInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cashSession?: Prisma.CashSessionUpdateOneRequiredWithoutPaymentsNestedInput
 }
@@ -637,6 +666,7 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cashSessionId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -646,6 +676,7 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cashSessionId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -655,6 +686,7 @@ export type PaymentCreateManyCashSessionInput = {
   method: $Enums.PaymentMethod
   amount: number
   tendered?: number | null
+  stripePaymentIntentId?: string | null
   createdAt?: Date | string
   orderId: number
 }
@@ -663,6 +695,7 @@ export type PaymentUpdateWithoutCashSessionInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutPaymentsNestedInput
 }
@@ -672,6 +705,7 @@ export type PaymentUncheckedUpdateWithoutCashSessionInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -681,6 +715,7 @@ export type PaymentUncheckedUpdateManyWithoutCashSessionInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   tendered?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -692,6 +727,7 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   method?: boolean
   amount?: boolean
   tendered?: boolean
+  stripePaymentIntentId?: boolean
   createdAt?: boolean
   orderId?: boolean
   cashSessionId?: boolean
@@ -704,6 +740,7 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   amount?: boolean
   tendered?: boolean
+  stripePaymentIntentId?: boolean
   createdAt?: boolean
   orderId?: boolean
   cashSessionId?: boolean
@@ -716,6 +753,7 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   method?: boolean
   amount?: boolean
   tendered?: boolean
+  stripePaymentIntentId?: boolean
   createdAt?: boolean
   orderId?: boolean
   cashSessionId?: boolean
@@ -728,12 +766,13 @@ export type PaymentSelectScalar = {
   method?: boolean
   amount?: boolean
   tendered?: boolean
+  stripePaymentIntentId?: boolean
   createdAt?: boolean
   orderId?: boolean
   cashSessionId?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "method" | "amount" | "tendered" | "createdAt" | "orderId" | "cashSessionId", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "method" | "amount" | "tendered" | "stripePaymentIntentId" | "createdAt" | "orderId" | "cashSessionId", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   cashSession?: boolean | Prisma.CashSessionDefaultArgs<ExtArgs>
@@ -761,6 +800,10 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * Cash handed over by the customer; the change is `tendered - amount`.
      */
     tendered: number | null
+    /**
+     * The Stripe PaymentIntent behind a card payment; one intent backs one payment.
+     */
+    stripePaymentIntentId: string | null
     createdAt: Date
     orderId: number
     cashSessionId: number
@@ -1193,6 +1236,7 @@ export interface PaymentFieldRefs {
   readonly method: Prisma.FieldRef<"Payment", 'PaymentMethod'>
   readonly amount: Prisma.FieldRef<"Payment", 'Int'>
   readonly tendered: Prisma.FieldRef<"Payment", 'Int'>
+  readonly stripePaymentIntentId: Prisma.FieldRef<"Payment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly orderId: Prisma.FieldRef<"Payment", 'Int'>
   readonly cashSessionId: Prisma.FieldRef<"Payment", 'Int'>

@@ -1524,6 +1524,7 @@ export const PaymentScalarFieldEnum = {
   method: 'method',
   amount: 'amount',
   tendered: 'tendered',
+  stripePaymentIntentId: 'stripePaymentIntentId',
   createdAt: 'createdAt',
   orderId: 'orderId',
   cashSessionId: 'cashSessionId'

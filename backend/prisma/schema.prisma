@@ -170,6 +170,8 @@ model Payment {
   amount   Int
   /// Cash handed over by the customer; the change is `tendered - amount`.
   tendered Int?
+  /// The Stripe PaymentIntent behind a card payment; one intent backs one payment.
+  stripePaymentIntentId String? @unique
   createdAt DateTime     @default(now())
 
   orderId       Int
