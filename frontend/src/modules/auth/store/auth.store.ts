@@ -11,6 +11,7 @@ import {
   setSessionRefreshedHandler,
 } from "@/shared/lib/authSession";
 import { queryClient } from "@/shared/lib/queryClient";
+import { queryCachePersister } from "@/shared/lib/queryPersister";
 import type { AuthSession, AuthUser } from "@/shared/types/auth";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -81,6 +82,10 @@ function discardUserData() {
   useCartStore.getState().clear();
   void queryClient.cancelQueries();
   queryClient.clear();
+  // The saved copy goes too: the next user must not start from this one's.
+  queryCachePersister.removeClient().catch(() => {
+    // No IndexedDB, so there is no saved copy to remove.
+  });
 }
 
 // A refresh that fails means the session is over, not that one request failed.
