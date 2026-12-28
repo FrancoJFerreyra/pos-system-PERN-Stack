@@ -29,5 +29,9 @@
     "next": "Siguiente",
     "changeView": "Cambiar vista",
     "format": "dd/mm/aaaa"
+  },
+  "update": {
+    "message": "Hay una versión nueva",
+    "reload": "Recargar"
   }
 }

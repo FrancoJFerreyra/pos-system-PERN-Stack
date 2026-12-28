@@ -12,7 +12,9 @@ import {
   isOfflineCatalogQuery,
   queryCachePersister,
 } from "./shared/lib/queryPersister";
-import { Toaster } from "sonner";
+import i18n from "i18next";
+import { toast, Toaster } from "sonner";
+import { registerServiceWorker } from "./shared/lib/registerServiceWorker";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -30,4 +32,11 @@ createRoot(document.getElementById("root")!).render(
       <Toaster position="top-right" richColors />
     </PersistQueryClientProvider>
   </StrictMode>,
+);
+
+registerServiceWorker((applyUpdate) =>
+  toast(i18n.t("common:update.message"), {
+    duration: Infinity,
+    action: { label: i18n.t("common:update.reload"), onClick: applyUpdate },
+  }),
 );
