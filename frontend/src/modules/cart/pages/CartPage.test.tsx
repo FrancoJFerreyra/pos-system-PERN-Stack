@@ -20,6 +20,11 @@ vi.mock("@/shared/utils/toast.utils", () => ({
   showErrorToast: vi.fn(),
   showSuccessToast: vi.fn(),
 }));
+vi.mock("../components/CardPaymentStep", () => ({
+  default: ({ onPaid }: { onPaid: (paymentIntentId: string) => void }) => (
+    <button onClick={() => onPaid("pi_1")}>Pay by card</button>
+  ),
+}));
 vi.mock("../hooks/useCartRefresh", () => {
   const refresh = () => Promise.resolve();
   return { useCartRefresh: () => refresh };
@@ -150,6 +155,70 @@ describe("CartPage charging", () => {
     await vi.waitFor(() => expect(showErrorToast).toHaveBeenCalled());
     expect(await listQueuedSales()).toEqual([]);
     expect(useCartStore.getState().items).toHaveLength(1);
+  });
+
+  describe("once the card was charged", () => {
+    const chargeByCard = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(await screen.findByRole("button", { name: "Charge" }));
+      // Pasted: typing decimals at zero delay races with the field's caret.
+      await user.click(screen.getByRole("spinbutton", { name: "Card" }));
+      await user.paste("2.50");
+      const buttons = screen.getAllByRole("button", { name: "Charge" });
+      await user.click(buttons[buttons.length - 1]);
+      await user.click(screen.getByRole("button", { name: "Pay by card" }));
+    };
+
+    it.each([500, 503, 429, 401, 403])(
+      "queues the sale when the server answers %s, which returns no money",
+      async (status) => {
+        const user = userEvent.setup();
+        vi.mocked(apiClient.post).mockRejectedValue(failWith(status, "Error"));
+        renderPage();
+
+        await chargeByCard(user);
+
+        await vi.waitFor(async () =>
+          expect(await listQueuedSales()).toEqual([
+            expect.objectContaining({
+              payments: [
+                { method: "CARD", amount: 250, paymentIntentId: "pi_1" },
+              ],
+            }),
+          ]),
+        );
+        expect(useCartStore.getState().items).toEqual([]);
+        expect(showErrorToast).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([
+      [400, "ValidationError"],
+      [404, "ResourceNotFoundError"],
+      [409, "ConflictError"],
+    ])(
+      "says the money was returned when the sale is refused with %s",
+      async (status, name) => {
+        const user = userEvent.setup();
+        vi.mocked(apiClient.post).mockRejectedValue(failWith(status, name));
+        renderPage();
+
+        await chargeByCard(user);
+
+        await vi.waitFor(() =>
+          expect(showErrorToast).toHaveBeenCalledWith(
+            expect.stringMatching(/card payment was returned/i),
+          ),
+        );
+        expect(await listQueuedSales()).toEqual([]);
+        expect(useCartStore.getState().items).toHaveLength(1);
+        // The intent is spent: charging again has to start a new one.
+        await vi.waitFor(() =>
+          expect(
+            screen.queryByRole("button", { name: "Pay by card" }),
+          ).not.toBeInTheDocument(),
+        );
+      },
+    );
   });
 
   it.each([

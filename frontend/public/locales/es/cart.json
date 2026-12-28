@@ -23,6 +23,7 @@
     "registerClosed": "La caja está cerrada",
     "alreadyCharged": "Esta venta ya se cobró. Revisa el historial de ventas y vacía el carrito",
     "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
+    "cardReturned": "Se devolvió el pago con tarjeta. Para reintentar, cobra la tarjeta otra vez",
     "refreshFailed": "No se pudo comprobar el carrito con los precios actuales"
   },
   "sync": {

@@ -12,7 +12,7 @@ import {
 } from "@/modules/cash-register/hooks/useCashSessions";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useProducts } from "@/modules/catalog/products/hooks/useProducts";
-import type { ApiError } from "@/shared/types/api";
+import { ErrorStatusCode, type ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import CartLine from "../components/CartLine";
@@ -29,6 +29,16 @@ import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
 import type { PaymentPlan, PaymentRequest } from "../types/order";
 import { calculateCartTotals } from "../utils/cart-totals";
+
+/**
+ * The answers that refuse the sale itself. Only then does the server return the
+ * money of a card; after any other failure the card is still charged.
+ */
+const REFUSED_STATUSES: number[] = [
+  ErrorStatusCode.BAD_REQUEST,
+  ErrorStatusCode.NOT_FOUND,
+  ErrorStatusCode.CONFLICT,
+];
 
 const CartPage = () => {
   const { t } = useTranslation("cart");
@@ -87,10 +97,22 @@ const CartPage = () => {
     onCreateSuccess: () => finishCharge(t("toast.success")),
     onError: (error: ApiError) => {
       // No answer at all: the sale may or may not have arrived. The queue sends
-      // it later under the same clientId, which the server stores once.
-      if (error.httpStatus === undefined && chargeAttempt.current) {
-        void queueSale(chargeAttempt.current);
+      // it later under the same clientId, which the server stores once. With a
+      // card already charged, a failure that is not a refusal is queued too.
+      const attempt = chargeAttempt.current;
+      const paidByCard = attempt?.payments.some(
+        ({ method }) => method === "CARD",
+      );
+      const mustQueue =
+        error.httpStatus === undefined ||
+        (paidByCard && !REFUSED_STATUSES.includes(error.httpStatus));
+      if (attempt && mustQueue) {
+        void queueSale(attempt);
         return;
+      }
+      if (paidByCard) {
+        setPlanToCharge(null);
+        showErrorToast(t("toast.cardReturned"));
       }
       // An earlier attempt did get through, and the cart changed since.
       if (error.name === "DuplicateSaleError") {
