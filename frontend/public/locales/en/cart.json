@@ -23,6 +23,7 @@
     "registerClosed": "The cash register is closed",
     "alreadyCharged": "This sale was already charged. Check the sales history, then empty the cart",
     "rejected": "The sale was not registered. Review the amounts and try again",
+    "cardReturned": "The card payment was returned. To try again, charge the card again",
     "refreshFailed": "The cart could not be checked against the current prices"
   },
   "sync": {
@@ -48,6 +49,15 @@
       "cardTooHigh": "The card amount exceeds the total",
       "tenderedTooLow": "The cash received does not cover the cash amount"
     }
+  },
+  "card": {
+    "preparing": "Preparing the card payment…",
+    "amount": "Card",
+    "pay": "Pay by card",
+    "back": "Back",
+    "failed": "The card payment did not go through. Try again or use another card",
+    "unavailable": "The card payment could not be started. Check the connection and try again",
+    "notConfigured": "Card payments are not configured"
   },
   "register": {
     "closed": "The cash register is closed.",

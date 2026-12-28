@@ -15,7 +15,7 @@ const buildSale = (overrides: Partial<QueuedSale> = {}): QueuedSale => ({
   cashSessionId: 3,
   chargedAt: "2026-12-21T10:00:00.000Z",
   lines: [{ productId: 1, quantity: 2 }],
-  payments: [{ method: "CARD", amount: 2000 }],
+  payments: [{ method: "CARD", amount: 2000, paymentIntentId: "pi_1" }],
   ...overrides,
 });
 

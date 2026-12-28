@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma, runInTransaction } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import { adminAgent } from "../../../tests/users.js";
 import { cashSessionService } from "./cash-session.service.js";
+import { paidCard } from "../../../tests/fake-stripe.js";
+
+vi.mock(
+  "@/lib/stripe.js",
+  async () => (await import("../../../tests/fake-stripe.js")).fakeStripeModule,
+);
 
 type SeedPayment = {
   method: "CASH" | "CARD";
@@ -305,7 +311,7 @@ describe("/api/cash-sessions", () => {
       const sale = await api.post("/api/orders").send({
         clientId: randomUUID(),
         lines: [{ productId: product.id, quantity: 1 }],
-        payments: [{ method: "CARD", amount: 100 }],
+        payments: [paidCard(100)],
       });
       const reopened = await api
         .post("/api/cash-sessions")

@@ -1524,6 +1524,7 @@ export const PaymentScalarFieldEnum = {
   method: 'method',
   amount: 'amount',
   tendered: 'tendered',
+  stripePaymentIntentId: 'stripePaymentIntentId',
   createdAt: 'createdAt',
   orderId: 'orderId',
   cashSessionId: 'cashSessionId'
@@ -1561,6 +1562,8 @@ export const RefundPaymentScalarFieldEnum = {
   id: 'id',
   method: 'method',
   amount: 'amount',
+  stripePaymentIntentId: 'stripePaymentIntentId',
+  stripeRefundId: 'stripeRefundId',
   refundId: 'refundId'
 } as const
 

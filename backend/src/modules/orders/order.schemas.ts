@@ -37,7 +37,15 @@ const amountSchema = z.number().int().positive().max(MAX_AMOUNT_IN_CENTS);
 
 // Strict objects: a card is charged exactly, so it cannot carry `tendered`.
 const paymentSchema = z.discriminatedUnion("method", [
-  z.strictObject({ method: z.literal("CARD"), amount: amountSchema }),
+  z.strictObject({
+    method: z.literal("CARD"),
+    amount: amountSchema,
+    // The Stripe PaymentIntent the customer paid with.
+    paymentIntentId: z
+      .string()
+      .regex(/^pi_[A-Za-z0-9_]+$/)
+      .max(255),
+  }),
   z
     .strictObject({
       method: z.literal("CASH"),

@@ -1,4 +1,4 @@
-import type { PaymentRequest } from "../types/order";
+import type { PaymentPlan } from "../types/order";
 
 export type PaymentSplitError = "cardTooHigh" | "tenderedTooLow";
 
@@ -6,7 +6,7 @@ export type PaymentSplit = {
   cash: number;
   change: number;
   error: PaymentSplitError | null;
-  payments: PaymentRequest[];
+  payments: PaymentPlan[];
 };
 
 /** Splits a total in cents: whatever the card does not cover is paid in cash. */
@@ -22,7 +22,7 @@ export const splitPayment = (
   if (card > total) error = "cardTooHigh";
   else if (cash > 0 && tendered < cash) error = "tenderedTooLow";
 
-  const payments: PaymentRequest[] = [];
+  const payments: PaymentPlan[] = [];
   if (card > 0) payments.push({ method: "CARD", amount: card });
   if (cash > 0) payments.push({ method: "CASH", amount: cash, tendered });
 

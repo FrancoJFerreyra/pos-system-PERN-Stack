@@ -8,17 +8,30 @@ describe("createOrderSchema", () => {
     const result = createOrderSchema.parse({
       clientId,
       lines: [{ productId: "1", quantity: "2" }],
-      payments: [{ method: "CARD", amount: 100 }],
+      payments: [{ method: "CARD", amount: 100, paymentIntentId: "pi_123" }],
     });
 
     expect(result.lines).toEqual([{ productId: 1, quantity: 2 }]);
   });
 
+  it.each([undefined, "", "ch_123", "pi_12 3"])(
+    "rejects a card payment with the intent %s",
+    (paymentIntentId) => {
+      const result = createOrderSchema.safeParse({
+        clientId,
+        lines: [{ productId: 1, quantity: 1 }],
+        payments: [{ method: "CARD", amount: 100, paymentIntentId }],
+      });
+
+      expect(result.success).toBe(false);
+    },
+  );
+
   it.each([undefined, "not-a-uuid"])("rejects the clientId %s", (value) => {
     const result = createOrderSchema.safeParse({
       clientId: value,
       lines: [{ productId: 1, quantity: 1 }],
-      payments: [{ method: "CARD", amount: 100 }],
+      payments: [{ method: "CARD", amount: 100, paymentIntentId: "pi_123" }],
     });
 
     expect(result.success).toBe(false);
@@ -38,7 +51,9 @@ describe("createOrderSchema", () => {
       },
     ],
   ])("rejects %s", (_name, body) => {
-    const payments = [{ method: "CARD", amount: 100 }];
+    const payments = [
+      { method: "CARD", amount: 100, paymentIntentId: "pi_123" },
+    ];
 
     expect(
       createOrderSchema.safeParse({ clientId, payments, ...body }).success,

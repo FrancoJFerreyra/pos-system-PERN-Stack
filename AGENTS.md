@@ -68,6 +68,8 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - Refunds live in the orders module (`docs/adr/0009-refunds-by-line-under-the-blind-count.md`): `total` never changes, `refundedTotal` adds up under a check constraint, and `frontend/src/modules/sales/utils/refund.utils.ts` mirrors the server proration.
 
+- Card money (`docs/adr/0012-card-money-follows-the-sale.md`): a refused online sale returns its card charge before answering, a queued one (`chargedAt`) keeps it, and a 5xx never refunds. Tests replace `@/lib/stripe.js` with `backend/tests/fake-stripe.ts`.
+
 - Role permissions (`<resource>:view|manage`, `refunds` has only `manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).

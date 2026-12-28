@@ -23,6 +23,7 @@
     "registerClosed": "La caja está cerrada",
     "alreadyCharged": "Esta venta ya se cobró. Revisa el historial de ventas y vacía el carrito",
     "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
+    "cardReturned": "Se devolvió el pago con tarjeta. Para reintentar, cobra la tarjeta otra vez",
     "refreshFailed": "No se pudo comprobar el carrito con los precios actuales"
   },
   "sync": {
@@ -48,6 +49,15 @@
       "cardTooHigh": "El importe con tarjeta supera el total",
       "tenderedTooLow": "Lo entregado no cubre el importe en efectivo"
     }
+  },
+  "card": {
+    "preparing": "Preparando el pago con tarjeta…",
+    "amount": "Tarjeta",
+    "pay": "Pagar con tarjeta",
+    "back": "Volver",
+    "failed": "El pago con tarjeta no se completó. Inténtalo de nuevo o usa otra tarjeta",
+    "unavailable": "No se pudo iniciar el pago con tarjeta. Revisa la conexión e inténtalo de nuevo",
+    "notConfigured": "Los pagos con tarjeta no están configurados"
   },
   "register": {
     "closed": "La caja está cerrada.",

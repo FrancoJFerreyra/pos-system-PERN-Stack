@@ -397,7 +397,9 @@ ADMIN receives its `payments`.
 transaction it share-locks the open session, locks the order row
 `FOR NO KEY UPDATE`, checks units and per-method limits against what was already
 refunded, and writes the refund while raising `refundedTotal`. Line amounts are
-prorated cumulatively, so partial refunds add up to what was sold.
+prorated cumulatively, so partial refunds add up to what was sold. The card part
+is returned through Stripe as the last step of that transaction
+([ADR 0012](adr/0012-card-money-follows-the-sale.md)).
 
 ## 8. Frontend
 

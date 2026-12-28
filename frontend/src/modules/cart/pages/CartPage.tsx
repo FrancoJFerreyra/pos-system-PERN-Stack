@@ -12,11 +12,12 @@ import {
 } from "@/modules/cash-register/hooks/useCashSessions";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { useProducts } from "@/modules/catalog/products/hooks/useProducts";
-import type { ApiError } from "@/shared/types/api";
+import { ErrorStatusCode, type ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import CartLine from "../components/CartLine";
 import CashRegisterNotice from "../components/CashRegisterNotice";
+import CardPaymentStep from "../components/CardPaymentStep";
 import CheckoutForm from "../components/CheckoutForm";
 import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
@@ -26,14 +27,26 @@ import { SALE_QUEUE_KEY } from "../hooks/useSaleSync";
 import { useCartRefresh } from "../hooks/useCartRefresh";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
-import type { PaymentRequest } from "../types/order";
+import type { PaymentPlan, PaymentRequest } from "../types/order";
 import { calculateCartTotals } from "../utils/cart-totals";
+
+/**
+ * The answers that refuse the sale itself. Only then does the server return the
+ * money of a card; after any other failure the card is still charged.
+ */
+const REFUSED_STATUSES: number[] = [
+  ErrorStatusCode.BAD_REQUEST,
+  ErrorStatusCode.NOT_FOUND,
+  ErrorStatusCode.CONFLICT,
+];
 
 const CartPage = () => {
   const { t } = useTranslation("cart");
   const { items, saleId, addItem, setQuantity, removeItem, clear } =
     useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  // The split waiting for its card to be charged, once the cashier confirmed it.
+  const [planToCharge, setPlanToCharge] = useState<PaymentPlan[] | null>(null);
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   // What the last charge sent, kept to queue it if the server cannot be reached.
@@ -63,6 +76,7 @@ const CartPage = () => {
 
   const finishCharge = (message: string) => {
     setIsCheckingOut(false);
+    setPlanToCharge(null);
     clear();
     showSuccessToast(message);
   };
@@ -83,10 +97,22 @@ const CartPage = () => {
     onCreateSuccess: () => finishCharge(t("toast.success")),
     onError: (error: ApiError) => {
       // No answer at all: the sale may or may not have arrived. The queue sends
-      // it later under the same clientId, which the server stores once.
-      if (error.httpStatus === undefined && chargeAttempt.current) {
-        void queueSale(chargeAttempt.current);
+      // it later under the same clientId, which the server stores once. With a
+      // card already charged, a failure that is not a refusal is queued too.
+      const attempt = chargeAttempt.current;
+      const paidByCard = attempt?.payments.some(
+        ({ method }) => method === "CARD",
+      );
+      const mustQueue =
+        error.httpStatus === undefined ||
+        (paidByCard && !REFUSED_STATUSES.includes(error.httpStatus));
+      if (attempt && mustQueue) {
+        void queueSale(attempt);
         return;
+      }
+      if (paidByCard) {
+        setPlanToCharge(null);
+        showErrorToast(t("toast.cardReturned"));
       }
       // An earlier attempt did get through, and the cart changed since.
       if (error.name === "DuplicateSaleError") {
@@ -108,10 +134,32 @@ const CartPage = () => {
 
   // A charge already sent cannot be called off, so the dialog stays until it ends.
   const closeCheckout = () => {
-    if (!isPending) setIsCheckingOut(false);
+    if (isPending) return;
+    setIsCheckingOut(false);
+    setPlanToCharge(null);
   };
 
   const totals = calculateCartTotals(items);
+
+  // A card is charged first; the sale is only sent once Stripe has the money.
+  const onConfirmPlan = (plan: PaymentPlan[]) => {
+    if (plan.some(({ method }) => method === "CARD")) {
+      setPlanToCharge(plan);
+      return;
+    }
+    onConfirm(plan as PaymentRequest[]);
+  };
+
+  const onCardPaid = (paymentIntentId: string) => {
+    if (!planToCharge) return;
+    onConfirm(
+      planToCharge.map((payment) =>
+        payment.method === "CARD" ? { ...payment, paymentIntentId } : payment,
+      ),
+    );
+  };
+
+  const cardPlan = planToCharge?.find(({ method }) => method === "CARD");
 
   const onConfirm = (payments: PaymentRequest[]) => {
     const lines = items.map(({ product, quantity }) => ({
@@ -199,12 +247,20 @@ const CartPage = () => {
         title={t("checkout.title")}
         onClose={closeCheckout}
       >
-        <CheckoutForm
-          isPending={isPending}
-          total={totals.total}
-          onCancel={closeCheckout}
-          onConfirm={onConfirm}
-        />
+        {cardPlan ? (
+          <CardPaymentStep
+            amount={cardPlan.amount}
+            onPaid={onCardPaid}
+            onBack={() => setPlanToCharge(null)}
+          />
+        ) : (
+          <CheckoutForm
+            isPending={isPending}
+            total={totals.total}
+            onCancel={closeCheckout}
+            onConfirm={onConfirmPlan}
+          />
+        )}
       </Modal>
     </Container>
   );

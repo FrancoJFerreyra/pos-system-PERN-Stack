@@ -166,6 +166,19 @@ export class DatabaseConnectionError extends DomainError {
 }
 
 /**
+ * Thrown when the card provider does not answer, or fails on its side.
+ * HTTP mapping: 503 Service Unavailable
+ */
+export class CardProviderError extends DomainError {
+  constructor() {
+    super(
+      "The card provider is not available. Try again later.",
+      ERROR_STATUS_CODES.UNAVAILABLE_SERVER,
+    );
+  }
+}
+
+/**
  * Thrown when a query times out.
  * HTTP mapping: 504 Gateway Timeout
  */

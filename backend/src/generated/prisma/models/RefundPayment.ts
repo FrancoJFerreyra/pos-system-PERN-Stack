@@ -42,6 +42,8 @@ export type RefundPaymentMinAggregateOutputType = {
   id: number | null
   method: $Enums.PaymentMethod | null
   amount: number | null
+  stripePaymentIntentId: string | null
+  stripeRefundId: string | null
   refundId: number | null
 }
 
@@ -49,6 +51,8 @@ export type RefundPaymentMaxAggregateOutputType = {
   id: number | null
   method: $Enums.PaymentMethod | null
   amount: number | null
+  stripePaymentIntentId: string | null
+  stripeRefundId: string | null
   refundId: number | null
 }
 
@@ -56,6 +60,8 @@ export type RefundPaymentCountAggregateOutputType = {
   id: number
   method: number
   amount: number
+  stripePaymentIntentId: number
+  stripeRefundId: number
   refundId: number
   _all: number
 }
@@ -77,6 +83,8 @@ export type RefundPaymentMinAggregateInputType = {
   id?: true
   method?: true
   amount?: true
+  stripePaymentIntentId?: true
+  stripeRefundId?: true
   refundId?: true
 }
 
@@ -84,6 +92,8 @@ export type RefundPaymentMaxAggregateInputType = {
   id?: true
   method?: true
   amount?: true
+  stripePaymentIntentId?: true
+  stripeRefundId?: true
   refundId?: true
 }
 
@@ -91,6 +101,8 @@ export type RefundPaymentCountAggregateInputType = {
   id?: true
   method?: true
   amount?: true
+  stripePaymentIntentId?: true
+  stripeRefundId?: true
   refundId?: true
   _all?: true
 }
@@ -185,6 +197,8 @@ export type RefundPaymentGroupByOutputType = {
   id: number
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId: string | null
+  stripeRefundId: string | null
   refundId: number
   _count: RefundPaymentCountAggregateOutputType | null
   _avg: RefundPaymentAvgAggregateOutputType | null
@@ -215,6 +229,8 @@ export type RefundPaymentWhereInput = {
   id?: Prisma.IntFilter<"RefundPayment"> | number
   method?: Prisma.EnumPaymentMethodFilter<"RefundPayment"> | $Enums.PaymentMethod
   amount?: Prisma.IntFilter<"RefundPayment"> | number
+  stripePaymentIntentId?: Prisma.StringNullableFilter<"RefundPayment"> | string | null
+  stripeRefundId?: Prisma.StringNullableFilter<"RefundPayment"> | string | null
   refundId?: Prisma.IntFilter<"RefundPayment"> | number
   refund?: Prisma.XOR<Prisma.RefundScalarRelationFilter, Prisma.RefundWhereInput>
 }
@@ -223,25 +239,31 @@ export type RefundPaymentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundId?: Prisma.SortOrder
   refund?: Prisma.RefundOrderByWithRelationInput
 }
 
 export type RefundPaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  stripeRefundId?: string
   AND?: Prisma.RefundPaymentWhereInput | Prisma.RefundPaymentWhereInput[]
   OR?: Prisma.RefundPaymentWhereInput[]
   NOT?: Prisma.RefundPaymentWhereInput | Prisma.RefundPaymentWhereInput[]
   method?: Prisma.EnumPaymentMethodFilter<"RefundPayment"> | $Enums.PaymentMethod
   amount?: Prisma.IntFilter<"RefundPayment"> | number
+  stripePaymentIntentId?: Prisma.StringNullableFilter<"RefundPayment"> | string | null
   refundId?: Prisma.IntFilter<"RefundPayment"> | number
   refund?: Prisma.XOR<Prisma.RefundScalarRelationFilter, Prisma.RefundWhereInput>
-}, "id">
+}, "id" | "stripeRefundId">
 
 export type RefundPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundId?: Prisma.SortOrder
   _count?: Prisma.RefundPaymentCountOrderByAggregateInput
   _avg?: Prisma.RefundPaymentAvgOrderByAggregateInput
@@ -257,12 +279,16 @@ export type RefundPaymentScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"RefundPayment"> | number
   method?: Prisma.EnumPaymentMethodWithAggregatesFilter<"RefundPayment"> | $Enums.PaymentMethod
   amount?: Prisma.IntWithAggregatesFilter<"RefundPayment"> | number
+  stripePaymentIntentId?: Prisma.StringNullableWithAggregatesFilter<"RefundPayment"> | string | null
+  stripeRefundId?: Prisma.StringNullableWithAggregatesFilter<"RefundPayment"> | string | null
   refundId?: Prisma.IntWithAggregatesFilter<"RefundPayment"> | number
 }
 
 export type RefundPaymentCreateInput = {
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
   refund: Prisma.RefundCreateNestedOneWithoutPaymentsInput
 }
 
@@ -270,12 +296,16 @@ export type RefundPaymentUncheckedCreateInput = {
   id?: number
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
   refundId: number
 }
 
 export type RefundPaymentUpdateInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refund?: Prisma.RefundUpdateOneRequiredWithoutPaymentsNestedInput
 }
 
@@ -283,6 +313,8 @@ export type RefundPaymentUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -290,18 +322,24 @@ export type RefundPaymentCreateManyInput = {
   id?: number
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
   refundId: number
 }
 
 export type RefundPaymentUpdateManyMutationInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RefundPaymentUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -319,6 +357,8 @@ export type RefundPaymentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
+  stripeRefundId?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
 }
 
@@ -332,6 +372,8 @@ export type RefundPaymentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
+  stripeRefundId?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
 }
 
@@ -339,6 +381,8 @@ export type RefundPaymentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   method?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  stripePaymentIntentId?: Prisma.SortOrder
+  stripeRefundId?: Prisma.SortOrder
   refundId?: Prisma.SortOrder
 }
 
@@ -393,12 +437,16 @@ export type RefundPaymentUncheckedUpdateManyWithoutRefundNestedInput = {
 export type RefundPaymentCreateWithoutRefundInput = {
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
 }
 
 export type RefundPaymentUncheckedCreateWithoutRefundInput = {
   id?: number
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
 }
 
 export type RefundPaymentCreateOrConnectWithoutRefundInput = {
@@ -434,6 +482,8 @@ export type RefundPaymentScalarWhereInput = {
   id?: Prisma.IntFilter<"RefundPayment"> | number
   method?: Prisma.EnumPaymentMethodFilter<"RefundPayment"> | $Enums.PaymentMethod
   amount?: Prisma.IntFilter<"RefundPayment"> | number
+  stripePaymentIntentId?: Prisma.StringNullableFilter<"RefundPayment"> | string | null
+  stripeRefundId?: Prisma.StringNullableFilter<"RefundPayment"> | string | null
   refundId?: Prisma.IntFilter<"RefundPayment"> | number
 }
 
@@ -441,23 +491,31 @@ export type RefundPaymentCreateManyRefundInput = {
   id?: number
   method: $Enums.PaymentMethod
   amount: number
+  stripePaymentIntentId?: string | null
+  stripeRefundId?: string | null
 }
 
 export type RefundPaymentUpdateWithoutRefundInput = {
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RefundPaymentUncheckedUpdateWithoutRefundInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RefundPaymentUncheckedUpdateManyWithoutRefundInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   amount?: Prisma.IntFieldUpdateOperationsInput | number
+  stripePaymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -466,6 +524,8 @@ export type RefundPaymentSelect<ExtArgs extends runtime.Types.Extensions.Interna
   id?: boolean
   method?: boolean
   amount?: boolean
+  stripePaymentIntentId?: boolean
+  stripeRefundId?: boolean
   refundId?: boolean
   refund?: boolean | Prisma.RefundDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["refundPayment"]>
@@ -474,6 +534,8 @@ export type RefundPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   id?: boolean
   method?: boolean
   amount?: boolean
+  stripePaymentIntentId?: boolean
+  stripeRefundId?: boolean
   refundId?: boolean
   refund?: boolean | Prisma.RefundDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["refundPayment"]>
@@ -482,6 +544,8 @@ export type RefundPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   id?: boolean
   method?: boolean
   amount?: boolean
+  stripePaymentIntentId?: boolean
+  stripeRefundId?: boolean
   refundId?: boolean
   refund?: boolean | Prisma.RefundDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["refundPayment"]>
@@ -490,10 +554,12 @@ export type RefundPaymentSelectScalar = {
   id?: boolean
   method?: boolean
   amount?: boolean
+  stripePaymentIntentId?: boolean
+  stripeRefundId?: boolean
   refundId?: boolean
 }
 
-export type RefundPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "method" | "amount" | "refundId", ExtArgs["result"]["refundPayment"]>
+export type RefundPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "method" | "amount" | "stripePaymentIntentId" | "stripeRefundId" | "refundId", ExtArgs["result"]["refundPayment"]>
 export type RefundPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   refund?: boolean | Prisma.RefundDefaultArgs<ExtArgs>
 }
@@ -513,6 +579,14 @@ export type $RefundPaymentPayload<ExtArgs extends runtime.Types.Extensions.Inter
     id: number
     method: $Enums.PaymentMethod
     amount: number
+    /**
+     * The card charge the money went back to; empty for cash.
+     */
+    stripePaymentIntentId: string | null
+    /**
+     * The Stripe refund that returned it.
+     */
+    stripeRefundId: string | null
     refundId: number
   }, ExtArgs["result"]["refundPayment"]>
   composites: {}
@@ -941,6 +1015,8 @@ export interface RefundPaymentFieldRefs {
   readonly id: Prisma.FieldRef<"RefundPayment", 'Int'>
   readonly method: Prisma.FieldRef<"RefundPayment", 'PaymentMethod'>
   readonly amount: Prisma.FieldRef<"RefundPayment", 'Int'>
+  readonly stripePaymentIntentId: Prisma.FieldRef<"RefundPayment", 'String'>
+  readonly stripeRefundId: Prisma.FieldRef<"RefundPayment", 'String'>
   readonly refundId: Prisma.FieldRef<"RefundPayment", 'Int'>
 }
     
