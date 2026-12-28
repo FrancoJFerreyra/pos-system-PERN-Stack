@@ -19,9 +19,9 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (nginx :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
 - Pre-commit runs **prettier only** (`lint-staged`) in `backend/` and `frontend/`. Nothing lints or typechecks in the hook, so format your own files or the hook will rewrite them.
 
-## Pre-existing failures — do not attribute these to your change
+## Frontend test coverage
 
-- Frontend tests cover only the history filters, `DatePicker`, `Select`, `dayRangeToInstants`, the cash history access, the sidebar order, the cash movement form and the refund form; a green run says nothing about the rest of the app.
+- Frontend tests cover only part of the app (`*.test.ts(x)` files show which); a green run says nothing about the rest, so check untested screens by hand.
 
 ## Frontend tests
 
@@ -30,7 +30,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 ## Backend conventions
 
-- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/index.ts` under `/api/<resource>` (`/api/auth`, `/api/users`, `/api/permissions`, `/api/products`, `/api/categories`, `/api/orders`, `/api/cash-sessions`). Keep a module's data access inside its own repository; do not query another module's model directly.
+- Module slice: `src/modules/<feature>/{routes,controller,service,repository,schemas,types}.ts`. Routers are mounted in `src/app.ts` under `/api/<resource>`. Keep a module's data access inside its own repository; do not query another module's model directly.
 - Validation middleware mutates the request: `validateBody` puts the parsed result on `req.body.data` (controllers destructure `const { data } = req.body`), `validateQuery` stores it on `req.validatedQuery`. Never read raw `req.body` fields.
 - Relations are opt-in per resource via `?populate=category` (comma-separated). Allowed names are declared per module (`createPopulateQuerySchema`) and converted to a Prisma `include` by `buildIncludeQuery`.
 - Errors: throw `DomainError` subclasses from `src/lib/errors.ts`; Prisma codes are translated in `src/lib/prisma-errors.ts` (P2002→409, P2003→400, P2025→404); `src/middlewares/error-handler.ts` must remain the last middleware.
@@ -39,7 +39,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Use the shared client from `src/lib/prisma.ts` (driver adapter `@prisma/adapter-pg`); never instantiate `PrismaClient` elsewhere.
 - Lists answer `{ data, meta: { page, pageSize, pageCount, total } }` (`?page`, `?pageSize`, default 20, max 100): extend `paginationQuerySchema`, return `{ items, total }` from the repository and wrap it with `paginate` in the service (`docs/adr/0008-lists-are-always-paginated.md`).
 - The update verb is **PUT** (`router.put("/:id")`). The code is the contract; keep the README in sync with it.
-- Status codes come from `src/utils/http.ts`: create → 200, update → 201, delete → 200.
+- Status codes come from `src/utils/http.ts`: create → 200 (controllers use `SUCCESS_STATUS_CODES.GET`; the `CREATE` member is 201 and unused), update → 201, delete → 200.
 
 ## Frontend conventions
 
@@ -56,7 +56,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - `backend/.env` points at database `pos-system`, while docker compose creates database `postgres` (`POSTGRES_DB`). Running the backend on the host against the compose DB requires creating that database or editing the URL.
 - The dev container command is `npx prisma generate && npx prisma migrate deploy && yarn dev`, so migrations apply automatically on container start.
 - `frontend/.env`: `VITE_API_URL=http://localhost:3000`, `VITE_PORT=5173` (also in the root `.env`, consumed by the compose override).
-- The API currently allows CORS `origin: "*"`.
+- CORS allows only the origins listed in `CORS_ORIGINS` (comma-separated), with credentials; with none set, only same-origin callers get through (`docs/adr/0005-cors-allowlist.md`).
 
 - Orders are created only when fully paid (`docs/adr/0002-orders-are-created-paid.md`); sales share-lock the open cash session inside the same transaction.
 - Closing a cash session locks its row `FOR UPDATE` before summing cash payments; expected cash is never exposed while it is open (`docs/adr/0003-blind-cash-count.md`).
@@ -70,7 +70,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - Card money (`docs/adr/0012-card-money-follows-the-sale.md`): a refused online sale returns its card charge before answering, a queued one (`chargedAt`) keeps it, and a 5xx never refunds. Tests replace `@/lib/stripe.js` with `backend/tests/fake-stripe.ts`.
 
-- Role permissions (`<resource>:view|manage`, `refunds` has only `manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected.
+- Role permissions (`<resource>:view|manage`, `refunds` has only `manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected, except in order payments and card payment intents, whose schemas are strict.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 
