@@ -312,6 +312,146 @@ describe("/api/orders", () => {
     });
   });
 
+  describe("POST / charged offline", () => {
+    const hoursAgo = (hours: number) =>
+      new Date(Date.now() - hours * 3_600_000);
+
+    // The register opened two hours ago and closed an hour ago, counting 1000
+    // against 900 expected: a difference of 100.
+    const closeSession = () =>
+      prisma.cashSession.update({
+        where: { id: sessionId },
+        data: {
+          status: "CLOSED",
+          openedAt: hoursAgo(2),
+          closedAt: hoursAgo(1),
+          countedCash: 1000,
+          expectedCash: 900,
+          difference: 100,
+        },
+      });
+
+    const offlineSale = (overrides: object = {}) => ({
+      clientId: randomUUID(),
+      cashSessionId: sessionId,
+      chargedAt: hoursAgo(1.5).toISOString(),
+      lines: [{ productId: breadId, quantity: 1, unitPrice: 80 }],
+      payments: [cash(80)],
+      ...overrides,
+    });
+    const send = (body: object) => api.post("/api/orders").send(body);
+
+    it("keeps the time and the price it was charged with", async () => {
+      await prisma.cashSession.update({
+        where: { id: sessionId },
+        data: { openedAt: hoursAgo(2) },
+      });
+      const body = offlineSale();
+
+      const response = await send(body);
+
+      expect(response.status).toBe(200);
+      const order = await prisma.order.findFirstOrThrow({
+        include: { lines: true },
+      });
+      expect(order.createdAt.toISOString()).toBe(body.chargedAt);
+      expect(order.syncedLateAt).toBeNull();
+      expect(order.total).toBe(80);
+      expect(order.lines[0].unitPrice).toBe(80);
+    });
+
+    it("joins a closed session, moving its expected cash and difference", async () => {
+      await closeSession();
+
+      const response = await send(offlineSale());
+
+      expect(response.status).toBe(200);
+      const order = await prisma.order.findFirstOrThrow();
+      expect(order.syncedLateAt).not.toBeNull();
+      const session = await prisma.cashSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      expect(session.expectedCash).toBe(980n);
+      expect(session.difference).toBe(20n);
+    });
+
+    it("leaves the cash figures alone for a card sale, but still marks it", async () => {
+      await closeSession();
+
+      await send(offlineSale({ payments: [card(80)] }));
+
+      const session = await prisma.cashSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      expect(session.expectedCash).toBe(900n);
+      expect(session.difference).toBe(100n);
+      expect(
+        (await prisma.order.findFirstOrThrow()).syncedLateAt,
+      ).not.toBeNull();
+    });
+
+    it("counts a late sale once when it is sent again", async () => {
+      await closeSession();
+      const body = offlineSale();
+
+      const first = await send(body);
+      const second = await send(body);
+
+      expect(second.body.data.id).toBe(first.body.data.id);
+      const session = await prisma.cashSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      expect(session.expectedCash).toBe(980n);
+    });
+
+    it("rejects a sale charged outside the life of the session", async () => {
+      await closeSession();
+
+      const response = await send(
+        offlineSale({ chargedAt: hoursAgo(0.5).toISOString() }),
+      );
+
+      expect(response.status).toBe(409);
+      expect(await prisma.order.count()).toBe(0);
+      const session = await prisma.cashSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      expect(session.expectedCash).toBe(900n);
+    });
+
+    it("rejects a session that does not exist with 404", async () => {
+      const response = await send(
+        offlineSale({ cashSessionId: sessionId + 99 }),
+      );
+
+      expect(response.status).toBe(404);
+      expect(await prisma.order.count()).toBe(0);
+    });
+
+    it("rejects a price sent without the session it was charged in", async () => {
+      const response = await send({
+        clientId: randomUUID(),
+        lines: [{ productId: breadId, quantity: 1, unitPrice: 1 }],
+        payments: [cash(1)],
+      });
+
+      expect(response.status).toBe(400);
+      expect(await prisma.order.count()).toBe(0);
+    });
+
+    it("rejects a session without the time, and the time without the session", async () => {
+      const { chargedAt, ...withoutTime } = offlineSale();
+      const { cashSessionId, ...withoutSession } = offlineSale();
+
+      const responses = await Promise.all([
+        send(withoutTime),
+        send(withoutSession),
+      ]);
+
+      expect(responses.map((response) => response.status)).toEqual([400, 400]);
+    });
+  });
+
   describe("GET /", () => {
     beforeEach(async () => {
       await sell([{ productId: coffeeId, quantity: 1 }], [card(303)]);

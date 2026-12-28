@@ -118,6 +118,12 @@ const CartPage = () => {
       productId: product.id,
       quantity,
     }));
+    // Kept only if the sale is queued: the price the customer was shown.
+    const pricedLines = items.map(({ product, quantity }) => ({
+      productId: product.id,
+      quantity,
+      unitPrice: product.price,
+    }));
     const [openSession] = openSessions.data?.items ?? [];
     chargeAttempt.current =
       saleId && userId !== undefined && openSession
@@ -126,7 +132,7 @@ const CartPage = () => {
             userId,
             cashSessionId: openSession.id,
             chargedAt: new Date().toISOString(),
-            lines,
+            lines: pricedLines,
             payments,
           }
         : null;

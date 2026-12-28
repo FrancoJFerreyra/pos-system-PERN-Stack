@@ -11,7 +11,10 @@ type PaymentData = {
 
 export type CreateOrderData = {
   clientId: string;
-  lines: { productId: number; quantity: number }[];
+  /** Only for a sale charged offline: where and when it was taken. */
+  cashSessionId?: number;
+  chargedAt?: Date;
+  lines: { productId: number; quantity: number; unitPrice?: number }[];
   payments: PaymentData[];
 };
 
@@ -28,6 +31,10 @@ export type NewOrderData = OrderTotals & {
   userId: number;
   clientId: string;
   requestHash: string;
+  /** When a sale charged offline was taken; otherwise the database's now. */
+  createdAt?: Date;
+  /** Set when the sale reached a session that had already closed. */
+  syncedLateAt?: Date;
   lines: NewOrderLineData[];
   payments: (PaymentData & { cashSessionId: number })[];
 };

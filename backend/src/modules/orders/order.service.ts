@@ -1,4 +1,5 @@
 import { paginate } from "@/common/http/pagination.js";
+import type { Prisma } from "@/generated/prisma/client.js";
 import type { Role } from "@/generated/prisma/enums.js";
 import { MAX_AMOUNT_IN_CENTS } from "@/common/validations/limits.js";
 import {
@@ -46,6 +47,28 @@ const findReplay = async (
   return withNetTotal(order);
 };
 
+/** The session a sale settles against: the one it was charged in, or the open one. */
+const lockSession = async (
+  {
+    cashSessionId,
+    chargedAt,
+  }: Pick<CreateOrderData, "cashSessionId" | "chargedAt">,
+  tx: Prisma.TransactionClient,
+) => {
+  if (cashSessionId === undefined || chargedAt === undefined) {
+    return {
+      session: await cashSessionService.lockOpenSession(tx),
+      isLate: false,
+    };
+  }
+  const { isLate, ...session } = await cashSessionService.lockSessionForSale(
+    cashSessionId,
+    chargedAt,
+    tx,
+  );
+  return { session, isLate };
+};
+
 export const orderService = {
   async getAll(query: GetAllOrderQuery, role: Role) {
     const { items, total } = await orderRepository.findMany(query);
@@ -67,9 +90,17 @@ export const orderService = {
    * Prices each line from the current product data, stores it as a snapshot and
    * settles the order against the open cash session, all or nothing.
    */
-  async create({ clientId, lines, payments }: CreateOrderData, userId: number) {
+  async create(
+    { clientId, cashSessionId, chargedAt, lines, payments }: CreateOrderData,
+    userId: number,
+  ) {
     // Before pricing: a retry must succeed even if prices or the register changed.
-    const requestHash = hashOrderRequest({ lines, payments });
+    const requestHash = hashOrderRequest({
+      cashSessionId,
+      chargedAt,
+      lines,
+      payments,
+    });
     const replay = await findReplay(clientId, requestHash, userId);
     if (replay) {
       return replay;
@@ -83,7 +114,7 @@ export const orderService = {
     );
 
     const orderLines = lines.map(
-      ({ productId, quantity }): NewOrderLineData => {
+      ({ productId, quantity, unitPrice: chargedPrice }): NewOrderLineData => {
         const product = productsById.get(productId);
         if (!product) {
           throw new ResourceNotFoundError("Product", { id: productId });
@@ -93,16 +124,18 @@ export const orderService = {
         }
 
         const taxRate = product.taxRate ?? 0;
+        // A sale charged offline keeps the price the customer saw.
+        const unitPrice = chargedPrice ?? product.price;
 
         return {
           productId,
           quantity,
           productName: product.name,
           productSku: product.sku,
-          unitPrice: product.price,
+          unitPrice,
           taxRate,
           ...calculateLinePricing({
-            unitPrice: product.price,
+            unitPrice,
             quantity,
             taxRate,
           }),
@@ -125,13 +158,18 @@ export const orderService = {
 
     try {
       return await runInTransaction(async (tx) => {
-        const session = await cashSessionService.lockOpenSession(tx);
+        const { session, isLate } = await lockSession(
+          { cashSessionId, chargedAt },
+          tx,
+        );
         const order = await orderRepository.create(
           {
             ...totals,
             userId,
             clientId,
             requestHash,
+            createdAt: chargedAt,
+            syncedLateAt: isLate ? new Date() : undefined,
             lines: orderLines,
             payments: payments.map((payment) => ({
               ...payment,
@@ -140,6 +178,12 @@ export const orderService = {
           },
           tx,
         );
+        if (isLate) {
+          const cash = payments
+            .filter(({ method }) => method === "CASH")
+            .reduce((sum, { amount }) => sum + amount, 0);
+          await cashSessionService.addLateCash(session.id, cash, tx);
+        }
         return withNetTotal(order);
       });
     } catch (error) {

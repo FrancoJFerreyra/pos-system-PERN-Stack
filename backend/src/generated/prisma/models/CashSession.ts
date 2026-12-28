@@ -537,10 +537,6 @@ export type EnumCashSessionStatusFieldUpdateOperationsInput = {
   set?: $Enums.CashSessionStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type NullableBigIntFieldUpdateOperationsInput = {
   set?: bigint | number | null
   increment?: bigint | number
