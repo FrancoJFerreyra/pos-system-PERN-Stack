@@ -2,7 +2,11 @@ import { useCallback, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { apiClient } from "@/shared/lib/apiClient";
-import { listQueuedSales } from "../offline/sale-queue";
+import {
+  clearQueuedSaleRejection,
+  listQueuedSales,
+  removeQueuedSale,
+} from "../offline/sale-queue";
 import { syncQueuedSales, type SendSale } from "../offline/sale-sync";
 
 export const SALE_QUEUE_KEY = ["sale-queue"] as const;
@@ -65,10 +69,31 @@ export const useSaleSync = () => {
     return () => window.removeEventListener("online", sync);
   }, [sync]);
 
+  const refreshQueue = () =>
+    queryClient.invalidateQueries({ queryKey: SALE_QUEUE_KEY });
+
+  /** Puts a refused sale back in line and sends it again. */
+  const { mutate: retry } = useMutation({
+    mutationFn: clearQueuedSaleRejection,
+    networkMode: "always",
+    onSuccess: sync,
+    onSettled: refreshQueue,
+  });
+
+  /** Gives a refused sale up for good. */
+  const { mutate: discard } = useMutation({
+    mutationFn: removeQueuedSale,
+    networkMode: "always",
+    onSettled: refreshQueue,
+  });
+
   const mine = queued.filter((sale) => sale.userId === userId);
   return {
     pending: mine.filter((sale) => !sale.rejection).length,
+    rejectedSales: mine.filter((sale) => sale.rejection),
     rejected: mine.filter((sale) => sale.rejection).length,
+    retry,
+    discard,
     fromOthers: queued.length - mine.length,
     isSyncing,
     sync,
