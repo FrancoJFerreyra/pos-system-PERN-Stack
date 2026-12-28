@@ -6,17 +6,27 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
+import type { StripePaymentElementOptions } from "@stripe/stripe-js";
 import { Button } from "@/shared/components/button/Button";
 import Text from "@/shared/components/text/Text";
 import AmountRow from "@/shared/components/amount/AmountRow";
 import { useCardIntent } from "../hooks/useCardIntent";
 import { stripePromise } from "../lib/stripe";
+import { getCardAppearance } from "../lib/stripe-appearance";
 
 type Props = {
   amount: number;
   /** Called once Stripe has taken the payment. */
   onPaid: (paymentIntentId: string) => void;
   onBack: () => void;
+};
+
+/**
+ * Link saves the customer's details for their own device; this screen is the
+ * cashier's, so it is not offered.
+ */
+const PAYMENT_ELEMENT_OPTIONS: StripePaymentElementOptions = {
+  wallets: { link: "never" },
 };
 
 type FormProps = Props & { disabled?: boolean };
@@ -53,7 +63,7 @@ const CardForm = ({ amount, onPaid, onBack }: FormProps) => {
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit}>
       <AmountRow label={t("card.amount")} amount={amount} emphasized />
-      <PaymentElement />
+      <PaymentElement options={PAYMENT_ELEMENT_OPTIONS} />
       {error && (
         <div role="alert" className="text-error">
           <Text as="p" variant="body">
@@ -83,6 +93,7 @@ const CardPaymentStep = (props: Props) => {
   const { t } = useTranslation("cart");
   const { mutate, data, isError } = useCardIntent();
   const requested = useRef(false);
+  const [appearance] = useState(getCardAppearance);
 
   // One intent per step: a remount must not open a second charge.
   useEffect(() => {
@@ -119,7 +130,7 @@ const CardPaymentStep = (props: Props) => {
   return (
     <Elements
       stripe={stripePromise}
-      options={{ clientSecret: data.clientSecret }}
+      options={{ clientSecret: data.clientSecret, appearance }}
     >
       <CardForm {...props} />
     </Elements>

@@ -6,11 +6,15 @@ import { apiClient } from "@/shared/lib/apiClient";
 import CardPaymentStep from "./CardPaymentStep";
 
 const confirmPayment = vi.hoisted(() => vi.fn());
+const paymentElement = vi.hoisted(() => vi.fn());
 
 vi.mock("../lib/stripe", () => ({ stripePromise: Promise.resolve({}) }));
 vi.mock("@stripe/react-stripe-js", () => ({
   Elements: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  PaymentElement: () => <div>card fields</div>,
+  PaymentElement: (props: object) => {
+    paymentElement(props);
+    return <div>card fields</div>;
+  },
   useStripe: () => ({ confirmPayment }),
   useElements: () => ({}),
 }));
@@ -50,6 +54,16 @@ describe("CardPaymentStep", () => {
       amount: 1250,
     });
     expect(onPaid).toHaveBeenCalledWith("pi_1");
+  });
+
+  it("does not offer to save the customer's details on the cashier's screen", async () => {
+    renderStep();
+
+    await screen.findByText("card fields");
+
+    expect(paymentElement).toHaveBeenCalledWith({
+      options: { wallets: { link: "never" } },
+    });
   });
 
   it("shows the decline and does not report a payment", async () => {
