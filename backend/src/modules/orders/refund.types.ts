@@ -1,10 +1,15 @@
 import { PaymentMethod } from "@/generated/prisma/enums.js";
 
-type RefundPaymentData = { method: PaymentMethod; amount: number };
+export type RefundPaymentData = {
+  method: PaymentMethod;
+  amount: number;
+  stripePaymentIntentId?: string | null;
+  stripeRefundId?: string | null;
+};
 
 export type CreateRefundData = {
   lines: { orderLineId: number; quantity: number }[];
-  payments: RefundPaymentData[];
+  payments: Pick<RefundPaymentData, "method" | "amount">[];
   reason: string;
 };
 

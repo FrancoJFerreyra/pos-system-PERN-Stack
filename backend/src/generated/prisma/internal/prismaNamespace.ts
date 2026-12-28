@@ -1562,6 +1562,8 @@ export const RefundPaymentScalarFieldEnum = {
   id: 'id',
   method: 'method',
   amount: 'amount',
+  stripePaymentIntentId: 'stripePaymentIntentId',
+  stripeRefundId: 'stripeRefundId',
   refundId: 'refundId'
 } as const
 

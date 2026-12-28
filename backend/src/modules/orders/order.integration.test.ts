@@ -5,7 +5,11 @@ import { resetDatabase } from "../../../tests/reset-database.js";
 import request from "supertest";
 import { app } from "@/app.js";
 import { adminAgent, createUser, logIn } from "../../../tests/users.js";
-import { paidCard } from "../../../tests/fake-stripe.js";
+import {
+  paidCard,
+  refundedAmounts,
+  setRefundsDown,
+} from "../../../tests/fake-stripe.js";
 
 vi.mock(
   "@/lib/stripe.js",
@@ -83,6 +87,71 @@ describe("/api/orders", () => {
 
       expect(second.status).toBe(409);
       expect(await prisma.order.count()).toBe(1);
+      expect(refundedAmounts(payment.paymentIntentId)).toEqual([]);
+    });
+
+    describe("when the sale is refused after the card was charged", () => {
+      const closeRegister = () =>
+        prisma.cashSession.update({
+          where: { id: sessionId },
+          data: { status: "CLOSED", closedAt: new Date() },
+        });
+
+      it("returns the money and does not accept that intent again", async () => {
+        const payment = card(303);
+        await closeRegister();
+
+        const refused = await sell(oneCoffee(), [payment]);
+
+        expect(refused.status).toBe(409);
+        expect(refundedAmounts(payment.paymentIntentId)).toEqual([303]);
+
+        await prisma.cashSession.create({ data: { openingFloat: 0 } });
+        const again = await sell(oneCoffee(), [payment]);
+        expect(again.status).toBe(400);
+        expect(refundedAmounts(payment.paymentIntentId)).toEqual([303]);
+        expect(await prisma.order.count()).toBe(0);
+      });
+
+      it("returns the money when the price moved before the sale arrived", async () => {
+        const payment = card(303);
+        await prisma.product.update({
+          where: { id: coffeeId },
+          data: { price: 300 },
+        });
+
+        const refused = await sell(oneCoffee(), [payment]);
+
+        expect(refused.status).toBe(400);
+        expect(refundedAmounts(payment.paymentIntentId)).toEqual([303]);
+      });
+
+      it("answers 503 when the money could not be returned", async () => {
+        const payment = card(303);
+        await closeRegister();
+        setRefundsDown(true);
+
+        const refused = await sell(oneCoffee(), [payment]);
+        setRefundsDown(false);
+
+        expect(refused.status).toBe(503);
+        expect(refundedAmounts(payment.paymentIntentId)).toEqual([]);
+      });
+
+      it("keeps the money of a queued sale, whose customer already left", async () => {
+        const payment = card(303);
+
+        const refused = await api.post("/api/orders").send({
+          clientId: randomUUID(),
+          cashSessionId: sessionId,
+          chargedAt: new Date(0).toISOString(),
+          lines: oneCoffee(),
+          payments: [payment],
+        });
+
+        expect(refused.status).toBe(409);
+        expect(refundedAmounts(payment.paymentIntentId)).toEqual([]);
+      });
     });
   });
 

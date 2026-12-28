@@ -228,6 +228,10 @@ model RefundPayment {
   id     Int           @id @default(autoincrement())
   method PaymentMethod
   amount Int
+  /// The card charge the money went back to; empty for cash.
+  stripePaymentIntentId String?
+  /// The Stripe refund that returned it.
+  stripeRefundId        String? @unique
 
   refundId Int
   refund   Refund @relation(fields: [refundId], references: [id], onDelete: Cascade)

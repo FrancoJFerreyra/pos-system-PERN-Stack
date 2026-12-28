@@ -14,6 +14,9 @@ vi.mock("./order.repository.js", () => ({
     findByClientId: vi.fn(),
   },
 }));
+vi.mock("./payment.repository.js", () => ({
+  paymentRepository: { findUsedIntents: async () => new Set() },
+}));
 vi.mock("@/lib/prisma.js", () => ({
   runInTransaction: (work: (tx: object) => unknown) => work(transaction),
 }));
@@ -21,7 +24,7 @@ vi.mock("../cash-sessions/cash-session.service.js", () => ({
   cashSessionService: { lockOpenSession: vi.fn() },
 }));
 vi.mock("../card-payments/card-payment.service.js", () => ({
-  cardPaymentService: { assertPaid: vi.fn() },
+  cardPaymentService: { assertPaid: vi.fn(), release: vi.fn() },
 }));
 vi.mock("../products/product.service.js", () => ({
   productService: { getByIds: vi.fn() },
@@ -100,6 +103,20 @@ describe("orderService", () => {
         }),
       ).rejects.toBeInstanceOf(ValidationError);
       expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps the card money when the failure is ours, so a retry can use it", async () => {
+      products.getByIds.mockResolvedValue([coffee] as never);
+      repository.create.mockRejectedValue(new Error("connection lost"));
+
+      await expect(
+        orderService.create({
+          clientId: "c-down",
+          lines: [{ productId: 1, quantity: 1 }],
+          payments: [{ method: "CARD", amount: 303, paymentIntentId: "pi_1" }],
+        }),
+      ).rejects.toThrow("connection lost");
+      expect(cards.release).not.toHaveBeenCalled();
     });
 
     it("snapshots product data and persists priced lines with totals", async () => {

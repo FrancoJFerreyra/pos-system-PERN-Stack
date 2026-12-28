@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma.js";
 import { resetDatabase } from "../../../tests/reset-database.js";
 import { adminAgent, createUser, logIn } from "../../../tests/users.js";
-import { paidCard } from "../../../tests/fake-stripe.js";
+import {
+  paidCard,
+  refundedAmounts,
+  setRefundsDown,
+} from "../../../tests/fake-stripe.js";
 
 vi.mock(
   "@/lib/stripe.js",
@@ -12,7 +16,12 @@ vi.mock(
 
 let api: Awaited<ReturnType<typeof adminAgent>>;
 
-type Sale = { id: number; lineId: number; sessionId: number };
+type Sale = {
+  id: number;
+  lineId: number;
+  sessionId: number;
+  paymentIntentId: string;
+};
 
 /** Three breads at 1.00 plus 21% tax: 3.63, paid 2.00 by card and 1.63 cash. */
 const sell = async (): Promise<Sale> => {
@@ -24,18 +33,20 @@ const sell = async (): Promise<Sale> => {
     update: {},
     create: { name: "Bread", sku: "BRD-1", price: 100, taxRate: 21 },
   });
+  const card = paidCard(200);
   const response = await api
     .post("/api/orders")
     .send({
       clientId: randomUUID(),
       lines: [{ productId: product.id, quantity: 3 }],
-      payments: [paidCard(200), { method: "CASH", amount: 163, tendered: 200 }],
+      payments: [card, { method: "CASH", amount: 163, tendered: 200 }],
     })
     .expect(200);
   return {
     id: response.body.data.id,
     lineId: response.body.data.lines[0].id,
     sessionId: open.id,
+    paymentIntentId: card.paymentIntentId,
   };
 };
 
@@ -244,6 +255,75 @@ describe("refunds", () => {
       const response = await close(sale.sessionId);
 
       expect(response.body.data.expectedCash).toBe(1000 + 163);
+    });
+
+    describe("by card", () => {
+      const byCard = (sale: Sale) =>
+        refundOf(sale, 1, [{ method: "CARD", amount: 121 }]);
+
+      it("gives the money back through Stripe and keeps its refund id", async () => {
+        const sale = await sell();
+
+        const response = await refund(sale.id, byCard(sale)).expect(200);
+
+        expect(refundedAmounts(sale.paymentIntentId)).toEqual([121]);
+        expect(response.body.data.payments).toEqual([
+          expect.objectContaining({
+            method: "CARD",
+            amount: 121,
+            stripePaymentIntentId: sale.paymentIntentId,
+            stripeRefundId: expect.stringMatching(/^re_/),
+          }),
+        ]);
+      });
+
+      it("asks Stripe for each partial refund, even of the same amount", async () => {
+        const sale = await sell();
+        const half = [
+          { method: "CARD", amount: 60 },
+          { method: "CASH", amount: 61 },
+        ];
+
+        await refund(sale.id, refundOf(sale, 1, half)).expect(200);
+        await refund(sale.id, refundOf(sale, 1, half)).expect(200);
+
+        expect(refundedAmounts(sale.paymentIntentId)).toEqual([60, 60]);
+      });
+
+      it("does not call Stripe for the cash part", async () => {
+        const sale = await sell();
+
+        await refund(sale.id, refundOf(sale)).expect(200);
+
+        expect(refundedAmounts(sale.paymentIntentId)).toEqual([]);
+      });
+
+      it("records nothing when Stripe does not answer", async () => {
+        const sale = await sell();
+        setRefundsDown(true);
+
+        const response = await refund(sale.id, byCard(sale));
+        setRefundsDown(false);
+
+        expect(response.status).toBe(503);
+        expect(await prisma.refund.count()).toBe(0);
+        expect((await findOrder(sale.id)).refundedTotal).toBe(0);
+      });
+
+      it("only records it for a card sale from before Stripe", async () => {
+        const sale = await sell();
+        await prisma.payment.updateMany({
+          where: { orderId: sale.id, method: "CARD" },
+          data: { stripePaymentIntentId: null },
+        });
+
+        const response = await refund(sale.id, byCard(sale)).expect(200);
+
+        expect(response.body.data.payments).toEqual([
+          expect.objectContaining({ amount: 121, stripeRefundId: null }),
+        ]);
+        expect(refundedAmounts(sale.paymentIntentId)).toEqual([]);
+      });
     });
 
     it("cannot push refundedTotal past the total in the database", async () => {

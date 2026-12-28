@@ -11,9 +11,13 @@ if (!connectionString) {
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
-/** Runs `work` atomically; services pass `tx` on to the repositories involved. */
+/**
+ * Runs `work` atomically; services pass `tx` on to the repositories involved.
+ * `timeout` (ms) is for work that waits on another service.
+ */
 const runInTransaction = <T>(
   work: (tx: Prisma.TransactionClient) => Promise<T>,
-) => prisma.$transaction(work);
+  options?: { timeout: number },
+) => prisma.$transaction(work, options);
 
 export { prisma, runInTransaction };
