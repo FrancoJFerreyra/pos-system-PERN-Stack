@@ -19,10 +19,21 @@
   },
   "toast": {
     "success": "Venta registrada",
+    "savedOffline": "Venta guardada. Se enviará cuando vuelva la conexión",
     "registerClosed": "La caja está cerrada",
     "alreadyCharged": "Esta venta ya se cobró. Revisa el historial de ventas y vacía el carrito",
     "rejected": "No se registró la venta. Revisa los importes e inténtalo de nuevo",
     "refreshFailed": "No se pudo comprobar el carrito con los precios actuales"
+  },
+  "sync": {
+    "pending_one": "{{count}} venta espera para enviarse",
+    "pending_other": "{{count}} ventas esperan para enviarse",
+    "rejected_one": "El servidor rechazó {{count}} venta y se conserva en este dispositivo",
+    "rejected_other": "El servidor rechazó {{count}} ventas y se conservan en este dispositivo",
+    "others_one": "{{count}} venta de otro cajero espera a que inicie sesión",
+    "others_other": "{{count}} ventas de otros cajeros esperan a que inicien sesión",
+    "send": "Enviar ahora",
+    "sending": "Enviando..."
   },
   "checkout": {
     "title": "Cobro",

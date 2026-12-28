@@ -1,9 +1,14 @@
+import "fake-indexeddb/auto";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { apiClient } from "@/shared/lib/apiClient";
-import { showErrorToast } from "@/shared/utils/toast.utils";
+import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
+import type { AuthUser } from "@/shared/types/auth";
+import { listQueuedSales } from "../offline/sale-queue";
 import { useCartStore } from "../store/cart.store";
 import type { CartProduct } from "../types/cart";
 import CartPage from "./CartPage";
@@ -36,12 +41,20 @@ const charge = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(buttons[buttons.length - 1]);
 };
 
+const cashier = { id: 7 } as AuthUser;
+
 const sentBody = (call: number) =>
-  vi.mocked(apiClient.post).mock.calls[call][1] as { clientId: string };
+  vi.mocked(apiClient.post).mock.calls[call][1] as {
+    clientId: string;
+    lines: { productId: number; quantity: number }[];
+    payments: unknown[];
+  };
 
 describe("CartPage charging", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    globalThis.indexedDB = new IDBFactory();
+    useAuthStore.setState({ status: "authenticated", user: cashier });
     useCartStore.getState().clear();
     useCartStore.getState().addItem(coffee);
     vi.mocked(apiClient.get).mockResolvedValue({
@@ -59,9 +72,9 @@ describe("CartPage charging", () => {
       </QueryClientProvider>,
     );
 
-  it("sends the same clientId when a failed charge is retried", async () => {
+  it("sends the same clientId when a rejected charge is retried", async () => {
     const user = userEvent.setup();
-    vi.mocked(apiClient.post).mockRejectedValue(new Error("Network Error"));
+    vi.mocked(apiClient.post).mockRejectedValue(failWith(500, "Error"));
     renderPage();
 
     await charge(user);
@@ -70,6 +83,66 @@ describe("CartPage charging", () => {
 
     expect(sentBody(0).clientId).toBe(useCartStore.getState().saleId);
     expect(sentBody(1).clientId).toBe(sentBody(0).clientId);
+  });
+
+  describe("without a connection", () => {
+    it("queues the sale with who charged it, where and when, and empties the cart", async () => {
+      const user = userEvent.setup();
+      vi.mocked(apiClient.post).mockRejectedValue(new Error("Network Error"));
+      const { saleId } = useCartStore.getState();
+      renderPage();
+
+      await charge(user);
+
+      await vi.waitFor(async () =>
+        expect(await listQueuedSales()).toEqual([
+          {
+            clientId: saleId,
+            userId: 7,
+            cashSessionId: 1,
+            chargedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+            lines: sentBody(0).lines,
+            payments: sentBody(0).payments,
+          },
+        ]),
+      );
+      expect(useCartStore.getState().items).toEqual([]);
+      expect(showSuccessToast).toHaveBeenCalledWith(
+        expect.stringMatching(/will be sent/i),
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("keeps the cart and says so when the sale cannot be queued either", async () => {
+      const user = userEvent.setup();
+      vi.mocked(apiClient.post).mockRejectedValue(new Error("Network Error"));
+      globalThis.indexedDB = undefined as unknown as IDBFactory;
+      renderPage();
+
+      await charge(user);
+
+      await vi.waitFor(() =>
+        expect(showErrorToast).toHaveBeenCalledWith(
+          expect.stringMatching(/was not registered/i),
+        ),
+      );
+      expect(useCartStore.getState().items).toHaveLength(1);
+      expect(showSuccessToast).not.toHaveBeenCalled();
+    });
+  });
+
+  it("does not queue a sale the server answered", async () => {
+    const user = userEvent.setup();
+    vi.mocked(apiClient.post).mockRejectedValue(
+      failWith(400, "ValidationError"),
+    );
+    renderPage();
+
+    await charge(user);
+
+    await vi.waitFor(() => expect(showErrorToast).toHaveBeenCalled());
+    expect(await listQueuedSales()).toEqual([]);
+    expect(useCartStore.getState().items).toHaveLength(1);
   });
 
   it.each([
