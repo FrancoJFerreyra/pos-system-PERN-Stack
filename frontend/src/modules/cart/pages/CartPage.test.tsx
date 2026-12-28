@@ -114,7 +114,10 @@ describe("CartPage charging", () => {
       expect(showSuccessToast).toHaveBeenCalledWith(
         expect.stringMatching(/will be sent/i),
       );
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      // The dialog stays mounted until its exit animation ends.
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
     });
 
     it("keeps the cart and says so when the sale cannot be queued either", async () => {

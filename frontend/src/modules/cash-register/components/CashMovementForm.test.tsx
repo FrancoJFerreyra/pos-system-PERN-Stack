@@ -17,8 +17,10 @@ describe("CashMovementForm", () => {
   it("sends a withdrawal in cents with the trimmed reason", async () => {
     const { onFormSubmit, user } = renderForm();
 
+    // Pasted in one go: the field moves the caret after each typed key, which
+    // races with a user typing at zero delay.
     await user.clear(amountField());
-    await user.type(amountField(), "25.50");
+    await user.paste("25.50");
     await user.type(reasonField(), "  Supplier  ");
     await user.click(submit());
 
