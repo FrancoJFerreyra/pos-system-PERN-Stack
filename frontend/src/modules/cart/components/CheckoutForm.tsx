@@ -4,7 +4,7 @@ import { Button } from "@/shared/components/button/Button";
 import { FormInputCurrency } from "@/shared/components/form";
 import Text from "@/shared/components/text/Text";
 import { toCents } from "@/shared/utils/currency.utils";
-import type { PaymentRequest } from "../types/order";
+import type { PaymentPlan } from "../types/order";
 import { splitPayment } from "../utils/payment";
 import AmountRow from "@/shared/components/amount/AmountRow";
 
@@ -17,7 +17,7 @@ type Props = {
   isPending: boolean;
   total: number;
   onCancel: () => void;
-  onConfirm: (payments: PaymentRequest[]) => void;
+  onConfirm: (payments: PaymentPlan[]) => void;
 };
 
 const amountInCents = (value: number | "") =>

@@ -17,6 +17,7 @@ import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import CartLine from "../components/CartLine";
 import CashRegisterNotice from "../components/CashRegisterNotice";
+import CardPaymentStep from "../components/CardPaymentStep";
 import CheckoutForm from "../components/CheckoutForm";
 import CartProductTile from "../components/CartProductTile";
 import CartSummary from "../components/CartSummary";
@@ -26,7 +27,7 @@ import { SALE_QUEUE_KEY } from "../hooks/useSaleSync";
 import { useCartRefresh } from "../hooks/useCartRefresh";
 import { useOrders } from "../hooks/useOrders";
 import { useCartStore } from "../store/cart.store";
-import type { PaymentRequest } from "../types/order";
+import type { PaymentPlan, PaymentRequest } from "../types/order";
 import { calculateCartTotals } from "../utils/cart-totals";
 
 const CartPage = () => {
@@ -34,6 +35,8 @@ const CartPage = () => {
   const { items, saleId, addItem, setQuantity, removeItem, clear } =
     useCartStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  // The split waiting for its card to be charged, once the cashier confirmed it.
+  const [planToCharge, setPlanToCharge] = useState<PaymentPlan[] | null>(null);
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   // What the last charge sent, kept to queue it if the server cannot be reached.
@@ -63,6 +66,7 @@ const CartPage = () => {
 
   const finishCharge = (message: string) => {
     setIsCheckingOut(false);
+    setPlanToCharge(null);
     clear();
     showSuccessToast(message);
   };
@@ -108,10 +112,32 @@ const CartPage = () => {
 
   // A charge already sent cannot be called off, so the dialog stays until it ends.
   const closeCheckout = () => {
-    if (!isPending) setIsCheckingOut(false);
+    if (isPending) return;
+    setIsCheckingOut(false);
+    setPlanToCharge(null);
   };
 
   const totals = calculateCartTotals(items);
+
+  // A card is charged first; the sale is only sent once Stripe has the money.
+  const onConfirmPlan = (plan: PaymentPlan[]) => {
+    if (plan.some(({ method }) => method === "CARD")) {
+      setPlanToCharge(plan);
+      return;
+    }
+    onConfirm(plan as PaymentRequest[]);
+  };
+
+  const onCardPaid = (paymentIntentId: string) => {
+    if (!planToCharge) return;
+    onConfirm(
+      planToCharge.map((payment) =>
+        payment.method === "CARD" ? { ...payment, paymentIntentId } : payment,
+      ),
+    );
+  };
+
+  const cardPlan = planToCharge?.find(({ method }) => method === "CARD");
 
   const onConfirm = (payments: PaymentRequest[]) => {
     const lines = items.map(({ product, quantity }) => ({
@@ -199,12 +225,20 @@ const CartPage = () => {
         title={t("checkout.title")}
         onClose={closeCheckout}
       >
-        <CheckoutForm
-          isPending={isPending}
-          total={totals.total}
-          onCancel={closeCheckout}
-          onConfirm={onConfirm}
-        />
+        {cardPlan ? (
+          <CardPaymentStep
+            amount={cardPlan.amount}
+            onPaid={onCardPaid}
+            onBack={() => setPlanToCharge(null)}
+          />
+        ) : (
+          <CheckoutForm
+            isPending={isPending}
+            total={totals.total}
+            onCancel={closeCheckout}
+            onConfirm={onConfirmPlan}
+          />
+        )}
       </Modal>
     </Container>
   );

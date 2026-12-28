@@ -49,6 +49,15 @@
       "tenderedTooLow": "The cash received does not cover the cash amount"
     }
   },
+  "card": {
+    "preparing": "Preparing the card payment…",
+    "amount": "Card",
+    "pay": "Pay by card",
+    "back": "Back",
+    "failed": "The card payment did not go through. Try again or use another card",
+    "unavailable": "The card payment could not be started. Check the connection and try again",
+    "notConfigured": "Card payments are not configured"
+  },
   "register": {
     "closed": "The cash register is closed.",
     "open": "Open it to charge",

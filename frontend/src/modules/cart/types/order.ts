@@ -2,8 +2,14 @@ import type { Actor, EntityDefault } from "@/shared/types/api";
 
 export type OrderStatus = "PENDING" | "PAID" | "CANCELLED";
 
-export type PaymentRequest =
+/** How a sale is split before the card is charged: a card has no intent yet. */
+export type PaymentPlan =
   | { method: "CARD"; amount: number }
+  | { method: "CASH"; amount: number; tendered: number };
+
+/** What the server receives: a card payment names the Stripe intent that paid it. */
+export type PaymentRequest =
+  | { method: "CARD"; amount: number; paymentIntentId: string }
   | { method: "CASH"; amount: number; tendered: number };
 
 export interface OrderLine {
