@@ -33,8 +33,10 @@ const withDb = async <T>(
 
 /** Keeps the query cache in IndexedDB, which holds objects without serializing. */
 export const queryCachePersister = {
+  // Saving is best effort: the library does not catch a failure here, and the
+  // app works the same without a saved copy (no IndexedDB, or no room left).
   persistClient: async (client) => {
-    await withDb((db) => db.put(STORE, client, KEY));
+    await withDb((db) => db.put(STORE, client, KEY)).catch(() => undefined);
   },
   restoreClient: () =>
     withDb((db) => db.get(STORE, KEY) as Promise<PersistedClient | undefined>),

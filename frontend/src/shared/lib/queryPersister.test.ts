@@ -25,6 +25,14 @@ describe("queryCachePersister", () => {
     expect(await queryCachePersister.restoreClient()).toEqual(saved);
   });
 
+  it("does not fail when the cache cannot be saved", async () => {
+    globalThis.indexedDB = undefined as unknown as IDBFactory;
+
+    await expect(
+      queryCachePersister.persistClient(saved),
+    ).resolves.toBeUndefined();
+  });
+
   it("forgets what it saved once removed", async () => {
     await queryCachePersister.persistClient(saved);
 
