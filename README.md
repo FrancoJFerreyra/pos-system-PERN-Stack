@@ -16,7 +16,7 @@ The system is built with a modern PERN stack (PostgreSQL, Express, React, Node.j
 ## Tech Stack
 
 - **Backend:** Node.js, Express 5, TypeScript, Zod, Prisma 7.
-- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, React Query, i18next (en/es).
+- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, React Query, ApexCharts, i18next (en/es).
 - **Database:** PostgreSQL.
 - **Containerization:** Docker, Docker Compose.
 - **Package Manager:** npm or yarn.
@@ -213,6 +213,13 @@ At least one active admin always remains, and nobody blocks, demotes or deletes 
 Orders are stored only once fully paid ([ADR 0002](docs/adr/0002-orders-are-created-paid.md)): payments must add up exactly to the total (otherwise 400) and a cash session must be open (otherwise 409). `PENDING` and `CANCELLED` are reserved for a future payment gateway.
 
 Each line stores a snapshot of the product name, SKU, price and tax rate, so later product edits never change past orders. Product prices are net: tax is added on top using the product `taxRate` (whole percent), rounded half-up per line. Use `?populate=lines,payments,refunds,user` to include them in list and detail responses; `user` is the seller (`id`, `username`, `name`, `lastname` only), empty for orders from before sellers were recorded. While a cash session is open, its orders come without `payments` for every role except ADMIN, even with `?populate=payments` ([ADR 0003](docs/adr/0003-blind-cash-count.md)).
+
+### Reports
+
+Both need `?timeZone=`, an IANA name such as `Europe/Madrid`: days start at midnight there ([ADR 0013](docs/adr/0013-dashboard-counts-for-all-money-by-permission.md)).
+
+- `GET /api/reports/sales` — This month in counts: `topProducts` (the five with most units, net of refunds), `byDay` and `byHour`. Needs `orders:view`.
+- `GET /api/reports/revenue` — Money taken in cents, net of refunds: `today` by hour and `month` by day, each with its `total`. Needs `reports:view`.
 
 ### Cash sessions
 

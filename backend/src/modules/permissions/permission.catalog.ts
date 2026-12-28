@@ -8,6 +8,8 @@ const RESOURCE_ACTIONS = {
   cash: ["view", "manage"],
   // Seeing refunds comes with `orders:view`; only making them is granted.
   refunds: ["manage"],
+  // The money taken, which hints at the cash a blind count must find.
+  reports: ["view"],
 } as const;
 
 type Resource = keyof typeof RESOURCE_ACTIONS;
