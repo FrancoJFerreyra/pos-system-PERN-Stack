@@ -18,6 +18,7 @@
     }
   },
   "detail": {
+    "syncedLate": "Cobrada sin conexión; llegó al servidor el {{date}}, con la caja ya cerrada.",
     "title": "Venta #{{id}}",
     "seller": "Vendida por: {{name}}",
     "lines": "Productos",
@@ -74,6 +75,7 @@
     }
   },
   "list": {
+    "syncedLate": "Sincronizada tarde",
     "refunded": "Reembolsado {{amount}} · conservado {{kept}}"
   }
 }
