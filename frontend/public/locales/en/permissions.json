@@ -17,7 +17,8 @@
     "categories": "Categories",
     "orders": "Sales",
     "cash": "Cash register",
-    "refunds": "Refunds"
+    "refunds": "Refunds",
+    "reports": "Money reports"
   },
   "actions": {
     "view": "View",

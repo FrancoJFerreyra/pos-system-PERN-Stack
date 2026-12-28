@@ -34,18 +34,22 @@ const visit = async (path: string) => {
 const cashHistoryButton = () =>
   screen.queryByRole("button", { name: "Cash history" });
 
-// Every list comes back empty: these tests are about who gets where.
+// Every list comes back empty: these tests are about who gets where. The
+// dashboard reports are not lists, so they fail and it shows no charts.
 beforeEach(() => {
-  apiClient.defaults.adapter = async (config) => ({
-    config,
-    status: 200,
-    statusText: "OK",
-    headers: {},
-    data: {
-      data: [],
-      meta: { page: 1, pageSize: 20, pageCount: 0, total: 0 },
-    },
-  });
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url?.startsWith("/api/reports/")) throw new Error("No reports");
+    return {
+      config,
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      data: {
+        data: [],
+        meta: { page: 1, pageSize: 20, pageCount: 0, total: 0 },
+      },
+    };
+  };
 });
 
 describe("cash history", () => {

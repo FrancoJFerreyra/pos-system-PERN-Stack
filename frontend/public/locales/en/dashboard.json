@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "Dashboard"
+  },
+  "revenue": {
+    "today": "Money taken today",
+    "month": "Money taken this month"
+  },
+  "sales": {
+    "topProducts": "Top 5 products this month",
+    "month": "Sales this month",
+    "peakHours": "Sales by hour of the day this month"
+  },
+  "chart": {
+    "product": "Product",
+    "day": "Day",
+    "hour": "Hour",
+    "amount": "Amount",
+    "units": "Units",
+    "sales": "Sales",
+    "empty": "No sales yet",
+    "loadError": "Could not load the charts"
+  }
+}

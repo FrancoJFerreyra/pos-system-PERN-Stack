@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "Panel"
+  },
+  "revenue": {
+    "today": "Dinero recaudado hoy",
+    "month": "Dinero recaudado este mes"
+  },
+  "sales": {
+    "topProducts": "Los 5 productos más vendidos del mes",
+    "month": "Ventas del mes",
+    "peakHours": "Ventas del mes por hora del día"
+  },
+  "chart": {
+    "product": "Producto",
+    "day": "Día",
+    "hour": "Hora",
+    "amount": "Importe",
+    "units": "Unidades",
+    "sales": "Ventas",
+    "empty": "Todavía no hay ventas",
+    "loadError": "No se pudieron cargar los gráficos"
+  }
+}
