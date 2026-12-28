@@ -8,8 +8,20 @@ import { syncQueuedSales, type SendSale } from "../offline/sale-sync";
 export const SALE_QUEUE_KEY = ["sale-queue"] as const;
 
 /** What the server stores of a sale: the rest of the queue entry is ours. */
-const sendQueuedSale: SendSale = ({ clientId, lines, payments }) =>
-  apiClient.post("/api/orders", { clientId, lines, payments });
+const sendQueuedSale: SendSale = ({
+  clientId,
+  cashSessionId,
+  chargedAt,
+  lines,
+  payments,
+}) =>
+  apiClient.post("/api/orders", {
+    clientId,
+    cashSessionId,
+    chargedAt,
+    lines,
+    payments,
+  });
 
 /**
  * Keeps the queue of sales charged offline in view and sends the signed-in

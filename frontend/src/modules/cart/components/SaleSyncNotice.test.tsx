@@ -22,7 +22,7 @@ const buildSale = (overrides: Partial<QueuedSale> = {}): QueuedSale => ({
   userId: CASHIER,
   cashSessionId: 3,
   chargedAt: "2026-12-21T10:00:00.000Z",
-  lines: [{ productId: 1, quantity: 1 }],
+  lines: [{ productId: 1, quantity: 1, unitPrice: 250 }],
   payments: [{ method: "CARD", amount: 250 }],
   ...overrides,
 });
@@ -64,7 +64,9 @@ describe("SaleSyncNotice", () => {
     await vi.waitFor(async () => expect(await listQueuedSales()).toEqual([]));
     expect(apiClient.post).toHaveBeenCalledWith("/api/orders", {
       clientId: "sale-1",
-      lines: [{ productId: 1, quantity: 1 }],
+      cashSessionId: 3,
+      chargedAt: "2026-12-21T10:00:00.000Z",
+      lines: [{ productId: 1, quantity: 1, unitPrice: 250 }],
       payments: [{ method: "CARD", amount: 250 }],
     });
     await vi.waitFor(() =>

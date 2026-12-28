@@ -10,7 +10,12 @@ export type QueuedSale = {
   cashSessionId: number;
   /** ISO instant of the charge, not of the sync. */
   chargedAt: string;
-  lines: { productId: number; quantity: number }[];
+  /**
+   * `unitPrice` is what the customer was shown, in cents; the server charges
+   * it even if the catalogue changed meanwhile. Sales queued before it existed
+   * have none and are priced by the server.
+   */
+  lines: { productId: number; quantity: number; unitPrice?: number }[];
   payments: PaymentRequest[];
   /**
    * Why the server refused it. A refused sale is kept for someone to resolve

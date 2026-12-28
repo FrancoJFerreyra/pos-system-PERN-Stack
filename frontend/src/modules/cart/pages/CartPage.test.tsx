@@ -101,7 +101,11 @@ describe("CartPage charging", () => {
             userId: 7,
             cashSessionId: 1,
             chargedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
-            lines: sentBody(0).lines,
+            // What the customer was shown, which the online request never sends.
+            lines: sentBody(0).lines.map((line) => ({
+              ...line,
+              unitPrice: coffee.price,
+            })),
             payments: sentBody(0).payments,
           },
         ]),
