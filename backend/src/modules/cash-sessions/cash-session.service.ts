@@ -57,6 +57,41 @@ export const cashSessionService = {
   },
 
   /**
+   * Holds the session a sale charged offline belongs to, and says whether it
+   * arrived after the session closed. A closed session is taken exclusively,
+   * because its figures change; `chargedAt` has to fall inside its life, so a
+   * sale cannot be dropped into any closed session.
+   */
+  async lockSessionForSale(
+    id: number,
+    chargedAt: Date,
+    tx: Prisma.TransactionClient,
+  ) {
+    // Closed stays closed, so the lock can be chosen up front. Going from a
+    // share lock to an exclusive one would deadlock two late sales of one session.
+    const status = await cashSessionRepository.findStatus(tx, id);
+    if (!status) {
+      throw new ResourceNotFoundError("CashSession", { id });
+    }
+    const session = await (status === "CLOSED"
+      ? cashSessionRepository.lockById(tx, id)
+      : cashSessionRepository.lockByIdShared(tx, id));
+    if (!session) {
+      throw new ResourceNotFoundError("CashSession", { id });
+    }
+    const endedAt = session.closedAt ?? new Date();
+    if (chargedAt < session.openedAt || chargedAt > endedAt) {
+      throw new ConflictError("The sale was not charged during that session.");
+    }
+    return { id: session.id, isLate: session.status === "CLOSED" };
+  },
+
+  /** Adds the cash of a late sale to the figures its session closed with. */
+  async addLateCash(id: number, cash: number, tx: Prisma.TransactionClient) {
+    await cashSessionRepository.addLateCash(tx, id, cash);
+  },
+
+  /**
    * The lookup gives a clear error in the common case; the database index is
    * what actually guarantees a single open session when requests race.
    */

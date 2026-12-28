@@ -18,6 +18,8 @@ type LockedCashSession = {
   id: number;
   status: CashSessionStatus;
   openingFloat: number;
+  openedAt: Date;
+  closedAt: Date | null;
 };
 
 /** JSON has no `bigint`, and cent amounts stay well within safe integers. */
@@ -81,10 +83,19 @@ export const cashSessionRepository = {
     return session ?? null;
   },
 
+  /** No lock: a session only ever goes from OPEN to CLOSED, never back. */
+  async findStatus(tx: Prisma.TransactionClient, id: number) {
+    const session = await tx.cashSession.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    return session?.status ?? null;
+  },
+
   /** `lockOpen` for a given session, whose status the caller checks. */
   async lockByIdShared(tx: Prisma.TransactionClient, id: number) {
     const [session] = await tx.$queryRaw<LockedCashSession[]>`
-      SELECT id, status, "openingFloat" FROM cash_sessions
+      SELECT id, status, "openingFloat", "openedAt", "closedAt" FROM cash_sessions
       WHERE id = ${id} FOR SHARE`;
     return session ?? null;
   },
@@ -92,9 +103,23 @@ export const cashSessionRepository = {
   /** Takes the row exclusively, so no sale can join while it is being closed. */
   async lockById(tx: Prisma.TransactionClient, id: number) {
     const [session] = await tx.$queryRaw<LockedCashSession[]>`
-      SELECT id, status, "openingFloat" FROM cash_sessions
+      SELECT id, status, "openingFloat", "openedAt", "closedAt" FROM cash_sessions
       WHERE id = ${id} FOR UPDATE`;
     return session ?? null;
+  },
+
+  /**
+   * A sale charged before the session closed reached the server after: its cash
+   * joins the closed figures. The caller holds the row (`lockById`).
+   */
+  async addLateCash(tx: Prisma.TransactionClient, id: number, cash: number) {
+    await tx.cashSession.update({
+      where: { id },
+      data: {
+        expectedCash: { increment: cash },
+        difference: { decrement: cash },
+      },
+    });
   },
 
   async create(data: OpenCashSessionData, openedById: number) {

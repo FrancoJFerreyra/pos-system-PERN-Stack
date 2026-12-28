@@ -6,13 +6,26 @@ import type { CreateOrderData } from "./order.types.js";
  * sent under the same `clientId`. Line and key order do not change it.
  */
 export const hashOrderRequest = ({
+  cashSessionId,
+  chargedAt,
   lines,
   payments,
-}: Pick<CreateOrderData, "lines" | "payments">): string => {
+}: Pick<
+  CreateOrderData,
+  "cashSessionId" | "chargedAt" | "lines" | "payments"
+>): string => {
+  // Absent fields stay out of the JSON, so a sale that never had them hashes
+  // as it did before they existed.
   const canonical = {
+    cashSessionId,
+    chargedAt: chargedAt?.toISOString(),
     lines: [...lines]
       .sort((a, b) => a.productId - b.productId)
-      .map(({ productId, quantity }) => ({ productId, quantity })),
+      .map(({ productId, quantity, unitPrice }) => ({
+        productId,
+        quantity,
+        unitPrice,
+      })),
     payments: payments.map(({ method, amount, tendered }) => ({
       method,
       amount,

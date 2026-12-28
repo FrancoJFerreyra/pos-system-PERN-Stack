@@ -1465,6 +1465,7 @@ export const OrderScalarFieldEnum = {
   refundedTotal: 'refundedTotal',
   requestHash: 'requestHash',
   createdAt: 'createdAt',
+  syncedLateAt: 'syncedLateAt',
   updatedAt: 'updatedAt',
   userId: 'userId',
   clientId: 'clientId'

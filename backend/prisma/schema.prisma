@@ -60,6 +60,9 @@ model Order {
   refundedTotal Int         @default(0)
   requestHash   String?
   createdAt     DateTime    @default(now())
+  /// Set when a sale charged offline reached the server after its cash session
+  /// had closed: `createdAt` is when it was charged, this is when it arrived.
+  syncedLateAt  DateTime?
   updatedAt     DateTime    @updatedAt
 
   /// Who made the sale; empty for orders from before sellers were recorded.

@@ -53,6 +53,7 @@ export type OrderMinAggregateOutputType = {
   refundedTotal: number | null
   requestHash: string | null
   createdAt: Date | null
+  syncedLateAt: Date | null
   updatedAt: Date | null
   userId: number | null
   clientId: string | null
@@ -67,6 +68,7 @@ export type OrderMaxAggregateOutputType = {
   refundedTotal: number | null
   requestHash: string | null
   createdAt: Date | null
+  syncedLateAt: Date | null
   updatedAt: Date | null
   userId: number | null
   clientId: string | null
@@ -81,6 +83,7 @@ export type OrderCountAggregateOutputType = {
   refundedTotal: number
   requestHash: number
   createdAt: number
+  syncedLateAt: number
   updatedAt: number
   userId: number
   clientId: number
@@ -115,6 +118,7 @@ export type OrderMinAggregateInputType = {
   refundedTotal?: true
   requestHash?: true
   createdAt?: true
+  syncedLateAt?: true
   updatedAt?: true
   userId?: true
   clientId?: true
@@ -129,6 +133,7 @@ export type OrderMaxAggregateInputType = {
   refundedTotal?: true
   requestHash?: true
   createdAt?: true
+  syncedLateAt?: true
   updatedAt?: true
   userId?: true
   clientId?: true
@@ -143,6 +148,7 @@ export type OrderCountAggregateInputType = {
   refundedTotal?: true
   requestHash?: true
   createdAt?: true
+  syncedLateAt?: true
   updatedAt?: true
   userId?: true
   clientId?: true
@@ -244,6 +250,7 @@ export type OrderGroupByOutputType = {
   refundedTotal: number
   requestHash: string | null
   createdAt: Date
+  syncedLateAt: Date | null
   updatedAt: Date
   userId: number | null
   clientId: string | null
@@ -281,6 +288,7 @@ export type OrderWhereInput = {
   refundedTotal?: Prisma.IntFilter<"Order"> | number
   requestHash?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+  syncedLateAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   userId?: Prisma.IntNullableFilter<"Order"> | number | null
   clientId?: Prisma.UuidNullableFilter<"Order"> | string | null
@@ -299,6 +307,7 @@ export type OrderOrderByWithRelationInput = {
   refundedTotal?: Prisma.SortOrder
   requestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  syncedLateAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -321,6 +330,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   refundedTotal?: Prisma.IntFilter<"Order"> | number
   requestHash?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+  syncedLateAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   userId?: Prisma.IntNullableFilter<"Order"> | number | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -338,6 +348,7 @@ export type OrderOrderByWithAggregationInput = {
   refundedTotal?: Prisma.SortOrder
   requestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  syncedLateAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   clientId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -360,6 +371,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   refundedTotal?: Prisma.IntWithAggregatesFilter<"Order"> | number
   requestHash?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
+  syncedLateAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   userId?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   clientId?: Prisma.UuidNullableWithAggregatesFilter<"Order"> | string | null
@@ -373,6 +385,7 @@ export type OrderCreateInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -390,6 +403,7 @@ export type OrderUncheckedCreateInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   userId?: number | null
   clientId?: string | null
@@ -406,6 +420,7 @@ export type OrderUpdateInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -423,6 +438,7 @@ export type OrderUncheckedUpdateInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -440,6 +456,7 @@ export type OrderCreateManyInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   userId?: number | null
   clientId?: string | null
@@ -453,6 +470,7 @@ export type OrderUpdateManyMutationInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -466,6 +484,7 @@ export type OrderUncheckedUpdateManyInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -480,6 +499,7 @@ export type OrderCountOrderByAggregateInput = {
   refundedTotal?: Prisma.SortOrder
   requestHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  syncedLateAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
@@ -503,6 +523,7 @@ export type OrderMaxOrderByAggregateInput = {
   refundedTotal?: Prisma.SortOrder
   requestHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  syncedLateAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
@@ -517,6 +538,7 @@ export type OrderMinOrderByAggregateInput = {
   refundedTotal?: Prisma.SortOrder
   requestHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  syncedLateAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
@@ -548,6 +570,10 @@ export type OrderOrderByRelationAggregateInput = {
 
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type OrderCreateNestedOneWithoutLinesInput = {
@@ -642,6 +668,7 @@ export type OrderCreateWithoutLinesInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -658,6 +685,7 @@ export type OrderUncheckedCreateWithoutLinesInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   userId?: number | null
   clientId?: string | null
@@ -689,6 +717,7 @@ export type OrderUpdateWithoutLinesInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -705,6 +734,7 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -720,6 +750,7 @@ export type OrderCreateWithoutPaymentsInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -736,6 +767,7 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   userId?: number | null
   clientId?: string | null
@@ -767,6 +799,7 @@ export type OrderUpdateWithoutPaymentsInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -783,6 +816,7 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -798,6 +832,7 @@ export type OrderCreateWithoutRefundsInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -814,6 +849,7 @@ export type OrderUncheckedCreateWithoutRefundsInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   userId?: number | null
   clientId?: string | null
@@ -845,6 +881,7 @@ export type OrderUpdateWithoutRefundsInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -861,6 +898,7 @@ export type OrderUncheckedUpdateWithoutRefundsInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -876,6 +914,7 @@ export type OrderCreateWithoutUserInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   lines?: Prisma.OrderLineCreateNestedManyWithoutOrderInput
@@ -892,6 +931,7 @@ export type OrderUncheckedCreateWithoutUserInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
   lines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutOrderInput
@@ -937,6 +977,7 @@ export type OrderScalarWhereInput = {
   refundedTotal?: Prisma.IntFilter<"Order"> | number
   requestHash?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
+  syncedLateAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   userId?: Prisma.IntNullableFilter<"Order"> | number | null
   clientId?: Prisma.UuidNullableFilter<"Order"> | string | null
@@ -951,6 +992,7 @@ export type OrderCreateManyUserInput = {
   refundedTotal?: number
   requestHash?: string | null
   createdAt?: Date | string
+  syncedLateAt?: Date | string | null
   updatedAt?: Date | string
   clientId?: string | null
 }
@@ -963,6 +1005,7 @@ export type OrderUpdateWithoutUserInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lines?: Prisma.OrderLineUpdateManyWithoutOrderNestedInput
@@ -979,6 +1022,7 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lines?: Prisma.OrderLineUncheckedUpdateManyWithoutOrderNestedInput
@@ -995,6 +1039,7 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   refundedTotal?: Prisma.IntFieldUpdateOperationsInput | number
   requestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  syncedLateAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -1057,6 +1102,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   refundedTotal?: boolean
   requestHash?: boolean
   createdAt?: boolean
+  syncedLateAt?: boolean
   updatedAt?: boolean
   userId?: boolean
   clientId?: boolean
@@ -1076,6 +1122,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   refundedTotal?: boolean
   requestHash?: boolean
   createdAt?: boolean
+  syncedLateAt?: boolean
   updatedAt?: boolean
   userId?: boolean
   clientId?: boolean
@@ -1091,6 +1138,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   refundedTotal?: boolean
   requestHash?: boolean
   createdAt?: boolean
+  syncedLateAt?: boolean
   updatedAt?: boolean
   userId?: boolean
   clientId?: boolean
@@ -1106,12 +1154,13 @@ export type OrderSelectScalar = {
   refundedTotal?: boolean
   requestHash?: boolean
   createdAt?: boolean
+  syncedLateAt?: boolean
   updatedAt?: boolean
   userId?: boolean
   clientId?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "status" | "subtotal" | "taxTotal" | "total" | "refundedTotal" | "requestHash" | "createdAt" | "updatedAt" | "userId" | "clientId", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "status" | "subtotal" | "taxTotal" | "total" | "refundedTotal" | "requestHash" | "createdAt" | "syncedLateAt" | "updatedAt" | "userId" | "clientId", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
   lines?: boolean | Prisma.Order$linesArgs<ExtArgs>
@@ -1147,6 +1196,11 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     refundedTotal: number
     requestHash: string | null
     createdAt: Date
+    /**
+     * Set when a sale charged offline reached the server after its cash session
+     * had closed: `createdAt` is when it was charged, this is when it arrived.
+     */
+    syncedLateAt: Date | null
     updatedAt: Date
     /**
      * Who made the sale; empty for orders from before sellers were recorded.
@@ -1588,6 +1642,7 @@ export interface OrderFieldRefs {
   readonly refundedTotal: Prisma.FieldRef<"Order", 'Int'>
   readonly requestHash: Prisma.FieldRef<"Order", 'String'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly syncedLateAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Order", 'Int'>
   readonly clientId: Prisma.FieldRef<"Order", 'String'>
