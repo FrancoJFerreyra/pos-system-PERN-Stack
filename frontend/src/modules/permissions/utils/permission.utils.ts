@@ -6,15 +6,16 @@ export const RESOURCES: PermissionResource[] = [
   "orders",
   "cash",
   "refunds",
+  "reports",
 ];
 
 export const ACTIONS = ["view", "manage"] as const;
 
 export type Action = (typeof ACTIONS)[number];
 
-/** Whether the API has this permission at all: `refunds` cannot be viewed. */
+/** Whether the API has it: refunds are only made and reports only viewed. */
 export const isPermission = (value: string): value is Permission =>
-  value !== "refunds:view";
+  value !== "refunds:view" && value !== "reports:manage";
 
 /** Grants or takes one permission, keeping `manage` implying `view`. */
 export const togglePermission = (

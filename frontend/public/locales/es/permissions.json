@@ -17,7 +17,8 @@
     "categories": "Categorías",
     "orders": "Ventas",
     "cash": "Caja",
-    "refunds": "Reembolsos"
+    "refunds": "Reembolsos",
+    "reports": "Informes de dinero"
   },
   "actions": {
     "view": "Ver",

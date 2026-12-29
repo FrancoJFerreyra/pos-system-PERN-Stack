@@ -47,7 +47,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - No native `<select>` or `<input type="date">`: use `shared/components/select/Select` (or `FormSelect`) and `shared/components/date-picker/DatePicker`, built on Ark UI as in [Tark UI](https://www.tarkui.com/).
 - All server data goes through `src/shared/hooks/useResource.ts` (React Query v5 + axios). Expose one hook per resource following `.../hooks/useProducts.ts`. It calls `/api/${resource}`, expects/returns the `{ data }` envelope (lists add `meta`: `useList` reads the first page, `useInfiniteList` + `LoadMoreButton` follow the pages), and normalizes failures into `ApiError`.
 - Routing is centralised in `src/router.tsx`; register new pages there as children of the `MainLayout` route (`src/shared/components/layout/MainLayout.tsx`, the sidebar shell). Add a sidebar entry there and a `nav.*` key in the `common` locales when a page needs navigation. Non-catalog features live beside `catalog/` (e.g. `src/modules/cart`).
-- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common`, `products`, `categories`, `cart`, `cash`, `auth`, `users`, `permissions` and `sales` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
+- i18n: locale JSON lives in `frontend/public/locales/{en,es}/`; the namespaces `common`, `products`, `categories`, `cart`, `cash`, `auth`, `users`, `permissions`, `sales` and `dashboard` are declared in `frontend/i18next.ts` — a new namespace must be added there or its strings never load. No hardcoded user-facing strings.
 - Tailwind v4 is CSS-first: theme tokens are in `src/css/theme.css` (e.g. `bg-ui-primary`, `text-ui-primary-foreground`), `@apply` classes in `src/css/components.css`. There is no JS tailwind config.
 - Money: currency is EUR; the API and database store **integer cents**, while the product form works in decimal euros. `toCents(euros)` converts to cents (accepts a number or a decimal string) and `formatToCurrency(cents)` renders minor units via dinero.js.
 
@@ -68,9 +68,11 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 
 - Refunds live in the orders module (`docs/adr/0009-refunds-by-line-under-the-blind-count.md`): `total` never changes, `refundedTotal` adds up under a check constraint, and `frontend/src/modules/sales/utils/refund.utils.ts` mirrors the server proration.
 
+- Dashboard reports (`backend/src/modules/orders/report.*`, `docs/adr/0013-dashboard-counts-for-all-money-by-permission.md`): counts need `orders:view`, money needs `reports:view`; never add amounts to `/api/reports/sales`, cashiers read it.
+
 - Card money (`docs/adr/0012-card-money-follows-the-sale.md`): a refused online sale returns its card charge before answering, a queued one (`chargedAt`) keeps it, and a 5xx never refunds. Tests replace `@/lib/stripe.js` with `backend/tests/fake-stripe.ts`.
 
-- Role permissions (`<resource>:view|manage`, `refunds` has only `manage`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected, except in order payments and card payment intents, whose schemas are strict.
+- Role permissions (`<resource>:view|manage`, `refunds` has only `manage`, `reports` only `view`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected, except in order payments and card payment intents, whose schemas are strict.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 

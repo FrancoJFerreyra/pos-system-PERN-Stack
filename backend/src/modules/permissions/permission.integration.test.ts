@@ -21,6 +21,7 @@ const managerDefaults = [
   "cash:view",
   "cash:manage",
   "refunds:manage",
+  "reports:view",
 ];
 
 let admin: string;

@@ -486,6 +486,8 @@ buttons that lead to a view through the `useCan` hook:
 
 | Screen                | To open it                           | To change something |
 | --------------------- | ------------------------------------ | ------------------- |
+| Dashboard, counts     | `orders:view`                        | -                   |
+| Dashboard, money      | `reports:view`                       | -                   |
 | Products / Categories | `<resource>:view`                    | `<resource>:manage` |
 | Product form          | `products:manage`, `categories:view` | -                   |
 | Cart                  | `orders:manage`, `products:view`     | -                   |

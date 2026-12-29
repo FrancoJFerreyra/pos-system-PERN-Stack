@@ -6,13 +6,14 @@ import { afterEach } from "vitest";
 import cart from "../../public/locales/en/cart.json";
 import cash from "../../public/locales/en/cash.json";
 import common from "../../public/locales/en/common.json";
+import dashboard from "../../public/locales/en/dashboard.json";
 import sales from "../../public/locales/en/sales.json";
 
 // The real English strings, loaded up front instead of over HTTP.
 await i18n.use(initReactI18next).init({
   lng: "en",
   defaultNS: "common",
-  resources: { en: { cart, cash, common, sales } },
+  resources: { en: { cart, cash, common, dashboard, sales } },
   interpolation: { escapeValue: false },
 });
 
