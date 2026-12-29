@@ -2,10 +2,16 @@ import { randomUUID } from "node:crypto";
 import { Prisma, User } from "@/generated/prisma/client.js";
 import { signAccessToken, verifyAccessToken } from "@/lib/access-token.js";
 import { SESSION_TTL_MS } from "@/lib/auth-config.js";
-import { UnauthorizedError, ValidationError } from "@/lib/errors.js";
+import { isDemoMode } from "@/lib/demo-mode.js";
+import {
+  DemoAccountError,
+  UnauthorizedError,
+  ValidationError,
+} from "@/lib/errors.js";
 import { hashPassword, verifyPassword } from "@/lib/password.js";
 import { runInTransaction } from "@/lib/prisma.js";
 import { generateRefreshToken, hashRefreshToken } from "@/lib/refresh-token.js";
+import { DEMO_ACCOUNTS } from "../demo/demo-accounts.js";
 import { permissionService } from "../permissions/permission.service.js";
 import { userService } from "../users/user.service.js";
 import { authRepository } from "./auth.repository.js";
@@ -30,6 +36,9 @@ async function withPermissions<T extends { role: User["role"] }>(user: T) {
     permissions: await permissionService.getByRole(user.role),
   };
 }
+
+const isDemoAccount = (username: string) =>
+  DEMO_ACCOUNTS.some((account) => account.username === username);
 
 const invalidCredentials = () => new UnauthorizedError("Invalid credentials.");
 
@@ -106,6 +115,10 @@ export const authService = {
 
     const stored = await userService.findById(user.id);
     if (!stored || stored.blocked) throw authenticationRequired();
+    // Their passwords are published: one visitor must not take them away.
+    if (isDemoMode() && isDemoAccount(stored.username)) {
+      throw new DemoAccountError();
+    }
     if (!(await verifyPassword(currentPassword, stored.passwordHash))) {
       throw wrongPassword();
     }

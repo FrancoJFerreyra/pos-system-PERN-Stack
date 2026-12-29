@@ -3,6 +3,7 @@ import { cleanup } from "@testing-library/react";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { afterEach } from "vitest";
+import auth from "../../public/locales/en/auth.json";
 import cart from "../../public/locales/en/cart.json";
 import cash from "../../public/locales/en/cash.json";
 import common from "../../public/locales/en/common.json";
@@ -13,7 +14,7 @@ import sales from "../../public/locales/en/sales.json";
 await i18n.use(initReactI18next).init({
   lng: "en",
   defaultNS: "common",
-  resources: { en: { cart, cash, common, dashboard, sales } },
+  resources: { en: { auth, cart, cash, common, dashboard, sales } },
   interpolation: { escapeValue: false },
 });
 

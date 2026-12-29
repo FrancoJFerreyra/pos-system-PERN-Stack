@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 import { app } from "@/app.js";
 import { getCardRefSecret, getJwtSecret } from "@/lib/auth-config.js";
+import { startDemoReset } from "@/modules/demo/demo-reset.js";
 import {
   InvalidAdminConfigError,
   userService,
@@ -19,6 +20,9 @@ try {
   // An unreachable database must not keep the server from booting.
   console.error("Could not check for an initial admin:", error);
 }
+
+// Before listening, so nobody sees a half-filled demo shop.
+await startDemoReset();
 
 app.listen(port, () => {
   console.log(`server started at http://localhost:${port}`);
