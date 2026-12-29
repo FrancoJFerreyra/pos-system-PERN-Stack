@@ -11,7 +11,7 @@ The system is built with a modern PERN stack (PostgreSQL, Express, React, Node.j
 - Implement robust data validation and business rules.
 - Use PostgreSQL as the primary database with Prisma ORM.
 - Containerize the development environment with Docker Compose.
-- Establish a foundation for future features: orders, inventory, reporting, offline-first, and observability.
+- Establish a foundation for future features: inventory, audit trail, and observability.
 
 ## Tech Stack
 
@@ -36,14 +36,13 @@ Current modules:
 - **Cash sessions:** Opening the cash register, recording cash put in or taken out, and closing it with a blind drawer count.
 - **Refunds:** Returning units of a sale in cash or card, recording who did it and how much was kept.
 - **History:** Sales and cash sessions, filtered by status and date, with who sold, opened and closed.
+- **Card payments:** Stripe in test mode, with refunds back to the card.
+- **Reports:** Best sellers, sales and revenue for the dashboard.
+- **Offline sales:** Sales charged without a connection are queued and sent later without duplicates.
+- **Demo:** Sample data that resets itself, for a public demo.
 - **Shared:** Configuration, database, utilities.
 
-Future modules will include:
-
-- Inventory.
-- Payments.
-- Reporting.
-- Synchronization (offline-first).
+An inventory module is planned.
 
 ## Features (MVP)
 
@@ -78,17 +77,19 @@ Start the Frontend, Backend, and PostgreSQL containers using Docker Compose.
 docker compose up --build
 ```
 
-**Production** (optimized builds, served via Nginx, detached mode):
+**Production** (one optimized image serving the API and the web app, detached mode). Set `POSTGRES_PASSWORD` (letters and digits), `JWT_SECRET`, `CARD_REF_SECRET` and the `ADMIN_*` variables first; none has a default:
 
 ```bash
 docker compose -f docker-compose.yml up --build -d
 ```
 
+When updating an installation made with the earlier two-container setup, set `POSTGRES_PASSWORD` to the password its data volume was created with (`postgres` unless you changed it) and add `--remove-orphans`, so the old web container frees port 80.
+
 Once the containers are running:
 
 - Frontend (dev): `http://localhost:5173`
-- Frontend (production): `http://localhost`
-- Backend API: `http://localhost:3000`
+- Backend API (dev): `http://localhost:3000`
+- Web app and API (production): `http://localhost` (change the port with `HTTP_PORT`)
 
 ### Initial Administrator
 
@@ -100,11 +101,28 @@ While no active administrator exists, the backend creates one on startup from `A
 
 Card payments go through Stripe in **test mode** only: set `STRIPE_SECRET_KEY` (an `sk_test_…` key from the Stripe dashboard) for the backend and `VITE_STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) for the frontend. The backend refuses any other kind of key, and a card sale is stored only once Stripe reports its payment intent as paid; use Stripe's test card `4242 4242 4242 4242`. If the sale is refused after the card was charged, the money is returned, and card refunds go back through Stripe ([ADR 0012](docs/adr/0012-card-money-follows-the-sale.md)).
 
-`CORS_ORIGINS` lists, comma separated, the origins of the web app that may call the API and send the refresh cookie (`http://localhost:5173` in development, `http://localhost` in the production compose file). Unset, no cross-origin caller is accepted.
+`CORS_ORIGINS` lists, comma separated, the origins of the web app that may call the API and send the refresh cookie (`http://localhost:5173` in development). Production serves both from one origin and needs none. Unset, no cross-origin caller is accepted.
+
+### Public Demo
+
+With `DEMO_MODE=true` the login page offers a manager and a cashier account, and the server fills the shop with about a month of sample sales. The data resets when it is more than 24 hours old, and those accounts cannot change their password. The reset refuses a database that holds other data ([ADR 0015](docs/adr/0015-public-demo-resets-itself.md)). To reset by hand from `backend/`, run `yarn demo:reset`.
+
+Turning demo mode off does not remove those accounts, and their passwords are public: delete or block both before using the shop for real.
+
+### Deploying to Render and Neon
+
+[`render.yaml`](render.yaml) describes one free Render web service, with the database on Neon ([ADR 0014](docs/adr/0014-one-service-serves-web-and-api.md)):
+
+1. Create a Neon project in Frankfurt and copy its pooled and direct connection strings.
+2. In Render, choose **New > Blueprint** and select this repository.
+3. Fill in `DATABASE_URL` (pooled), `DIRECT_DATABASE_URL` (direct), the `ADMIN_*` variables and the Stripe test keys, which may stay empty.
+4. After the first deploy, check `TRUST_PROXY_HOPS` as the ADR explains.
+
+The free service sleeps after 15 minutes without traffic and takes about a minute to wake up. Migrations run on every start.
 
 ### Database Migrations
 
-Run Prisma migrations inside the running backend container:
+Production applies pending migrations when it starts, and so does the development container. To create one, run this inside the running backend container:
 
 ```bash
 docker compose exec backend npx prisma migrate dev
@@ -130,6 +148,8 @@ pos-system/
         auth/
         users/
         permissions/
+        card-payments/
+        demo/                # sample data and its scheduled reset
       common/                # shared HTTP and validation helpers
       lib/                   # domain errors, Prisma client and error mapping
       middlewares/           # validation and error handling
@@ -145,7 +165,9 @@ pos-system/
         users/
         permissions/
       shared/                # reusable components, hooks, contexts
+  Dockerfile                 # production image: API and web app
   docker-compose.yml
+  render.yaml
   README.md
 ```
 
@@ -312,10 +334,7 @@ yarn test:integration  # requires Postgres to be running
 
 - Add an audit trail of sales, cash movements and user sessions.
 - Add an inventory module.
-- Introduce reporting and analytics.
-- Add offline-first capabilities for POS terminals.
 - Implement observability (logging, metrics, tracing).
-- Deploy to a cloud environment (AWS, GCP, or similar).
 
 ## Contributing
 

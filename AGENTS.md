@@ -16,7 +16,7 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - backend: `yarn test` (Vitest: `test:unit` needs nothing, `test:integration` needs Postgres reachable via `DATABASE_URL`; it uses/creates database `<name>-test`) · `yarn dev` (`tsx watch src/index.ts`; the server boots without Postgres but every query fails until the DB is reachable) · `yarn build` (`tsc && tsc-alias`) · `yarn knip` (unused-export check; ignores the generated Prisma client via `knip.json`).
 - backend/prisma: `npx prisma generate` · `npx prisma migrate dev` (run from `backend/`; config is `backend/prisma7.config.ts`).
 - frontend: `yarn test` (Vitest + Testing Library on jsdom, needs Node 22; `yarn test:watch`) · `yarn dev` (Vite, `strictPort`, port from `VITE_PORT`) · `yarn lint` (ESLint flat config) · `yarn build` (`tsc -b && vite build`; passes, with a chunk-size warning).
-- docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (nginx :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
+- docker: `docker compose up --build` → dev (frontend :5173, backend :3000, pg :5432) · `docker compose -f docker-compose.yml up --build -d` → prod (one image from the root `Dockerfile`, Express serves the web app, :80) · `docker compose exec backend npx prisma migrate dev` → create a migration.
 - Pre-commit runs **prettier only** (`lint-staged`) in `backend/` and `frontend/`. Nothing lints or typechecks in the hook, so format your own files or the hook will rewrite them.
 
 ## Frontend test coverage
@@ -73,6 +73,10 @@ POS system (PERN stack) built as a **modular monolith**. This is a public portfo
 - Card money (`docs/adr/0012-card-money-follows-the-sale.md`): a refused online sale returns its card charge before answering, a queued one (`chargedAt`) keeps it, and a 5xx never refunds. Tests replace `@/lib/stripe.js` with `backend/tests/fake-stripe.ts`.
 
 - Role permissions (`<resource>:view|manage`, `refunds` has only `manage`, `reports` only `view`) live in `modules/permissions`: defaults in code, a `role_permissions` row only after an admin changes a role, ADMIN always has all. The `user` of login, refresh and `/me` carries them. Unknown body fields are ignored, not rejected, except in order payments and card payment intents, whose schemas are strict.
+
+- Demo mode (`DEMO_MODE=true`, `docs/adr/0015-public-demo-resets-itself.md`): `modules/demo` wipes and reseeds the business data on startup and hourly when it is over 24 h old. A new business table must be added to `lockDatabase` and `deleteData` in `demo-seed.ts`.
+
+- Production serves web and API from one origin (`docs/adr/0014-one-service-serves-web-and-api.md`); `docker compose config` prints the root `.env` secrets, so pass `--env-file /dev/null`.
 
 - On startup, while no active admin exists, one is created from `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server refuses to start if they are missing or invalid. Users are soft deleted (`deletedAt`).
 
