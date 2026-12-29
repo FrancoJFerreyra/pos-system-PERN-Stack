@@ -9,6 +9,7 @@
     "test:integration": "vitest run --project integration",
     "build": "tsc && tsc-alias",
     "dev": "tsx watch src/index.ts",
+    "demo:reset": "tsx src/modules/demo/reset-demo.ts",
     "knip": "knip",
     "prepare": "husky"
   },
@@ -23,7 +24,6 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.4.1",
     "prettier": "3.9.6",
-    "prisma": "7",
     "supertest": "^7.3.2",
     "tsc-alias": "^1.9.2",
     "tsx": "^4.23.12",
@@ -42,6 +42,7 @@
     "jose": "^6.3.0",
     "knip": "^6.33.0",
     "pg": "^8.23.0",
+    "prisma": "7",
     "stripe": "^23.4.0",
     "zod": "^4.5.1"
   },

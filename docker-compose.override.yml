@@ -1,4 +1,10 @@
 services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+
   backend:
     build:
       context: ./backend
@@ -6,8 +12,11 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+    ports: !override
+      - "3000:3000"
     environment:
       # Development-only credentials; production has no defaults.
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/postgres
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
@@ -17,10 +26,15 @@ services:
       CARD_REF_SECRET: ${CARD_REF_SECRET:-development-only-card-secret-change-me}
     command: sh -c "npx prisma generate && npx prisma migrate deploy && yarn dev"
 
+  # Vite's dev server; production serves the web app from the backend.
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
+    container_name: frontend-web
+    restart: unless-stopped
+    depends_on:
+      - backend
     volumes:
       - ./frontend:/app
       - /app/node_modules

@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { getAllowedOrigins } from "@/lib/auth-config.js";
+import { getTrustProxyHops } from "@/lib/trust-proxy.js";
+import { serveWebApp } from "@/lib/web-app.js";
 import errorHandler from "@/middlewares/error-handler.js";
 import authRouter from "@/modules/auth/auth.routes.js";
 import userRouter from "@/modules/users/user.routes.js";
@@ -11,8 +13,12 @@ import orderRouter from "@/modules/orders/order.routes.js";
 import reportRouter from "@/modules/orders/report.routes.js";
 import cashSessionRouter from "@/modules/cash-sessions/cash-session.routes.js";
 import cardPaymentRouter from "@/modules/card-payments/card-payment.routes.js";
+import demoRouter from "@/modules/demo/demo.routes.js";
 
 const app = express();
+
+// Behind a proxy, `req.ip` (the login rate limit) comes from X-Forwarded-For.
+app.set("trust proxy", getTrustProxyHops());
 
 app.use(
   cors({
@@ -38,6 +44,11 @@ app.use("/api/orders", orderRouter);
 app.use("/api/reports", reportRouter);
 app.use("/api/cash-sessions", cashSessionRouter);
 app.use("/api/card-payments", cardPaymentRouter);
+app.use("/api/demo", demoRouter);
+
+//web app, only where this server also hosts it
+const webDistDir = process.env.WEB_DIST_DIR;
+if (webDistDir) app.use(serveWebApp(webDistDir));
 
 //middlewares
 app.use(errorHandler);
