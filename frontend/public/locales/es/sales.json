@@ -51,7 +51,8 @@
     },
     "openedBy": "Apertura",
     "closedBy": "Cierre",
-    "countPending": "El arqueo se muestra cuando se cierra la caja."
+    "countPending": "El arqueo se muestra cuando se cierra la caja.",
+    "difference": "Diferencia"
   },
   "cashSession": {
     "title": "Sesión de caja #{{id}}",
@@ -75,6 +76,10 @@
     }
   },
   "list": {
+    "date": "Fecha",
+    "seller": "Vendida por",
+    "status": "Estado",
+    "total": "Total",
     "syncedLate": "Sincronizada tarde",
     "refunded": "Reembolsado {{amount}} · conservado {{kept}}"
   }

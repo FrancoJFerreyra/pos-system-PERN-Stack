@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { PAGE_PARAM } from "@/shared/hooks/usePageParam";
 import { dayRangeToInstants } from "@/shared/utils/date.utils";
 
 export type HistoryFilterKey = "status" | "from" | "to";
@@ -19,6 +20,8 @@ export const useHistoryFilters = <S extends string>(statuses: readonly S[]) => {
         const next = new URLSearchParams(current);
         if (value) next.set(key, value);
         else next.delete(key);
+        // The page belonged to the list as it was filtered before.
+        next.delete(PAGE_PARAM);
         return next;
       },
       { replace: true },

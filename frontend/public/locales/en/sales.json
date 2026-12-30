@@ -51,7 +51,8 @@
     },
     "openedBy": "Opened",
     "closedBy": "Closed",
-    "countPending": "The count is shown once the register is closed."
+    "countPending": "The count is shown once the register is closed.",
+    "difference": "Difference"
   },
   "cashSession": {
     "title": "Cash session #{{id}}",
@@ -75,6 +76,10 @@
     }
   },
   "list": {
+    "date": "Date",
+    "seller": "Sold by",
+    "status": "Status",
+    "total": "Total",
     "syncedLate": "Synced late",
     "refunded": "Refunded {{amount}} · kept {{kept}}"
   }

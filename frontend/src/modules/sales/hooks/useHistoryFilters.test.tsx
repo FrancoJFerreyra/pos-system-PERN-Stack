@@ -63,6 +63,14 @@ describe("useHistoryFilters", () => {
     expect(result.current.search).toBe("?from=2026-01-10");
   });
 
+  it("goes back to the first page when a filter changes", () => {
+    const { result } = renderFilters("?status=PAID&page=3");
+
+    act(() => result.current.filters.setFilter("status", "VOIDED"));
+
+    expect(result.current.search).toBe("?status=VOIDED");
+  });
+
   it("flags a range that ends before it starts", () => {
     const { result } = renderFilters("?from=2026-01-11&to=2026-01-10");
 

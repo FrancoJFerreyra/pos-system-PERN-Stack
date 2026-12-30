@@ -19,7 +19,11 @@
   },
   "loading": "Loading...",
   "pagination": {
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
   },
   "datePicker": {
     "calendar": "Calendar",
