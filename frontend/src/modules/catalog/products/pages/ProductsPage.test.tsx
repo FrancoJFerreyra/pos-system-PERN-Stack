@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { apiClient } from "@/shared/lib/apiClient";
+import { useViewModeStore } from "../../store/viewMode.store";
 import ProductsPage from "./ProductsPage";
 
 const product = {
@@ -14,16 +15,18 @@ const product = {
   description: "Sourdough",
   price: 250,
   sku: "BR-1",
+  taxRate: 21,
+  category: { id: 1, name: "Bakery" },
 };
 
 let deleted: (string | undefined)[];
+let requestedPages: unknown[];
 
-beforeEach(() => {
-  deleted = [];
+const signIn = (id: number) =>
   useAuthStore.setState({
     status: "authenticated",
     user: {
-      id: 1,
+      id,
       username: "ana",
       email: "ana@example.com",
       name: "Ana",
@@ -32,8 +35,24 @@ beforeEach(() => {
       permissions: ["products:view", "products:manage"],
     },
   });
+
+const renderPage = (search = "") =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[`/products${search}`]}>
+        <ProductsPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+beforeEach(() => {
+  deleted = [];
+  requestedPages = [];
+  useViewModeStore.setState({ modes: {} });
+  signIn(1);
   apiClient.defaults.adapter = async (config) => {
     if (config.method === "delete") deleted.push(config.url);
+    else requestedPages.push(config.params.page);
     return {
       config,
       status: 200,
@@ -41,17 +60,15 @@ beforeEach(() => {
       headers: {},
       data: {
         data: [product],
-        meta: { page: 1, pageSize: 20, pageCount: 1, total: 1 },
+        meta: {
+          page: config.params?.page,
+          pageSize: 20,
+          pageCount: 3,
+          total: 41,
+        },
       },
     };
   };
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
-        <ProductsPage />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
 });
 
 afterEach(() => Swal.close());
@@ -68,6 +85,8 @@ const askToDelete = async () => {
 };
 
 describe("deleting a product", () => {
+  beforeEach(() => void renderPage());
+
   it("does nothing when the alert is cancelled", async () => {
     const user = await askToDelete();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
@@ -81,5 +100,58 @@ describe("deleting a product", () => {
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     await waitFor(() => expect(deleted).toEqual(["/api/products/7"]));
+  });
+});
+
+describe("choosing how to see the products", () => {
+  const showTable = () =>
+    userEvent.click(screen.getByRole("radio", { name: "Table view" }));
+
+  it("starts as a grid and changes to a table on the same page", async () => {
+    renderPage("?page=2");
+
+    expect(
+      await screen.findByRole("heading", { name: product.name }),
+    ).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Grid view" })).toBeChecked();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    await showTable();
+
+    expect(screen.getByRole("table", { name: "Products" })).toBeVisible();
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toEqual(["Name", "SKU", "Category", "Price", "Tax rate", "Actions"]);
+    expect(screen.getByRole("link", { name: "Page 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // Both views draw the same data: changing asks the server for nothing.
+    expect(requestedPages).toEqual([2]);
+  });
+
+  it("deletes from the table too, after asking", async () => {
+    renderPage();
+    await showTable();
+    const user = await askToDelete();
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+    await waitFor(() => expect(deleted).toEqual(["/api/products/7"]));
+  });
+
+  it("remembers the choice of each user", async () => {
+    const { unmount } = renderPage();
+    await showTable();
+    unmount();
+
+    signIn(2);
+    const other = renderPage();
+    expect(screen.getByRole("radio", { name: "Grid view" })).toBeChecked();
+    other.unmount();
+
+    signIn(1);
+    renderPage();
+    expect(screen.getByRole("radio", { name: "Table view" })).toBeChecked();
+    expect(localStorage.getItem("view-mode")).toContain("table");
   });
 });
