@@ -37,7 +37,7 @@ const CashSessionDetailPage = () => {
           <Text as="h2" variant="heading4">
             {t("cashSession.sales")}
           </Text>
-          <SalesList params={{ cashSessionId: session.id }} />
+          <SalesList params={{ cashSessionId: session.id }} replacePage />
         </div>
       </>
     );
