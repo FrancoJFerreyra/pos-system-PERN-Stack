@@ -25,10 +25,13 @@ const amountInCents = (value: number | "") =>
 
 const CheckoutForm = ({ isPending, total, onCancel, onConfirm }: Props) => {
   const { t } = useTranslation("cart");
-  const { control, handleSubmit } = useForm<FormValues>({
+  const { control, handleSubmit, reset } = useForm<FormValues>({
     defaultValues: { card: "", tendered: "" },
   });
   const [card, tendered] = useWatch({ control, name: ["card", "tendered"] });
+  // The fields work in decimal euros, the total comes in cents.
+  const payAllByCard = () => reset({ card: total / 100, tendered: "" });
+  const payAllInCash = () => reset({ card: "", tendered: total / 100 });
   const split = splitPayment(
     total,
     amountInCents(card),
@@ -52,18 +55,36 @@ const CheckoutForm = ({ isPending, total, onCancel, onConfirm }: Props) => {
         control={control}
         label={t("checkout.card")}
         name="card"
+        endAddon={
+          <Button
+            type="button"
+            variant="outlined"
+            aria-label={t("checkout.allCard")}
+            disabled={isPending}
+            onClick={payAllByCard}
+          >
+            100%
+          </Button>
+        }
       />
       <AmountRow label={t("checkout.cash")} amount={split.cash} />
-      {split.cash > 0 && (
-        <>
-          <FormInputCurrency
-            control={control}
-            label={t("checkout.tendered")}
-            name="tendered"
-          />
-          <AmountRow label={t("checkout.change")} amount={split.change} />
-        </>
-      )}
+      <FormInputCurrency
+        control={control}
+        label={t("checkout.tendered")}
+        name="tendered"
+        endAddon={
+          <Button
+            type="button"
+            variant="outlined"
+            aria-label={t("checkout.allCash")}
+            disabled={isPending}
+            onClick={payAllInCash}
+          >
+            100%
+          </Button>
+        }
+      />
+      <AmountRow label={t("checkout.change")} amount={split.change} />
       {/* FormErrorMessage only works inside a form field; this spans two. */}
       {showError && split.error && (
         <div role="alert" className="text-error">

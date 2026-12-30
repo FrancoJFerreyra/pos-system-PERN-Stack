@@ -41,6 +41,8 @@
     "title": "Cobro",
     "card": "Tarjeta",
     "cash": "En efectivo",
+    "allCard": "100% con tarjeta",
+    "allCash": "100% en efectivo",
     "tendered": "Entregado",
     "change": "Cambio",
     "cancel": "Cancelar",

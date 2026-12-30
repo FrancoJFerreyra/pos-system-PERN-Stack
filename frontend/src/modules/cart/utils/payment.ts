@@ -16,7 +16,7 @@ export const splitPayment = (
   tendered: number,
 ): PaymentSplit => {
   const cash = Math.max(total - card, 0);
-  const change = cash > 0 ? Math.max(tendered - cash, 0) : 0;
+  const change = Math.max(tendered - cash, 0);
 
   let error: PaymentSplitError | null = null;
   if (card > total) error = "cardTooHigh";

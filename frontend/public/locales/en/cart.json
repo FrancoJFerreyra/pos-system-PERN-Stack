@@ -41,6 +41,8 @@
     "title": "Checkout",
     "card": "Card",
     "cash": "In cash",
+    "allCard": "100% by card",
+    "allCash": "100% in cash",
     "tendered": "Cash received",
     "change": "Change",
     "cancel": "Cancel",
