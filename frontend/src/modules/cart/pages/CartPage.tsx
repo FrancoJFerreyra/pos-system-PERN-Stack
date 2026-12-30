@@ -191,7 +191,7 @@ const CartPage = () => {
     <Container className="h-full min-h-0 gap-8">
       <PageTitle title={t("page.title")} />
       <div className="grid min-h-0 flex-1 grid-cols-12 gap-6">
-        <section className="col-span-8 min-h-0 overflow-y-auto">
+        <section className="col-span-8 flex min-h-0 flex-col gap-6 overflow-y-auto">
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {products?.map((product) => (
               <li key={product.id}>
