@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router";
 import { Button } from "@/shared/components/button/Button";
 import { FormInput } from "@/shared/components/form";
+import LanguageSelector from "@/shared/components/language-selector/LanguageSelector";
 import PageTitle from "@/shared/components/page/PageTitle";
 import DemoAccounts from "../components/DemoAccounts";
 import { getFieldError } from "@/shared/utils/form.utils";
@@ -94,53 +95,58 @@ const LoginPage = () => {
           </p>
         ) : null}
       </section>
-      <section
-        className={
-          demo?.enabled
-            ? // Scrolls on short screens without cutting off the top.
-              "flex min-h-0 flex-col items-center justify-center-safe gap-6 overflow-y-auto p-8"
-            : "flex items-center justify-center p-8"
-        }
-      >
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className="flex w-full max-w-sm flex-col gap-8"
+      <div className="flex min-h-0 flex-col">
+        <div className="flex justify-end px-6 py-2">
+          <LanguageSelector />
+        </div>
+        <section
+          className={
+            demo?.enabled
+              ? // Scrolls on short screens without cutting off the top.
+                "flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-6 overflow-y-auto p-8"
+              : "flex flex-1 items-center justify-center p-8"
+          }
         >
-          <PageTitle title={t("login.form.title")} />
-          <FormInput
-            control={control}
-            error={getFieldError(t, errors, "username", "login.form.errors")}
-            label={t("login.form.fields.username.label")}
-            name="username"
-            placeholder={t("login.form.fields.username.placeholder")}
-            required
-          />
-          <FormInput
-            control={control}
-            error={getFieldError(t, errors, "password", "login.form.errors")}
-            label={t("login.form.fields.password.label")}
-            name="password"
-            placeholder={t("login.form.fields.password.placeholder")}
-            required
-            type="password"
-          />
-          <Button size="lg" isLoading={isSubmitting}>
-            {t("login.form.button")}
-          </Button>
-        </form>
-        {demo?.enabled ? (
-          <DemoAccounts
-            accounts={demo.accounts}
-            disabled={
-              status !== "anonymous" || isSubmitting || isCardSubmitting
-            }
-            onSelect={({ username, password }) =>
-              onSubmit({ username, password })
-            }
-          />
-        ) : null}
-      </section>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="flex w-full max-w-sm flex-col gap-8"
+          >
+            <PageTitle title={t("login.form.title")} />
+            <FormInput
+              control={control}
+              error={getFieldError(t, errors, "username", "login.form.errors")}
+              label={t("login.form.fields.username.label")}
+              name="username"
+              placeholder={t("login.form.fields.username.placeholder")}
+              required
+            />
+            <FormInput
+              control={control}
+              error={getFieldError(t, errors, "password", "login.form.errors")}
+              label={t("login.form.fields.password.label")}
+              name="password"
+              placeholder={t("login.form.fields.password.placeholder")}
+              required
+              type="password"
+            />
+            <Button size="lg" isLoading={isSubmitting}>
+              {t("login.form.button")}
+            </Button>
+          </form>
+          {demo?.enabled ? (
+            <DemoAccounts
+              accounts={demo.accounts}
+              disabled={
+                status !== "anonymous" || isSubmitting || isCardSubmitting
+              }
+              onSelect={({ username, password }) =>
+                onSubmit({ username, password })
+              }
+            />
+          ) : null}
+        </section>
+      </div>
     </div>
   );
 };

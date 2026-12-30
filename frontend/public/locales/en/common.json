@@ -4,6 +4,7 @@
       "back": "Back"
     }
   },
+  "language": "Language",
   "nav": {
     "dashboard": "Dashboard",
     "cart": "Cart",

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router";
 import { Button } from "@/shared/components/button/Button";
+import LanguageSelector from "@/shared/components/language-selector/LanguageSelector";
 import { useTranslation } from "react-i18next";
 import SaleSyncNotice from "@/modules/cart/components/SaleSyncNotice";
 import { useCartStore, selectItemCount } from "@/modules/cart/store/cart.store";
@@ -173,6 +174,9 @@ const MainLayout = () => {
         </Button>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 justify-end bg-ui-navigation-navbar px-6 py-2">
+          <LanguageSelector />
+        </header>
         <SaleSyncNotice />
         <main className="flex-1 overflow-auto">
           <Outlet />
