@@ -1,5 +1,7 @@
 import Container from "@/shared/components/container/Container";
 import { useProducts } from "../hooks/useProducts";
+import type { Product } from "../types/product";
+import { useConfirmDelete } from "@/shared/hooks/useConfirmDelete";
 import ProductCard from "../components/ProductCard";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import { useTranslation } from "react-i18next";
@@ -16,6 +18,7 @@ import { getProductErrorMessage } from "../utils/productError.utils";
 const ProductsPage = () => {
   const { t } = useTranslation("products");
   const navigate = useNavigate();
+  const confirmDelete = useConfirmDelete();
   const canManage = useCan("products:manage");
   const canOpenForm = useCan(...VIEW_PERMISSIONS.productForm);
   const { useInfiniteList, useRemove } = useProducts({
@@ -32,8 +35,8 @@ const ProductsPage = () => {
 
   const { items, hasNextPage, isFetching, fetchNextPage } = useInfiniteList();
   const { mutate: removeProduct } = useRemove();
-  const onRemoveProduct = (id: number) => {
-    removeProduct(id);
+  const onRemoveProduct = async ({ id, name }: Product) => {
+    if (await confirmDelete(t("remove.warning", { name }))) removeProduct(id);
   };
 
   const onEditProduct = (id: number) => {

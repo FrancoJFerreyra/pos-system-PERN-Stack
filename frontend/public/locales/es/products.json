@@ -3,8 +3,12 @@
     "title": "Productos",
     "button": {
       "create": "Crear producto",
-      "update": "Actualizar producto"
+      "update": "Actualizar producto",
+      "delete": "Eliminar"
     }
+  },
+  "remove": {
+    "warning": "Se va a eliminar el producto \"{{name}}\"."
   },
   "form": {
     "page": {

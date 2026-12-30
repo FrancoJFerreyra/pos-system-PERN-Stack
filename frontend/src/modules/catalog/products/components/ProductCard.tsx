@@ -10,7 +10,7 @@ type Props = {
   canManage: boolean;
   canEdit: boolean;
   onEditProduct: (id: number) => void;
-  onRemoveProduct: (id: number) => void;
+  onRemoveProduct: (product: Product) => void;
   product: Product;
 };
 
@@ -34,7 +34,8 @@ const ProductCard = ({
               color="error"
               variant="outlined"
               size="icon"
-              onClick={() => onRemoveProduct(product.id)}
+              aria-label={t("page.button.delete")}
+              onClick={() => onRemoveProduct(product)}
             >
               <Trash2 className="size-4" />
             </Button>

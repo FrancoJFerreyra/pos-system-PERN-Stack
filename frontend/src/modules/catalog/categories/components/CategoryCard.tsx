@@ -9,7 +9,7 @@ type Props = {
   canManage: boolean;
   category: Category;
   onEditCategory: (id: number) => void;
-  onRemoveCategory: (id: number) => void;
+  onRemoveCategory: (category: Category) => void;
 };
 
 const CategoryCard = ({
@@ -31,7 +31,8 @@ const CategoryCard = ({
               color="error"
               variant="outlined"
               size="icon"
-              onClick={() => onRemoveCategory(category.id)}
+              aria-label={t("page.button.delete")}
+              onClick={() => onRemoveCategory(category)}
             >
               <Trash2 className="size-4" />
             </Button>

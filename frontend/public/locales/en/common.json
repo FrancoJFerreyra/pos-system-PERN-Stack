@@ -25,6 +25,11 @@
     "next": "Next page",
     "page": "Page {{page}}"
   },
+  "confirmDelete": {
+    "title": "Are you sure?",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
   "datePicker": {
     "calendar": "Calendar",
     "open": "Open calendar",
