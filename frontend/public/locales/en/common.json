@@ -25,6 +25,14 @@
     "next": "Next page",
     "page": "Page {{page}}"
   },
+  "viewMode": {
+    "label": "View",
+    "grid": "Grid view",
+    "table": "Table view"
+  },
+  "table": {
+    "actions": "Actions"
+  },
   "confirmDelete": {
     "title": "Are you sure?",
     "cancel": "Cancel",

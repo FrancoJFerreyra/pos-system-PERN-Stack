@@ -25,6 +25,14 @@
     "next": "Página siguiente",
     "page": "Página {{page}}"
   },
+  "viewMode": {
+    "label": "Vista",
+    "grid": "Vista de grilla",
+    "table": "Vista de tabla"
+  },
+  "table": {
+    "actions": "Acciones"
+  },
   "confirmDelete": {
     "title": "¿Estás seguro?",
     "cancel": "Cancelar",

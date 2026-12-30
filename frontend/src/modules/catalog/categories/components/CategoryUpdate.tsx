@@ -7,6 +7,7 @@ import type {
 } from "../types/category";
 import CategoryForm from "./CategoryForm";
 import { useTranslation } from "react-i18next";
+import { useListSearch } from "../../hooks/useListSearch";
 import { useNavigate } from "react-router";
 import type { ApiError } from "@/shared/types/api";
 import { getCategoryErrorMessage } from "../utils/categoryError.utils";
@@ -26,9 +27,10 @@ const formatCategory = (category?: Category): CategoryFormInput | undefined => {
 const CategoryUpdate = ({ id }: Props) => {
   const { t } = useTranslation("categories");
   const navigate = useNavigate();
+  const listSearch = useListSearch();
   const onUpdateSuccess = () => {
     showSuccessToast(t("form.toast.success.update"));
-    navigate(`/categories`);
+    navigate(`/categories${listSearch}`);
   };
 
   const { useUpdate, useDetail } = useCategories({

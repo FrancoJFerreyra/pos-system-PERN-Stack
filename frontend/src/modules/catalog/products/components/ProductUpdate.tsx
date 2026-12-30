@@ -7,6 +7,7 @@ import type {
 } from "../types/product";
 import ProductForm from "./ProductForm";
 import { useTranslation } from "react-i18next";
+import { useListSearch } from "../../hooks/useListSearch";
 import { useNavigate } from "react-router";
 import type { ApiError } from "@/shared/types/api";
 import { getProductErrorMessage } from "../utils/productError.utils";
@@ -33,9 +34,10 @@ const formatProduct = (product?: Product): ProductFormInput | undefined => {
 const ProductUpdate = ({ id }: Props) => {
   const { t } = useTranslation("products");
   const navigate = useNavigate();
+  const listSearch = useListSearch();
   const onUpdateSuccess = () => {
     showSuccessToast(t("form.toast.success.update"));
-    navigate(`/products`);
+    navigate(`/products${listSearch}`);
   };
 
   const { useUpdate, useDetail } = useProducts({
