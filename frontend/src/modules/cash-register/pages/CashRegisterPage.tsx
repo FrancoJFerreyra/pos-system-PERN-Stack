@@ -92,7 +92,7 @@ const CashRegisterPage = () => {
   return (
     <Container>
       <PageTitle title={t("page.title")} />
-      <Container size="4xl" className="mx-auto">
+      <Container size="4xl" className="mx-auto gap-6">
         <Card padding="lg">{renderContent()}</Card>
         {openedSession && !closedSession && (
           <Card padding="lg">
