@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { formatToCurrency } from "@/shared/utils/currency.utils";
-import { useRevenueReport } from "../hooks/useReports";
+import type { RevenueReport } from "../types/report";
 import { formatDay, formatHour } from "../utils/chart.utils";
 import ChartCard from "./ChartCard";
-import ReportStatus from "./ReportStatus";
 
-const RevenueCharts = () => {
+type Props = {
+  report: RevenueReport;
+};
+
+const RevenueCharts = ({ report }: Props) => {
   const { t } = useTranslation("dashboard");
-  const { data: report, isError } = useRevenueReport();
-
-  if (!report) return <ReportStatus isError={isError} />;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

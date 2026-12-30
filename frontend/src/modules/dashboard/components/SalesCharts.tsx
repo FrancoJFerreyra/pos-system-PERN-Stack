@@ -1,18 +1,18 @@
 import { useTranslation } from "react-i18next";
-import { useSalesReport } from "../hooks/useReports";
+import type { SalesReport } from "../types/report";
 import { formatDay, formatHour } from "../utils/chart.utils";
 import ChartCard from "./ChartCard";
-import ReportStatus from "./ReportStatus";
 
 /** Axis steps between two whole units would repeat the same number. */
 const formatCount = (value: number) =>
   Number.isInteger(value) ? String(value) : "";
 
-const SalesCharts = () => {
-  const { t } = useTranslation("dashboard");
-  const { data: report, isError } = useSalesReport();
+type Props = {
+  report: SalesReport;
+};
 
-  if (!report) return <ReportStatus isError={isError} />;
+const SalesCharts = ({ report }: Props) => {
+  const { t } = useTranslation("dashboard");
 
   const salesThisMonth = report.byDay.reduce(
     (total, { count }) => total + count,

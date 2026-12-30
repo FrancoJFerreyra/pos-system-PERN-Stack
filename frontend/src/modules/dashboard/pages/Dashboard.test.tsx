@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import type { AxiosAdapter } from "axios";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { apiClient } from "@/shared/lib/apiClient";
@@ -126,12 +127,40 @@ describe("Dashboard", () => {
     expect(await screen.findAllByText("No sales yet")).toHaveLength(3);
   });
 
-  it("says when the charts could not be loaded", async () => {
+  it("shows a single loader until every report arrives", async () => {
+    const answer = apiClient.defaults.adapter as AxiosAdapter;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    apiClient.defaults.adapter = async (config) => {
+      if (config.url === "/api/reports/revenue") await held;
+      return answer(config);
+    };
+    renderFor(["orders:view", "reports:view"]);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading...");
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    release();
+    expect(await rowsOf("Money taken today")).toHaveLength(1);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("says once when no chart could be loaded", async () => {
     reports = {};
-    renderFor(["orders:view"]);
+    renderFor(["orders:view", "reports:view"]);
 
     expect(
       await screen.findByText("Could not load the charts"),
     ).toBeInTheDocument();
+  });
+
+  it("keeps the charts that did load when a report fails", async () => {
+    delete reports["/api/reports/revenue"];
+    renderFor(["orders:view", "reports:view"]);
+
+    expect(await rowsOf("Top 5 products this month")).toHaveLength(2);
+    expect(screen.getByText("Could not load the charts")).toBeInTheDocument();
   });
 });

@@ -148,7 +148,7 @@ export const useResource = <T>(
   };
 
   /** For a resource that is one object, not a list: `GET /api/<resource>`. */
-  const useSingleton = (): UseQueryResult<T, ApiError> =>
+  const useSingleton = (enabled = true): UseQueryResult<T, ApiError> =>
     useQuery<T, ApiError>({
       queryKey: listKey,
       queryFn: async () => {
@@ -164,6 +164,7 @@ export const useResource = <T>(
           throw apiError;
         }
       },
+      enabled,
       retry: false,
     });
 
