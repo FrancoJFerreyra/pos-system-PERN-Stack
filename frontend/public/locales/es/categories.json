@@ -3,8 +3,12 @@
     "title": "Categorías",
     "button": {
       "create": "Crear categoría",
-      "update": "Actualizar categoría"
+      "update": "Actualizar categoría",
+      "delete": "Eliminar"
     }
+  },
+  "remove": {
+    "warning": "Se va a eliminar la categoría \"{{name}}\"."
   },
   "form": {
     "page": {

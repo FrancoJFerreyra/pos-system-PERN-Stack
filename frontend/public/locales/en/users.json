@@ -35,8 +35,7 @@
     "confirm": "Reset"
   },
   "remove": {
-    "title": "Delete user",
-    "warning": "Delete {{username}}? The user is signed out and can no longer log in."
+    "warning": "{{username}} will be deleted: signed out now and unable to log in again."
   },
   "form": {
     "fields": {

@@ -35,8 +35,7 @@
     "confirm": "Restablecer"
   },
   "remove": {
-    "title": "Eliminar usuario",
-    "warning": "¿Eliminar a {{username}}? Se cierra su sesión y no puede volver a ingresar."
+    "warning": "Se va a eliminar a {{username}}: se cierra su sesión y no puede volver a ingresar."
   },
   "form": {
     "fields": {

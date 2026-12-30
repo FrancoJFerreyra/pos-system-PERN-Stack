@@ -1,14 +1,13 @@
 import { Plus } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "@/modules/auth/store/auth.store";
 import { Button } from "@/shared/components/button/Button";
 import LoadMoreButton from "@/shared/components/button/LoadMoreButton";
 import Container from "@/shared/components/container/Container";
-import Modal from "@/shared/components/dialog/Modal";
 import PageTitle from "@/shared/components/page/PageTitle";
 import Text from "@/shared/components/text/Text";
+import { useConfirmDelete } from "@/shared/hooks/useConfirmDelete";
 import type { ApiError } from "@/shared/types/api";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import UserCard from "../components/UserCard";
@@ -20,7 +19,7 @@ const UsersPage = () => {
   const { t } = useTranslation("users");
   const navigate = useNavigate();
   const currentUserId = useAuthStore((state) => state.user?.id);
-  const [userToRemove, setUserToRemove] = useState<User | null>(null);
+  const confirmDelete = useConfirmDelete();
   const { useInfiniteList, useRemove } = useUsers({
     onRemoveSuccess: () => {
       showSuccessToast(t("toast.success.remove"));
@@ -33,11 +32,8 @@ const UsersPage = () => {
     useInfiniteList();
   const { mutate: removeUser } = useRemove();
 
-  const closeConfirmation = () => setUserToRemove(null);
-
-  const confirmRemoval = () => {
-    if (userToRemove) removeUser(userToRemove.id);
-    closeConfirmation();
+  const onRemoveUser = async ({ id, username }: User) => {
+    if (await confirmDelete(t("remove.warning", { username }))) removeUser(id);
   };
 
   return (
@@ -63,7 +59,7 @@ const UsersPage = () => {
               user={user}
               isSelf={user.id === currentUserId}
               onEditUser={(id) => navigate(`update/${id}`)}
-              onRemoveUser={setUserToRemove}
+              onRemoveUser={onRemoveUser}
             />
           </li>
         ))}
@@ -73,21 +69,6 @@ const UsersPage = () => {
         isFetching={isFetching}
         onClick={() => void fetchNextPage()}
       />
-      <Modal
-        open={userToRemove !== null}
-        title={t("remove.title")}
-        onClose={closeConfirmation}
-      >
-        <p>{t("remove.warning", { username: userToRemove?.username })}</p>
-        <div className="flex justify-end gap-2">
-          <Button variant="outlined" onClick={closeConfirmation}>
-            {t("button.cancel")}
-          </Button>
-          <Button color="error" onClick={confirmRemoval}>
-            {t("button.delete")}
-          </Button>
-        </div>
-      </Modal>
     </Container>
   );
 };

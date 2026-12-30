@@ -20,6 +20,11 @@
   "pagination": {
     "loadMore": "Load more"
   },
+  "confirmDelete": {
+    "title": "Are you sure?",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
   "datePicker": {
     "calendar": "Calendar",
     "open": "Open calendar",

@@ -1,5 +1,7 @@
 import Container from "@/shared/components/container/Container";
 import { useCategories } from "../hooks/useCategories";
+import type { Category } from "../types/category";
+import { useConfirmDelete } from "@/shared/hooks/useConfirmDelete";
 import CategoryCard from "../components/CategoryCard";
 import { showErrorToast, showSuccessToast } from "@/shared/utils/toast.utils";
 import { useTranslation } from "react-i18next";
@@ -15,6 +17,7 @@ import { getCategoryErrorMessage } from "../utils/categoryError.utils";
 const CategoriesPage = () => {
   const { t } = useTranslation("categories");
   const navigate = useNavigate();
+  const confirmDelete = useConfirmDelete();
   const canManage = useCan("categories:manage");
   const { useInfiniteList, useRemove } = useCategories({
     onRemoveSuccess: () => {
@@ -28,8 +31,8 @@ const CategoriesPage = () => {
   const { items, hasNextPage, isFetching, fetchNextPage } = useInfiniteList();
   const { mutate: removeCategory } = useRemove();
 
-  const onRemoveCategory = (id: number) => {
-    removeCategory(id);
+  const onRemoveCategory = async ({ id, name }: Category) => {
+    if (await confirmDelete(t("remove.warning", { name }))) removeCategory(id);
   };
 
   const onEditCategory = (id: number) => {
