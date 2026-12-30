@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -128,6 +129,15 @@ export const useResource = <T>(
       retry: false,
     });
 
+  /** One page; the previous one stays (`isPlaceholderData`) while it loads. */
+  const usePage = (page: number): UseQueryResult<Page<T>, ApiError> =>
+    useQuery<Page<T>, ApiError>({
+      queryKey: [...listKey, "page", page],
+      queryFn: () => fetchPage(page),
+      placeholderData: keepPreviousData,
+      retry: false,
+    });
+
   /** Every page, one more per `fetchNextPage`; `items` joins what was loaded. */
   const useInfiniteList = () => {
     const query = useInfiniteQuery<
@@ -254,6 +264,7 @@ export const useResource = <T>(
 
   return {
     useList,
+    usePage,
     useInfiniteList,
     useSingleton,
     useDetail,
