@@ -25,8 +25,9 @@ many proxies are in front, so the login rate limit counts each visitor apart.
   two origins and ADR 0005.
 - Node serves the static files, without nginx in front.
 - Migrations run on every start, which is safe for a single instance only.
-- Render does not document its hop count. `2` is taken from reports of live
-  deployments, some of which show `3`. To check it, send a few failed logins,
+- Render does not document its hop count. The first deployment used `2`, and
+  failed logins from one address were spread over several counters, which points
+  to a proxy address being counted. The value is now `3`. To check it, send a few failed logins,
   each with a different `X-Forwarded-For`: `X-RateLimit-Remaining` must keep
   going down (otherwise lower the value). Then try once from another network:
   it must start from the full limit (otherwise raise it).
