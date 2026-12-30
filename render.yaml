@@ -40,4 +40,4 @@ services:
       # Proxies in front of the app. Check it after the first deploy:
       # docs/adr/0014-one-service-serves-web-and-api.md
       - key: TRUST_PROXY_HOPS
-        value: "2"
+        value: "3"
