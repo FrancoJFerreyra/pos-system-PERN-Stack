@@ -81,6 +81,16 @@ export class ForbiddenError extends DomainError {
 }
 
 /**
+ * Thrown when a shared demo account tries to lock other visitors out.
+ * HTTP mapping: 403 Forbidden
+ */
+export class DemoAccountError extends ForbiddenError {
+  constructor() {
+    super("Demo accounts cannot change their password.");
+  }
+}
+
+/**
  * Thrown when a caller has to slow down.
  * HTTP mapping: 429 Too Many Requests
  */

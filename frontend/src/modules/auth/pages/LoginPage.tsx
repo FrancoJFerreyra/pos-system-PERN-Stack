@@ -7,8 +7,10 @@ import { Navigate, useNavigate } from "react-router";
 import { Button } from "@/shared/components/button/Button";
 import { FormInput } from "@/shared/components/form";
 import PageTitle from "@/shared/components/page/PageTitle";
+import DemoAccounts from "../components/DemoAccounts";
 import { getFieldError } from "@/shared/utils/form.utils";
 import { showErrorToast } from "@/shared/utils/toast.utils";
+import { useDemoInfo } from "../hooks/useDemoInfo";
 import { useRestoreSession } from "../hooks/useRestoreSession";
 import {
   loginFormSchema,
@@ -31,6 +33,7 @@ const LoginPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCardSubmitting, setIsCardSubmitting] = useState(false);
   const [cardError, setCardError] = useState<string | null>(null);
+  const { data: demo } = useDemoInfo();
 
   const { isReading } = useCardReader({
     // Not while the session is being restored: a card login could race it.
@@ -91,7 +94,14 @@ const LoginPage = () => {
           </p>
         ) : null}
       </section>
-      <section className="flex items-center justify-center p-8">
+      <section
+        className={
+          demo?.enabled
+            ? // Scrolls on short screens without cutting off the top.
+              "flex min-h-0 flex-col items-center justify-center-safe gap-6 overflow-y-auto p-8"
+            : "flex items-center justify-center p-8"
+        }
+      >
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
@@ -119,6 +129,17 @@ const LoginPage = () => {
             {t("login.form.button")}
           </Button>
         </form>
+        {demo?.enabled ? (
+          <DemoAccounts
+            accounts={demo.accounts}
+            disabled={
+              status !== "anonymous" || isSubmitting || isCardSubmitting
+            }
+            onSelect={({ username, password }) =>
+              onSubmit({ username, password })
+            }
+          />
+        ) : null}
       </section>
     </div>
   );
