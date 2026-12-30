@@ -1,0 +1,9 @@
+# Only frontend/ and backend/ go into the root image.
+*
+!frontend
+!backend
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+backend/generated

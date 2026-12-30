@@ -1,0 +1,43 @@
+# Render Blueprint: one free web service from the root Dockerfile, with the
+# database on Neon. https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: pos-system
+    runtime: docker
+    plan: free
+    # Cannot be changed later; create the database in the nearest region.
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/demo
+    # `sync: false` values are asked for once, in the dashboard.
+    envVars:
+      # Neon pooled connection string (host with `-pooler`).
+      - key: DATABASE_URL
+        sync: false
+      # Neon direct connection string, used by the migrations.
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CARD_REF_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Stripe test keys; leave empty to run without card payments.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: VITE_STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: DEMO_MODE
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      # Proxies in front of the app. Check it after the first deploy:
+      # docs/adr/0014-one-service-serves-web-and-api.md
+      - key: TRUST_PROXY_HOPS
+        value: "2"
