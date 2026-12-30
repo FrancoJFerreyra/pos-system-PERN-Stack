@@ -6,12 +6,12 @@ const localTimeZone = () => ({
   timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 });
 
-export const useSalesReport = () =>
+export const useSalesReport = (enabled: boolean) =>
   useResource<SalesReport>("reports/sales", {
     params: localTimeZone(),
-  }).useSingleton();
+  }).useSingleton(enabled);
 
-export const useRevenueReport = () =>
+export const useRevenueReport = (enabled: boolean) =>
   useResource<RevenueReport>("reports/revenue", {
     params: localTimeZone(),
-  }).useSingleton();
+  }).useSingleton(enabled);
